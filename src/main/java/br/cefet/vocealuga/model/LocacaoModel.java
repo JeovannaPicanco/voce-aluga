@@ -1,17 +1,22 @@
 package br.cefet.vocealuga.model;
 
-import br.cefet.vocealuga.model.entity.Carro;
-import br.cefet.vocealuga.model.entity.CartaoCredito;
-import br.cefet.vocealuga.model.entity.Cliente;
-import br.cefet.vocealuga.model.entity.Contrato;
-import br.cefet.vocealuga.model.entity.Filial;
-import br.cefet.vocealuga.model.entity.GrupoCarro;
-import br.cefet.vocealuga.model.entity.Habilitacao;
-import br.cefet.vocealuga.model.entity.Locacao;
-import br.cefet.vocealuga.model.entity.ModeloCarro;
-import br.cefet.vocealuga.model.entity.enums.StatusContrato;
-import br.cefet.vocealuga.model.entity.enums.StatusLocacao;
-import br.cefet.vocealuga.model.factory.DAOFactory;
+import br.cefet.vocealuga.model.data.factory.DAOFactory;
+import br.cefet.vocealuga.model.dto.admin.Filial;
+import br.cefet.vocealuga.model.dto.customer.CartaoCredito;
+import br.cefet.vocealuga.model.dto.customer.Cliente;
+import br.cefet.vocealuga.model.dto.customer.Habilitacao;
+import br.cefet.vocealuga.model.dto.enums.StatusContrato;
+import br.cefet.vocealuga.model.dto.enums.StatusLocacao;
+import br.cefet.vocealuga.model.dto.fleet.Carro;
+import br.cefet.vocealuga.model.dto.fleet.GrupoCarro;
+import br.cefet.vocealuga.model.dto.fleet.ModeloCarro;
+import br.cefet.vocealuga.model.dto.operation.CarroDisponivel;
+import br.cefet.vocealuga.model.dto.operation.DadosLocacaoImediata;
+import br.cefet.vocealuga.model.dto.rental.Contrato;
+import br.cefet.vocealuga.model.dto.rental.Locacao;
+import br.cefet.vocealuga.model.shared.Parametros;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
+import br.cefet.vocealuga.model.shared.Sessao;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -129,14 +134,13 @@ public class LocacaoModel extends ModeloBase {
     public Locacao registrarLocacaoImediata(DadosLocacaoImediata dados) {
         exigir(dados, "os dados da locação");
         LocalDateTime retirada = this.agora();
-        Cliente cliente = this.verificarCadastro(exigir(dados.clienteId(), "o cliente"));
+        Cliente cliente = this.verificarCadastro(exigir(dados.getClienteId(), "o cliente"));
         Filial filialRetirada = this.buscarFilial(exigir(
-                dados.filialRetiradaId() != null ? dados.filialRetiradaId() : this.sessao.getFilialId(), "a filial de retirada"));
-        Filial filialDevolucao = dados.filialDevolucaoId() == null ? filialRetirada : this.buscarFilial(dados.filialDevolucaoId());
-        GrupoCarro grupo = this.daos.getGrupoCarroDAO().buscarPorId(exigir(dados.grupoCarroId(), "o grupo de carro"))
+                dados.getFilialRetiradaId() != null ? dados.getFilialRetiradaId() : this.sessao.getFilialId(), "a filial de retirada"));
+        GrupoCarro grupo = this.daos.getGrupoCarroDAO().buscarPorId(exigir(dados.getGrupoCarroId(), "o grupo de carro"))
                 .orElseThrow(() -> new RegraNegocioException("Grupo de carro não encontrado."));
-        LocalDateTime devolucao = exigir(dados.devolucaoPrevista(), "a devolução prevista");
-        CartaoCredito cartao = this.daos.getCartaoCreditoDAO().buscarPorId(exigir(dados.cartaoGarantidorId(), "o cartão garantidor"))
+        LocalDateTime devolucao = exigir(dados.getDevolucaoPrevista(), "a devolução prevista");
+        CartaoCredito cartao = this.daos.getCartaoCreditoDAO().buscarPorId(exigir(dados.getCartaoGarantidorId(), "o cartão garantidor"))
                 .orElseThrow(() -> new RegraNegocioException("Cartão garantidor não encontrado."));
 
         this.verificarListaNegra(cliente);
@@ -157,7 +161,7 @@ public class LocacaoModel extends ModeloBase {
         Locacao locacao = new Locacao();
         locacao.setCarroId(carro.getId());
         locacao.setFilialRetiradaId(filialRetirada.getId());
-        locacao.setFilialDevolucaoPrevistaId(filialDevolucao.getId());
+        locacao.setFilialDevolucaoPrevistaId(filialRetirada.getId());
         locacao.setRetiradaPrevista(retirada);
         locacao.setDevolucaoPrevista(devolucao);
         locacao.setStatus(StatusLocacao.PROGRAMADA);

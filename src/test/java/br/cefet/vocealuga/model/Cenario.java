@@ -6,50 +6,52 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import br.cefet.vocealuga.model.dao.OperadoraCartaoDAO;
-import br.cefet.vocealuga.model.dao.AlocacaoReservaDAO;
-import br.cefet.vocealuga.model.dao.AssinaturaAutorizacaoLocacaoDAO;
-import br.cefet.vocealuga.model.dao.AtendimentoSolicitacaoCarroDAO;
-import br.cefet.vocealuga.model.dao.AuditoriaDAO;
-import br.cefet.vocealuga.model.dao.CarroDAO;
-import br.cefet.vocealuga.model.dao.CartaoCreditoDAO;
-import br.cefet.vocealuga.model.dao.ClienteDAO;
-import br.cefet.vocealuga.model.dao.ClienteFidelidadeDAO;
-import br.cefet.vocealuga.model.dao.CompraCarroDAO;
-import br.cefet.vocealuga.model.dao.ContratoDAO;
-import br.cefet.vocealuga.model.dao.EstacaoServicoDAO;
-import br.cefet.vocealuga.model.dao.EstacaoServicoFilialDAO;
-import br.cefet.vocealuga.model.dao.FilialDAO;
-import br.cefet.vocealuga.model.dao.FilialGrupoCotaDAO;
-import br.cefet.vocealuga.model.dao.FuncionarioDAO;
-import br.cefet.vocealuga.model.dao.GrupoCarroDAO;
-import br.cefet.vocealuga.model.dao.HabilitacaoDAO;
-import br.cefet.vocealuga.model.dao.ListaNegraDAO;
-import br.cefet.vocealuga.model.dao.LocacaoCarroConcorrenteDAO;
-import br.cefet.vocealuga.model.dao.LocacaoDAO;
-import br.cefet.vocealuga.model.dao.LocadoraExternaDAO;
-import br.cefet.vocealuga.model.dao.ManutencaoDAO;
-import br.cefet.vocealuga.model.dao.ModeloCarroDAO;
-import br.cefet.vocealuga.model.dao.MovimentoPontosDAO;
-import br.cefet.vocealuga.model.dao.NotaFiscalDAO;
-import br.cefet.vocealuga.model.dao.NotaFiscalItemDAO;
-import br.cefet.vocealuga.model.dao.OcorrenciaClienteDAO;
-import br.cefet.vocealuga.model.dao.PagamentoDAO;
-import br.cefet.vocealuga.model.dao.ParametroSistemaDAO;
-import br.cefet.vocealuga.model.dao.PreAutorizacaoCreditoDAO;
-import br.cefet.vocealuga.model.dao.ProgramaFidelidadeDAO;
-import br.cefet.vocealuga.model.dao.ReservaDAO;
-import br.cefet.vocealuga.model.dao.SeguroMotoristaDAO;
-import br.cefet.vocealuga.model.dao.SolicitacaoCarroDAO;
-import br.cefet.vocealuga.model.dao.SolicitacaoExtensaoLocacaoDAO;
-import br.cefet.vocealuga.model.dao.TransferenciaCarroDAO;
-import br.cefet.vocealuga.model.dao.VendaCarroDAO;
-import br.cefet.vocealuga.model.dao.VistoriaCarroDAO;
-import br.cefet.vocealuga.model.dao.Transacao;
-import br.cefet.vocealuga.model.entity.Funcionario;
-import br.cefet.vocealuga.model.entity.ParametroSistema;
-import br.cefet.vocealuga.model.entity.enums.PapelFuncionario;
-import br.cefet.vocealuga.model.factory.DAOFactory;
+import br.cefet.vocealuga.model.data.dao.Transacao;
+import br.cefet.vocealuga.model.data.dao.admin.AuditoriaDAO;
+import br.cefet.vocealuga.model.data.dao.admin.FilialDAO;
+import br.cefet.vocealuga.model.data.dao.admin.FilialGrupoCotaDAO;
+import br.cefet.vocealuga.model.data.dao.admin.FuncionarioDAO;
+import br.cefet.vocealuga.model.data.dao.admin.ParametroSistemaDAO;
+import br.cefet.vocealuga.model.data.dao.customer.CartaoCreditoDAO;
+import br.cefet.vocealuga.model.data.dao.customer.ClienteDAO;
+import br.cefet.vocealuga.model.data.dao.customer.HabilitacaoDAO;
+import br.cefet.vocealuga.model.data.dao.customer.ListaNegraDAO;
+import br.cefet.vocealuga.model.data.dao.customer.OcorrenciaClienteDAO;
+import br.cefet.vocealuga.model.data.dao.customer.SeguroMotoristaDAO;
+import br.cefet.vocealuga.model.data.dao.finance.ClienteFidelidadeDAO;
+import br.cefet.vocealuga.model.data.dao.finance.MovimentoPontosDAO;
+import br.cefet.vocealuga.model.data.dao.finance.NotaFiscalDAO;
+import br.cefet.vocealuga.model.data.dao.finance.NotaFiscalItemDAO;
+import br.cefet.vocealuga.model.data.dao.finance.OperadoraCartaoDAO;
+import br.cefet.vocealuga.model.data.dao.finance.PagamentoDAO;
+import br.cefet.vocealuga.model.data.dao.finance.PreAutorizacaoCreditoDAO;
+import br.cefet.vocealuga.model.data.dao.finance.ProgramaFidelidadeDAO;
+import br.cefet.vocealuga.model.data.dao.fleet.AtendimentoSolicitacaoCarroDAO;
+import br.cefet.vocealuga.model.data.dao.fleet.CarroDAO;
+import br.cefet.vocealuga.model.data.dao.fleet.CompraCarroDAO;
+import br.cefet.vocealuga.model.data.dao.fleet.EstacaoServicoDAO;
+import br.cefet.vocealuga.model.data.dao.fleet.EstacaoServicoFilialDAO;
+import br.cefet.vocealuga.model.data.dao.fleet.GrupoCarroDAO;
+import br.cefet.vocealuga.model.data.dao.fleet.LocacaoCarroConcorrenteDAO;
+import br.cefet.vocealuga.model.data.dao.fleet.LocadoraExternaDAO;
+import br.cefet.vocealuga.model.data.dao.fleet.ManutencaoDAO;
+import br.cefet.vocealuga.model.data.dao.fleet.ModeloCarroDAO;
+import br.cefet.vocealuga.model.data.dao.fleet.SolicitacaoCarroDAO;
+import br.cefet.vocealuga.model.data.dao.fleet.TransferenciaCarroDAO;
+import br.cefet.vocealuga.model.data.dao.fleet.VendaCarroDAO;
+import br.cefet.vocealuga.model.data.dao.rental.AlocacaoReservaDAO;
+import br.cefet.vocealuga.model.data.dao.rental.AssinaturaAutorizacaoLocacaoDAO;
+import br.cefet.vocealuga.model.data.dao.rental.ContratoDAO;
+import br.cefet.vocealuga.model.data.dao.rental.LocacaoDAO;
+import br.cefet.vocealuga.model.data.dao.rental.ReservaDAO;
+import br.cefet.vocealuga.model.data.dao.rental.SolicitacaoExtensaoLocacaoDAO;
+import br.cefet.vocealuga.model.data.dao.rental.VistoriaCarroDAO;
+import br.cefet.vocealuga.model.data.factory.DAOFactory;
+import br.cefet.vocealuga.model.dto.admin.Funcionario;
+import br.cefet.vocealuga.model.dto.admin.ParametroSistema;
+import br.cefet.vocealuga.model.dto.enums.PapelFuncionario;
+import br.cefet.vocealuga.model.shared.Parametros;
+import br.cefet.vocealuga.model.shared.Sessao;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -228,9 +230,19 @@ class Cenario {
      * @param papel papel do funcionário
      */
     void entrarComo(PapelFuncionario papel) {
+        this.entrarComo(papel, 1L);
+    }
+
+    /**
+     * Coloca na sessão um funcionário da filial indicada com o papel indicado.
+     *
+     * @param papel    papel do funcionário
+     * @param filialId filial do funcionário
+     */
+    void entrarComo(PapelFuncionario papel, Long filialId) {
         Funcionario funcionario = new Funcionario();
         funcionario.setId(papel == PapelFuncionario.GERENTE ? 1L : 2L);
-        funcionario.setFilialId(1L);
+        funcionario.setFilialId(filialId);
         funcionario.setNome(papel == PapelFuncionario.GERENTE ? "Gerente" : "Agente");
         funcionario.setPapel(papel);
         funcionario.setAtivo(true);

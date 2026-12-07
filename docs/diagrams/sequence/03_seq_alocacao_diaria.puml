@@ -1,0 +1,67 @@
+@startuml
+title Diagrama de Sequência — 3.3 Alocação Diária de Carros para Reserva
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam responseMessageBelowArrow true
+autonumber
+hide footbox
+
+actor "Gerente da filial" as gerente
+boundary "rotinas.fxml\n(View)" as view
+control "RotinasController" as ctrl
+entity "AlocacaoModel" as model
+participant "ReservaDAO" as rdao
+participant "CarroDAO\nGrupoCarroDAO" as cdao
+participant "AlocacaoReservaDAO" as adao
+database "MySQL" as bd
+
+gerente -> view : informa a data de retirada e\nclica em "Executar alocação"
+view -> ctrl : executarAlocacao() (onAction)
+ctrl -> model : executarAlocacao(data)
+activate model
+model -> cdao : listarPorOrdemUpgrade()
+model -> rdao : listarPorStatus(CONFIRMADA)
+rdao -> bd : SELECT reserva
+rdao --> model : reservas confirmadas
+model -> model : filtra a data e ordena por prioridade\n(fidelidade e horário de retirada)
+loop para cada reserva sem carro [uma transação por reserva]
+  model -> cdao : listarLivres(filial, grupo, período)
+  cdao -> bd : SELECT carro
+  cdao --> model : carros livres
+  alt carro do grupo fora da parcela de locação imediata
+    model -> model : registrarAlocacao(NORMAL)
+  else upgrade gratuito
+    model -> model : registrarAlocacao(UPGRADE)
+  else carro da parcela de locação imediata
+    model -> model : registrarAlocacao(EXCECAO)
+  else upgrade em cascata
+    model -> model : tentarUpgradeEmCascata()
+  else downgrade
+    model -> model : registrarAlocacao(DOWNGRADE)
+  else carro com revisão adiável
+    model -> model : tentarCarroComRevisaoAdiavel()
+  else sem carro na filial
+    model -> model : sugerirCarroDeOutraFilial()\n(apenas sugestão no relatório)
+  end
+  opt reserva alocada
+    model -> adao : inserir(alocação ATIVA)
+    adao -> bd : INSERT alocacao_reserva
+    model -> rdao : atualizar(reserva ALOCADA)
+    rdao -> bd : UPDATE reserva
+    model -> cdao : atualizar(carro RESERVADO)
+    cdao -> bd : UPDATE carro
+  end
+end
+model -> model : auditar(ALOCACAO_DIARIA)\nnotificarObservadores()
+model -> ctrl : atualizar(model)
+model --> ctrl : RelatorioRotina
+deactivate model
+ctrl -> view : exibe o relatório da rotina
+opt reserva não atendida
+  gerente -> view : adiar retirada ou atender com concorrente
+  view -> ctrl : adiarRetirada() / atenderComConcorrente()
+  ctrl -> model : adiarRetirada(...) / atenderComConcorrente(...)
+end
+@enduml

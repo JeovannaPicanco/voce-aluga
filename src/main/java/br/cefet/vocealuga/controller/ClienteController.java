@@ -1,17 +1,17 @@
 package br.cefet.vocealuga.controller;
 
 import br.cefet.vocealuga.model.ClienteModel;
-import br.cefet.vocealuga.model.HistoricoCliente;
 import br.cefet.vocealuga.model.Modelos;
-import br.cefet.vocealuga.model.entity.CartaoCredito;
-import br.cefet.vocealuga.model.entity.Cliente;
-import br.cefet.vocealuga.model.entity.Habilitacao;
-import br.cefet.vocealuga.model.entity.ListaNegra;
-import br.cefet.vocealuga.model.entity.Locacao;
-import br.cefet.vocealuga.model.entity.OcorrenciaCliente;
-import br.cefet.vocealuga.model.entity.Reserva;
-import br.cefet.vocealuga.model.entity.SeguroMotorista;
-import br.cefet.vocealuga.model.entity.enums.TipoOcorrencia;
+import br.cefet.vocealuga.model.dto.customer.CartaoCredito;
+import br.cefet.vocealuga.model.dto.customer.Cliente;
+import br.cefet.vocealuga.model.dto.customer.Habilitacao;
+import br.cefet.vocealuga.model.dto.customer.ListaNegra;
+import br.cefet.vocealuga.model.dto.customer.OcorrenciaCliente;
+import br.cefet.vocealuga.model.dto.customer.SeguroMotorista;
+import br.cefet.vocealuga.model.dto.enums.TipoOcorrencia;
+import br.cefet.vocealuga.model.dto.operation.HistoricoCliente;
+import br.cefet.vocealuga.model.dto.rental.Locacao;
+import br.cefet.vocealuga.model.dto.rental.Reserva;
 import br.cefet.vocealuga.model.observer.Observador;
 import br.cefet.vocealuga.model.observer.Observavel;
 import javafx.collections.FXCollections;
@@ -356,22 +356,22 @@ public class ClienteController extends ControladorTela implements Observador {
     private String descrever(HistoricoCliente historico) {
         StringBuilder texto = new StringBuilder();
         texto.append(historico.isRestrito() ? "SITUAÇÃO: CLIENTE NA LISTA NEGRA\n\n" : "Situação: sem restrições\n\n");
-        texto.append("Reservas (").append(historico.reservas().size()).append(")\n");
-        for (Reserva r : historico.reservas()) {
+        texto.append("Reservas (").append(historico.getReservas().size()).append(")\n");
+        for (Reserva r : historico.getReservas()) {
             texto.append(String.format("  #%d  %s a %s  %s%n", r.getId(), formatar(r.getRetiradaPrevista()),
                     formatar(r.getDevolucaoPrevista()), r.getStatus()));
         }
-        texto.append("\nLocações (").append(historico.locacoes().size()).append(")\n");
-        for (Locacao l : historico.locacoes()) {
+        texto.append("\nLocações (").append(historico.getLocacoes().size()).append(")\n");
+        for (Locacao l : historico.getLocacoes()) {
             texto.append(String.format("  #%d  %s a %s  %s%n", l.getId(), formatar(l.getRetiradaPrevista()),
                     formatar(l.getDevolucaoReal() != null ? l.getDevolucaoReal() : l.getDevolucaoPrevista()), l.getStatus()));
         }
-        texto.append("\nOcorrências (").append(historico.ocorrencias().size()).append(")\n");
-        for (OcorrenciaCliente o : historico.ocorrencias()) {
+        texto.append("\nOcorrências (").append(historico.getOcorrencias().size()).append(")\n");
+        for (OcorrenciaCliente o : historico.getOcorrencias()) {
             texto.append(String.format("  %s  %s: %s%n", formatar(o.getDataHora()), o.getTipo(), o.getDescricao()));
         }
-        texto.append("\nLista negra (").append(historico.listaNegra().size()).append(")\n");
-        for (ListaNegra item : historico.listaNegra()) {
+        texto.append("\nLista negra (").append(historico.getListaNegra().size()).append(")\n");
+        for (ListaNegra item : historico.getListaNegra()) {
             texto.append(String.format("  %s a %s: %s%n", formatar(item.getDataInclusao()),
                     item.getDataRemocao() == null ? "atual" : formatar(item.getDataRemocao()), item.getMotivo()));
         }

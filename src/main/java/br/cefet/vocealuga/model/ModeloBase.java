@@ -1,8 +1,11 @@
 package br.cefet.vocealuga.model;
 
-import br.cefet.vocealuga.model.entity.Auditoria;
-import br.cefet.vocealuga.model.factory.DAOFactory;
+import br.cefet.vocealuga.model.data.factory.DAOFactory;
+import br.cefet.vocealuga.model.dto.admin.Auditoria;
 import br.cefet.vocealuga.model.observer.Observavel;
+import br.cefet.vocealuga.model.shared.Parametros;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
+import br.cefet.vocealuga.model.shared.Sessao;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;

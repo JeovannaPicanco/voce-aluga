@@ -1,23 +1,23 @@
 package br.cefet.vocealuga.controller;
 
 import br.cefet.vocealuga.model.AlocacaoModel;
-import br.cefet.vocealuga.model.CapacidadeFilial;
 import br.cefet.vocealuga.model.ClienteModel;
-import br.cefet.vocealuga.model.HistoricoCliente;
 import br.cefet.vocealuga.model.Modelos;
-import br.cefet.vocealuga.model.RegraNegocioException;
 import br.cefet.vocealuga.model.ReservaModel;
-import br.cefet.vocealuga.model.entity.Cliente;
-import br.cefet.vocealuga.model.entity.Filial;
-import br.cefet.vocealuga.model.entity.GrupoCarro;
-import br.cefet.vocealuga.model.entity.ListaNegra;
-import br.cefet.vocealuga.model.entity.Locacao;
-import br.cefet.vocealuga.model.entity.ModeloCarro;
-import br.cefet.vocealuga.model.entity.OcorrenciaCliente;
-import br.cefet.vocealuga.model.entity.Reserva;
-import br.cefet.vocealuga.model.entity.enums.StatusReserva;
+import br.cefet.vocealuga.model.dto.admin.Filial;
+import br.cefet.vocealuga.model.dto.customer.Cliente;
+import br.cefet.vocealuga.model.dto.customer.ListaNegra;
+import br.cefet.vocealuga.model.dto.customer.OcorrenciaCliente;
+import br.cefet.vocealuga.model.dto.enums.StatusReserva;
+import br.cefet.vocealuga.model.dto.fleet.GrupoCarro;
+import br.cefet.vocealuga.model.dto.fleet.ModeloCarro;
+import br.cefet.vocealuga.model.dto.operation.CapacidadeFilial;
+import br.cefet.vocealuga.model.dto.operation.HistoricoCliente;
+import br.cefet.vocealuga.model.dto.rental.Locacao;
+import br.cefet.vocealuga.model.dto.rental.Reserva;
 import br.cefet.vocealuga.model.observer.Observador;
 import br.cefet.vocealuga.model.observer.Observavel;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -202,9 +202,9 @@ public class ReservaController extends ControladorTela implements Observador {
             GrupoCarro grupo = this.grupoEscolhido();
             CapacidadeFilial capacidade = this.model.consultarCapacidade(filial.getId(), grupo.getId(), this.campoDataRetirada.getValue());
             this.rotuloCapacidade.setText("Grupo " + grupo.getCodigo() + " em " + filial.getNome() + " no dia "
-                    + formatar(this.campoDataRetirada.getValue()) + ": cota " + capacidade.cota()
-                    + ", reservas " + capacidade.reservas() + ", locações " + capacidade.locacoes()
-                    + ", disponível " + capacidade.disponivel());
+                    + formatar(this.campoDataRetirada.getValue()) + ": cota " + capacidade.getCota()
+                    + ", reservas " + capacidade.getReservas() + ", locações " + capacidade.getLocacoes()
+                    + ", disponível " + capacidade.getDisponivel());
         });
     }
 
@@ -356,24 +356,24 @@ public class ReservaController extends ControladorTela implements Observador {
      * @return texto resumido para apoiar a aprovação
      */
     private String descrever(HistoricoCliente historico) {
-        StringBuilder texto = new StringBuilder(historico.cliente().getNome()).append('\n');
+        StringBuilder texto = new StringBuilder(historico.getCliente().getNome()).append('\n');
         texto.append(historico.isRestrito() ? "SITUAÇÃO: CLIENTE NA LISTA NEGRA\n\n" : "Situação: sem restrições\n\n");
-        texto.append("Reservas (").append(historico.reservas().size()).append(")\n");
-        for (Reserva r : historico.reservas()) {
+        texto.append("Reservas (").append(historico.getReservas().size()).append(")\n");
+        for (Reserva r : historico.getReservas()) {
             texto.append("  #").append(r.getId()).append(" ").append(formatar(r.getRetiradaPrevista()))
                     .append(" - ").append(r.getStatus().getDescricao()).append('\n');
         }
-        texto.append("\nLocações (").append(historico.locacoes().size()).append(")\n");
-        for (Locacao l : historico.locacoes()) {
+        texto.append("\nLocações (").append(historico.getLocacoes().size()).append(")\n");
+        for (Locacao l : historico.getLocacoes()) {
             texto.append("  #").append(l.getId()).append(" ").append(formatar(l.getRetiradaPrevista()))
                     .append(" - ").append(l.getStatus().getDescricao()).append('\n');
         }
-        texto.append("\nOcorrências (").append(historico.ocorrencias().size()).append(")\n");
-        for (OcorrenciaCliente o : historico.ocorrencias()) {
+        texto.append("\nOcorrências (").append(historico.getOcorrencias().size()).append(")\n");
+        for (OcorrenciaCliente o : historico.getOcorrencias()) {
             texto.append("  ").append(o.getTipo()).append(": ").append(o.getDescricao()).append('\n');
         }
-        texto.append("\nLista negra (").append(historico.listaNegra().size()).append(")\n");
-        for (ListaNegra item : historico.listaNegra()) {
+        texto.append("\nLista negra (").append(historico.getListaNegra().size()).append(")\n");
+        for (ListaNegra item : historico.getListaNegra()) {
             texto.append("  ").append(formatar(item.getDataInclusao())).append(" - ").append(item.getMotivo())
                     .append(item.getDataRemocao() == null ? " (ativa)" : " (removida)").append('\n');
         }

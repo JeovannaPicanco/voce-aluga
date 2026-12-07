@@ -1,7 +1,7 @@
 package br.cefet.vocealuga.controller;
 
 import br.cefet.vocealuga.model.Modelos;
-import br.cefet.vocealuga.model.Sessao;
+import br.cefet.vocealuga.model.shared.Sessao;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Label;

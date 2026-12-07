@@ -1,39 +1,45 @@
 package br.cefet.vocealuga.model;
 
-import br.cefet.vocealuga.model.dao.RespostaOperadora;
-import br.cefet.vocealuga.model.entity.Carro;
-import br.cefet.vocealuga.model.entity.CartaoCredito;
-import br.cefet.vocealuga.model.entity.Contrato;
-import br.cefet.vocealuga.model.entity.EstacaoServico;
-import br.cefet.vocealuga.model.entity.Filial;
-import br.cefet.vocealuga.model.entity.GrupoCarro;
-import br.cefet.vocealuga.model.entity.Locacao;
-import br.cefet.vocealuga.model.entity.Manutencao;
-import br.cefet.vocealuga.model.entity.NotaFiscal;
-import br.cefet.vocealuga.model.entity.NotaFiscalItem;
-import br.cefet.vocealuga.model.entity.OcorrenciaCliente;
-import br.cefet.vocealuga.model.entity.Pagamento;
-import br.cefet.vocealuga.model.entity.TransferenciaCarro;
-import br.cefet.vocealuga.model.entity.VistoriaCarro;
-import br.cefet.vocealuga.model.entity.enums.FormaPagamento;
-import br.cefet.vocealuga.model.entity.enums.OrigemCarro;
-import br.cefet.vocealuga.model.entity.enums.StatusCarro;
-import br.cefet.vocealuga.model.entity.enums.StatusLocacao;
-import br.cefet.vocealuga.model.entity.enums.StatusManutencao;
-import br.cefet.vocealuga.model.entity.enums.StatusNotaFiscal;
-import br.cefet.vocealuga.model.entity.enums.StatusPagamento;
-import br.cefet.vocealuga.model.entity.enums.TipoItemNotaFiscal;
-import br.cefet.vocealuga.model.entity.enums.TipoManutencao;
-import br.cefet.vocealuga.model.entity.enums.TipoOcorrencia;
-import br.cefet.vocealuga.model.entity.enums.TipoTransferencia;
-import br.cefet.vocealuga.model.entity.enums.TipoVistoria;
-import br.cefet.vocealuga.model.factory.DAOFactory;
+import br.cefet.vocealuga.model.data.dao.RespostaOperadora;
+import br.cefet.vocealuga.model.data.factory.DAOFactory;
+import br.cefet.vocealuga.model.dto.admin.Filial;
+import br.cefet.vocealuga.model.dto.customer.CartaoCredito;
+import br.cefet.vocealuga.model.dto.customer.OcorrenciaCliente;
+import br.cefet.vocealuga.model.dto.enums.FormaPagamento;
+import br.cefet.vocealuga.model.dto.enums.OrigemCarro;
+import br.cefet.vocealuga.model.dto.enums.StatusCarro;
+import br.cefet.vocealuga.model.dto.enums.StatusLocacao;
+import br.cefet.vocealuga.model.dto.enums.StatusManutencao;
+import br.cefet.vocealuga.model.dto.enums.StatusNotaFiscal;
+import br.cefet.vocealuga.model.dto.enums.StatusPagamento;
+import br.cefet.vocealuga.model.dto.enums.TipoItemNotaFiscal;
+import br.cefet.vocealuga.model.dto.enums.TipoManutencao;
+import br.cefet.vocealuga.model.dto.enums.TipoOcorrencia;
+import br.cefet.vocealuga.model.dto.enums.TipoTransferencia;
+import br.cefet.vocealuga.model.dto.enums.TipoVistoria;
+import br.cefet.vocealuga.model.dto.finance.NotaFiscal;
+import br.cefet.vocealuga.model.dto.finance.NotaFiscalItem;
+import br.cefet.vocealuga.model.dto.finance.Pagamento;
+import br.cefet.vocealuga.model.dto.fleet.Carro;
+import br.cefet.vocealuga.model.dto.fleet.EstacaoServico;
+import br.cefet.vocealuga.model.dto.fleet.GrupoCarro;
+import br.cefet.vocealuga.model.dto.fleet.Manutencao;
+import br.cefet.vocealuga.model.dto.fleet.TransferenciaCarro;
+import br.cefet.vocealuga.model.dto.operation.DadosDevolucao;
+import br.cefet.vocealuga.model.dto.operation.ItemCobranca;
+import br.cefet.vocealuga.model.dto.operation.LocacaoEmCurso;
+import br.cefet.vocealuga.model.dto.operation.ResumoDevolucao;
+import br.cefet.vocealuga.model.dto.rental.Contrato;
+import br.cefet.vocealuga.model.dto.rental.Locacao;
+import br.cefet.vocealuga.model.dto.rental.VistoriaCarro;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
+import br.cefet.vocealuga.model.shared.Sessao;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -96,7 +102,7 @@ public class DevolucaoModel extends ModeloBase {
      * @return itens e total que seriam cobrados
      */
     public ResumoDevolucao simularCobranca(DadosDevolucao dados) {
-        Locacao locacao = this.buscarLocacaoAtiva(dados.locacaoId());
+        Locacao locacao = this.buscarLocacaoAtiva(dados.getLocacaoId());
         LocalDateTime retorno = this.validar(locacao, dados);
         List<ItemCobranca> itens = this.calcularItens(locacao, dados, retorno);
         return new ResumoDevolucao(locacao.getId(), null, null, itens, somar(itens), List.of());
@@ -114,7 +120,7 @@ public class DevolucaoModel extends ModeloBase {
      * @return itens cobrados, total e avisos
      */
     public ResumoDevolucao registrarDevolucao(DadosDevolucao dados) {
-        Locacao locacao = this.buscarLocacaoAtiva(dados.locacaoId());
+        Locacao locacao = this.buscarLocacaoAtiva(dados.getLocacaoId());
         LocalDateTime retorno = this.validar(locacao, dados);
         if (this.daos.getNotaFiscalDAO().buscarPorLocacao(locacao.getId()).isPresent()) {
             throw new RegraNegocioException("Já existe nota fiscal emitida para esta locação.");
@@ -129,22 +135,22 @@ public class DevolucaoModel extends ModeloBase {
 
         ResumoDevolucao resumo = this.emTransacao(() -> {
             locacao.setDevolucaoReal(retorno);
-            locacao.setFilialDevolucaoRealId(dados.filialRetornoId());
-            locacao.setKmRetorno(dados.kmRetorno());
+            locacao.setFilialDevolucaoRealId(dados.getFilialRetornoId());
+            locacao.setKmRetorno(dados.getKmRetorno());
             this.daos.getLocacaoDAO().atualizar(locacao);
 
             this.atualizarCarro(carro, locacao, dados, retorno, avisos);
             this.registrarVistoria(locacao, dados, retorno);
             NotaFiscal nota = this.emitirNotaFiscal(locacao, itens, total);
             if (cobraDano(dados)) {
-                this.notificarCartaoSobreDano(contrato, locacao, nota, dados.valorDano(), avisos);
+                this.notificarCartaoSobreDano(contrato, locacao, nota, dados.getValorDano(), avisos);
             }
-            if (dados.acidente() != null && !dados.acidente().isBlank()) {
+            if (dados.getAcidente() != null && !dados.getAcidente().isBlank()) {
                 this.registrarOcorrencia(contrato.getClientePrincipalId(), locacao.getId(), TipoOcorrencia.ACIDENTE,
-                        dados.acidente().trim());
+                        dados.getAcidente().trim());
             }
             this.auditar("DEVOLUCAO_CARRO", "locacao", locacao.getId(),
-                    "Filial " + dados.filialRetornoId() + ", km " + dados.kmRetorno() + ", total " + total
+                    "Filial " + dados.getFilialRetornoId() + ", km " + dados.getKmRetorno() + ", total " + total
                             + ", nota " + nota.getNumero());
             return new ResumoDevolucao(locacao.getId(), nota.getId(), nota.getNumero(), itens, total, avisos);
         });
@@ -179,13 +185,13 @@ public class DevolucaoModel extends ModeloBase {
      * @return momento do retorno a considerar
      */
     private LocalDateTime validar(Locacao locacao, DadosDevolucao dados) {
-        exigir(dados.filialRetornoId(), "a filial de retorno");
-        Filial filial = this.daos.getFilialDAO().buscarPorId(dados.filialRetornoId())
+        exigir(dados.getFilialRetornoId(), "a filial de retorno");
+        Filial filial = this.daos.getFilialDAO().buscarPorId(dados.getFilialRetornoId())
                 .orElseThrow(() -> new RegraNegocioException("Filial de retorno não encontrada."));
         if (!Boolean.TRUE.equals(filial.getAtiva())) {
             throw new RegraNegocioException("A filial de retorno não está ativa.");
         }
-        LocalDateTime retorno = dados.dataHoraRetorno() == null ? this.agora() : dados.dataHoraRetorno().truncatedTo(ChronoUnit.SECONDS);
+        LocalDateTime retorno = dados.getDataHoraRetorno() == null ? this.agora() : dados.getDataHoraRetorno().truncatedTo(ChronoUnit.SECONDS);
         LocalDateTime inicio = inicioDaLocacao(locacao);
         if (!retorno.isAfter(inicio)) {
             throw new RegraNegocioException("A data de retorno deve ser posterior à retirada do carro.");
@@ -193,19 +199,19 @@ public class DevolucaoModel extends ModeloBase {
         if (retorno.isAfter(this.agora())) {
             throw new RegraNegocioException("A data de retorno não pode estar no futuro.");
         }
-        exigir(dados.kmRetorno(), "a quilometragem de retorno");
-        if (locacao.getKmSaida() != null && dados.kmRetorno() < locacao.getKmSaida()) {
-            throw new RegraNegocioException("A quilometragem de retorno (" + dados.kmRetorno()
+        exigir(dados.getKmRetorno(), "a quilometragem de retorno");
+        if (locacao.getKmSaida() != null && dados.getKmRetorno() < locacao.getKmSaida()) {
+            throw new RegraNegocioException("A quilometragem de retorno (" + dados.getKmRetorno()
                     + ") não pode ser menor que a de saída (" + locacao.getKmSaida() + ").");
         }
-        exigirTexto(dados.condicoes(), "as condições do carro verificadas na vistoria");
-        if (dados.clienteResponsavel() && !dados.danoComReparo()) {
+        exigirTexto(dados.getCondicoes(), "as condições do carro verificadas na vistoria");
+        if (dados.isClienteResponsavel() && !dados.isDanoComReparo()) {
             throw new RegraNegocioException("Indique o dano que exige reparo antes de atribuir a responsabilidade ao cliente.");
         }
-        if (cobraDano(dados) && !positivo(dados.valorDano())) {
+        if (cobraDano(dados) && !positivo(dados.getValorDano())) {
             throw new RegraNegocioException("Informe o valor estimado do dano.");
         }
-        if (!dados.tanqueCheio() && !positivo(dados.valorCombustivel())) {
+        if (!dados.isTanqueCheio() && !positivo(dados.getValorCombustivel())) {
             throw new RegraNegocioException("Informe o valor do combustível a cobrar, ou marque o tanque como cheio.");
         }
         return retorno;
@@ -239,18 +245,18 @@ public class DevolucaoModel extends ModeloBase {
         if (multa.signum() > 0) {
             itens.add(new ItemCobranca(TipoItemNotaFiscal.ATRASO, "Atraso na devolução", multa, false));
         }
-        if (!Objects.equals(dados.filialRetornoId(), locacao.getFilialRetiradaId())) {
+        if (!Objects.equals(dados.getFilialRetornoId(), locacao.getFilialRetiradaId())) {
             itens.add(new ItemCobranca(TipoItemNotaFiscal.RETORNO_FORA_PONTO, "Devolução em filial diferente da retirada",
                     calculoTarifa.taxaRetornoForaDePonto(), false));
         }
-        if (!dados.tanqueCheio()) {
+        if (!dados.isTanqueCheio()) {
             itens.add(new ItemCobranca(TipoItemNotaFiscal.COMBUSTIVEL, "Complemento de combustível",
-                    moeda(dados.valorCombustivel()), false));
+                    moeda(dados.getValorCombustivel()), false));
         }
         BigDecimal tributavel = somar(itens);
         if (cobraDano(dados)) {
             itens.add(new ItemCobranca(TipoItemNotaFiscal.DANO, "Dano ao veículo de responsabilidade do cliente",
-                    moeda(dados.valorDano()), false));
+                    moeda(dados.getValorDano()), false));
         }
         itens.add(new ItemCobranca(TipoItemNotaFiscal.IMPOSTO, "Impostos", this.calculoTarifa.calcularImposto(tributavel), false));
         return itens;
@@ -271,7 +277,7 @@ public class DevolucaoModel extends ModeloBase {
      * @param avisos  lista que recebe os avisos ao agente
      */
     private void atualizarCarro(Carro carro, Locacao locacao, DadosDevolucao dados, LocalDateTime retorno, List<String> avisos) {
-        carro.setQuilometragemAtual(dados.kmRetorno());
+        carro.setQuilometragemAtual(dados.getKmRetorno());
         if (carro.getOrigem() == OrigemCarro.CONCORRENTE) {
             carro.setFilialPresencaId(null);
             carro.setStatus(StatusCarro.INDISPONIVEL);
@@ -279,14 +285,14 @@ public class DevolucaoModel extends ModeloBase {
             avisos.add("Carro de concorrente: devolver à locadora externa.");
             return;
         }
-        carro.setFilialPresencaId(dados.filialRetornoId());
-        if (!Objects.equals(carro.getFilialProprietariaId(), dados.filialRetornoId())) {
-            this.transferirPropriedade(carro, dados.filialRetornoId(), retorno);
+        carro.setFilialPresencaId(dados.getFilialRetornoId());
+        if (!Objects.equals(carro.getFilialProprietariaId(), dados.getFilialRetornoId())) {
+            this.transferirPropriedade(carro, dados.getFilialRetornoId(), retorno);
             avisos.add("Propriedade do carro transferida para a filial de retorno.");
         }
-        if (dados.danoComReparo()) {
+        if (dados.isDanoComReparo()) {
             carro.setStatus(StatusCarro.INDISPONIVEL);
-            this.agendarConserto(carro, dados.filialRetornoId(), retorno, avisos);
+            this.agendarConserto(carro, dados.getFilialRetornoId(), retorno, avisos);
         } else {
             carro.setStatus(StatusCarro.DISPONIVEL);
         }
@@ -344,11 +350,11 @@ public class DevolucaoModel extends ModeloBase {
      * @param retorno momento da devolução
      */
     private void registrarVistoria(Locacao locacao, DadosDevolucao dados, LocalDateTime retorno) {
-        StringBuilder condicoes = new StringBuilder(dados.condicoes().trim());
-        condicoes.append("\nCombustível: ").append(dados.tanqueCheio() ? "tanque cheio" : "abaixo do cheio");
-        if (dados.danoComReparo()) {
+        StringBuilder condicoes = new StringBuilder(dados.getCondicoes().trim());
+        condicoes.append("\nCombustível: ").append(dados.isTanqueCheio() ? "tanque cheio" : "abaixo do cheio");
+        if (dados.isDanoComReparo()) {
             condicoes.append("\nDano com necessidade de reparo")
-                    .append(dados.clienteResponsavel() ? " (responsabilidade do cliente)" : "");
+                    .append(dados.isClienteResponsavel() ? " (responsabilidade do cliente)" : "");
         }
         VistoriaCarro vistoria = new VistoriaCarro();
         vistoria.setLocacaoId(locacao.getId());
@@ -357,7 +363,7 @@ public class DevolucaoModel extends ModeloBase {
         vistoria.setTipo(TipoVistoria.DEVOLUCAO);
         vistoria.setRealizadaEm(retorno);
         vistoria.setCondicoes(condicoes.toString());
-        vistoria.setAprovada(!dados.danoComReparo());
+        vistoria.setAprovada(!dados.isDanoComReparo());
         this.daos.getVistoriaCarroDAO().inserir(vistoria);
     }
 
@@ -381,10 +387,10 @@ public class DevolucaoModel extends ModeloBase {
         for (ItemCobranca item : itens) {
             NotaFiscalItem linha = new NotaFiscalItem();
             linha.setNotaFiscalId(nota.getId());
-            linha.setTipo(item.tipo());
-            linha.setDescricao(item.descricao());
-            linha.setValor(item.valor());
-            linha.setElegivelPontos(item.elegivelPontos());
+            linha.setTipo(item.getTipo());
+            linha.setDescricao(item.getDescricao());
+            linha.setValor(item.getValor());
+            linha.setElegivelPontos(item.isElegivelPontos());
             this.daos.getNotaFiscalItemDAO().inserir(linha);
         }
         return nota;
@@ -462,7 +468,7 @@ public class DevolucaoModel extends ModeloBase {
      * @return {@code true} se há dano com reparo pelo qual o cliente responde
      */
     private static boolean cobraDano(DadosDevolucao dados) {
-        return dados.danoComReparo() && dados.clienteResponsavel();
+        return dados.isDanoComReparo() && dados.isClienteResponsavel();
     }
 
     /**
@@ -492,6 +498,6 @@ public class DevolucaoModel extends ModeloBase {
      * @return soma dos valores das parcelas
      */
     private static BigDecimal somar(List<ItemCobranca> itens) {
-        return itens.stream().map(ItemCobranca::valor).reduce(BigDecimal.ZERO, BigDecimal::add).setScale(2, RoundingMode.HALF_UP);
+        return itens.stream().map(ItemCobranca::getValor).reduce(BigDecimal.ZERO, BigDecimal::add).setScale(2, RoundingMode.HALF_UP);
     }
 }

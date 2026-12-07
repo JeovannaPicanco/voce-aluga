@@ -1,0 +1,48 @@
+@startuml
+title Diagrama de Sequência — 3.1 Cadastro de Cliente
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam responseMessageBelowArrow true
+autonumber
+hide footbox
+
+actor "Agente de locação" as agente
+boundary "cliente.fxml\n(View)" as view
+control "ClienteController" as ctrl
+entity "ClienteModel" as model
+participant "ClienteDAO" as dao
+participant "AuditoriaDAO" as aud
+database "MySQL" as bd
+
+agente -> view : preenche os dados e clica em "Salvar"
+view -> ctrl : salvar() (onAction)
+ctrl -> ctrl : monta Cliente (TransferObject)
+ctrl -> model : cadastrar(cliente)
+activate model
+model -> model : validar(cliente)\n(nome, nascimento, CPF e e-mail)
+alt dados inválidos
+  model --> ctrl : RegraNegocioException
+  ctrl -> view : avisar(inconsistências)
+else dados válidos
+  model -> dao : buscarPorCpf(cpf)
+  dao -> bd : SELECT cliente
+  bd --> dao : resultado
+  dao --> model : Optional<Cliente>
+  alt CPF já cadastrado
+    model --> ctrl : RegraNegocioException (duplicidade)
+    ctrl -> view : avisar(mensagem)
+  else CPF livre
+    model -> dao : inserir(cliente) [transação]
+    dao -> bd : INSERT cliente
+    model -> aud : inserir(CADASTRO_CLIENTE)
+    aud -> bd : INSERT auditoria
+    model -> model : notificarObservadores()
+    model -> ctrl : atualizar(model)
+    model --> ctrl : cliente
+    ctrl -> view : informar("Cliente cadastrado...")
+  end
+end
+deactivate model
+@enduml

@@ -2,8 +2,8 @@ package br.cefet.vocealuga.controller;
 
 import br.cefet.vocealuga.model.ClienteModel;
 import br.cefet.vocealuga.model.Modelos;
-import br.cefet.vocealuga.model.entity.Cliente;
-import br.cefet.vocealuga.model.entity.ListaNegra;
+import br.cefet.vocealuga.model.dto.customer.Cliente;
+import br.cefet.vocealuga.model.dto.customer.ListaNegra;
 import br.cefet.vocealuga.model.observer.Observador;
 import br.cefet.vocealuga.model.observer.Observavel;
 import java.util.HashMap;

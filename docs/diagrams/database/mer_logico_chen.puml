@@ -1,0 +1,432 @@
+@startchen
+title Modelo Conceitual — Notação de Peter Chen (renderizar com PlantUML 1.2024.4 ou superior)
+
+top to bottom direction
+skinparam monochrome true
+skinparam shadowing false
+skinparam linetype ortho
+skinparam defaultFontName "DejaVu Sans Mono"
+skinparam defaultFontSize 13
+skinparam nodesep 90
+skinparam ranksep 100
+
+' Entidades
+entity "               FILIAL               " as filial {
+}
+entity "            FUNCIONARIO             " as funcionario {
+}
+entity "            GRUPO_CARRO             " as grupo_carro {
+}
+entity "            MODELO_CARRO            " as modelo_carro {
+}
+entity "         FILIAL_GRUPO_COTA          " as filial_grupo_cota {
+}
+entity "          LOCADORA_EXTERNA          " as locadora_externa {
+}
+entity "               CARRO                " as carro {
+}
+entity "              CLIENTE               " as cliente {
+}
+entity "            HABILITACAO             " as habilitacao {
+}
+entity "           CARTAO_CREDITO           " as cartao_credito {
+}
+entity "          SEGURO_MOTORISTA          " as seguro_motorista {
+}
+entity "            LISTA_NEGRA             " as lista_negra {
+}
+entity "         OCORRENCIA_CLIENTE         " as ocorrencia_cliente {
+}
+entity "              RESERVA               " as reserva {
+}
+entity "          ALOCACAO_RESERVA          " as alocacao_reserva {
+}
+entity "              LOCACAO               " as locacao {
+}
+entity "              CONTRATO              " as contrato {
+}
+entity "   ASSINATURA_AUTORIZACAO_LOCACAO   " as assinatura_autorizacao_locacao {
+}
+entity "      PRE_AUTORIZACAO_CREDITO       " as pre_autorizacao_credito {
+}
+entity "    SOLICITACAO_EXTENSAO_LOCACAO    " as solicitacao_extensao_locacao {
+}
+entity "          ESTACAO_SERVICO           " as estacao_servico {
+}
+entity "       ESTACAO_SERVICO_FILIAL       " as estacao_servico_filial {
+}
+entity "             MANUTENCAO             " as manutencao {
+}
+entity "         SOLICITACAO_CARRO          " as solicitacao_carro {
+}
+entity "        TRANSFERENCIA_CARRO         " as transferencia_carro {
+}
+entity "   ATENDIMENTO_SOLICITACAO_CARRO   " as atendimento_solicitacao_carro {
+}
+entity "            COMPRA_CARRO            " as compra_carro {
+}
+entity "            VENDA_CARRO             " as venda_carro {
+}
+entity "     LOCACAO_CARRO_CONCORRENTE      " as locacao_carro_concorrente {
+}
+entity "           VISTORIA_CARRO           " as vistoria_carro {
+}
+entity "        PROGRAMA_FIDELIDADE         " as programa_fidelidade {
+}
+entity "         CLIENTE_FIDELIDADE         " as cliente_fidelidade {
+}
+entity "          MOVIMENTO_PONTOS          " as movimento_pontos {
+}
+entity "            NOTA_FISCAL             " as nota_fiscal {
+}
+entity "          NOTA_FISCAL_ITEM          " as nota_fiscal_item {
+}
+entity "             PAGAMENTO              " as pagamento {
+}
+entity "         PARAMETRO_SISTEMA          " as parametro_sistema {
+}
+entity "             AUDITORIA              " as auditoria {
+}
+
+' Relacionamentos e cardinalidades
+relationship "emprega" as r_emprega {
+}
+filial -(0,N)- r_emprega
+r_emprega -(1,1)- funcionario
+
+relationship "possui modelo" as r_possui_modelo {
+}
+grupo_carro -(0,N)- r_possui_modelo
+r_possui_modelo -(1,1)- modelo_carro
+
+relationship "define cota da filial" as r_cota_filial {
+}
+filial -(0,N)- r_cota_filial
+r_cota_filial -(1,1)- filial_grupo_cota
+
+relationship "define cota do grupo" as r_cota_grupo {
+}
+grupo_carro -(0,N)- r_cota_grupo
+r_cota_grupo -(1,1)- filial_grupo_cota
+
+relationship "classifica" as r_classifica_carro {
+}
+modelo_carro -(0,N)- r_classifica_carro
+r_classifica_carro -(1,1)- carro
+
+relationship "possui" as r_proprietaria_carro {
+}
+filial -(0,N)- r_proprietaria_carro
+r_proprietaria_carro -(0,1)- carro
+
+relationship "abriga" as r_presenca_carro {
+}
+filial -(0,N)- r_presenca_carro
+r_presenca_carro -(0,1)- carro
+
+relationship "possui habilitação" as r_possui_habilitacao {
+}
+cliente -(0,N)- r_possui_habilitacao
+r_possui_habilitacao -(1,1)- habilitacao
+
+relationship "possui cartão" as r_possui_cartao {
+}
+cliente -(0,N)- r_possui_cartao
+r_possui_cartao -(1,1)- cartao_credito
+
+relationship "possui seguro" as r_possui_seguro {
+}
+cliente -(0,N)- r_possui_seguro
+r_possui_seguro -(1,1)- seguro_motorista
+
+relationship "tem restrição" as r_tem_restricao {
+}
+cliente -(0,N)- r_tem_restricao
+r_tem_restricao -(1,1)- lista_negra
+
+relationship "é envolvido" as r_cliente_ocorrencia {
+}
+cliente -(0,N)- r_cliente_ocorrencia
+r_cliente_ocorrencia -(1,1)- ocorrencia_cliente
+
+relationship "registra ocorrência" as r_locacao_ocorrencia {
+}
+locacao -(0,N)- r_locacao_ocorrencia
+r_locacao_ocorrencia -(0,1)- ocorrencia_cliente
+
+relationship "realiza reserva" as r_realiza_reserva {
+}
+cliente -(0,N)- r_realiza_reserva
+r_realiza_reserva -(1,1)- reserva
+
+relationship "é retirada prevista de" as r_reserva_retirada {
+}
+filial -(0,N)- r_reserva_retirada
+r_reserva_retirada -(1,1)- reserva
+
+relationship "é devolução prevista de" as r_reserva_devolucao {
+}
+filial -(0,N)- r_reserva_devolucao
+r_reserva_devolucao -(1,1)- reserva
+
+relationship "solicita grupo" as r_reserva_grupo {
+}
+grupo_carro -(0,N)- r_reserva_grupo
+r_reserva_grupo -(1,1)- reserva
+
+relationship "prefere modelo" as r_reserva_modelo {
+}
+modelo_carro -(0,N)- r_reserva_modelo
+r_reserva_modelo -(0,1)- reserva
+
+relationship "recebe alocação" as r_reserva_alocacao {
+}
+reserva -(0,N)- r_reserva_alocacao
+r_reserva_alocacao -(1,1)- alocacao_reserva
+
+relationship "é alocado" as r_carro_alocacao {
+}
+carro -(0,N)- r_carro_alocacao
+r_carro_alocacao -(1,1)- alocacao_reserva
+
+relationship "realiza alocação" as r_funcionario_alocacao {
+}
+funcionario -(0,N)- r_funcionario_alocacao
+r_funcionario_alocacao -(0,1)- alocacao_reserva
+
+relationship "gera" as r_reserva_locacao {
+}
+reserva -(0,1)- r_reserva_locacao
+r_reserva_locacao -(0,1)- locacao
+
+relationship "utiliza carro" as r_locacao_carro {
+}
+carro -(0,N)- r_locacao_carro
+r_locacao_carro -(1,1)- locacao
+
+relationship "é retirada de" as r_locacao_retirada {
+}
+filial -(0,N)- r_locacao_retirada
+r_locacao_retirada -(1,1)- locacao
+
+relationship "é devolução prevista de" as r_locacao_devolucao_prevista {
+}
+filial -(0,N)- r_locacao_devolucao_prevista
+r_locacao_devolucao_prevista -(1,1)- locacao
+
+relationship "é devolução real de" as r_locacao_devolucao_real {
+}
+filial -(0,N)- r_locacao_devolucao_real
+r_locacao_devolucao_real -(0,1)- locacao
+
+relationship "formaliza" as r_locacao_contrato {
+}
+locacao -(0,1)- r_locacao_contrato
+r_locacao_contrato -(1,1)- contrato
+
+relationship "é titular" as r_cliente_contrato {
+}
+cliente -(0,N)- r_cliente_contrato
+r_cliente_contrato -(1,1)- contrato
+
+relationship "garante contrato" as r_cartao_contrato {
+}
+cartao_credito -(0,N)- r_cartao_contrato
+r_cartao_contrato -(1,1)- contrato
+
+relationship "requer autorização" as r_locacao_assinatura {
+}
+locacao -(0,N)- r_locacao_assinatura
+r_locacao_assinatura -(1,1)- assinatura_autorizacao_locacao
+
+relationship "assina autorização" as r_cliente_assinatura {
+}
+cliente -(0,N)- r_cliente_assinatura
+r_cliente_assinatura -(1,1)- assinatura_autorizacao_locacao
+
+relationship "solicita pré-autorização" as r_contrato_pre_autorizacao {
+}
+contrato -(0,N)- r_contrato_pre_autorizacao
+r_contrato_pre_autorizacao -(1,1)- pre_autorizacao_credito
+
+relationship "autoriza no cartão" as r_cartao_pre_autorizacao {
+}
+cartao_credito -(0,N)- r_cartao_pre_autorizacao
+r_cartao_pre_autorizacao -(1,1)- pre_autorizacao_credito
+
+relationship "solicita extensão" as r_locacao_extensao {
+}
+locacao -(0,N)- r_locacao_extensao
+r_locacao_extensao -(1,1)- solicitacao_extensao_locacao
+
+relationship "compõe cobertura" as r_estacao_cobertura {
+}
+estacao_servico -(0,N)- r_estacao_cobertura
+r_estacao_cobertura -(1,1)- estacao_servico_filial
+
+relationship "recebe atendimento" as r_filial_cobertura {
+}
+filial -(0,N)- r_filial_cobertura
+r_filial_cobertura -(1,1)- estacao_servico_filial
+
+relationship "passa por manutenção" as r_carro_manutencao {
+}
+carro -(0,N)- r_carro_manutencao
+r_carro_manutencao -(1,1)- manutencao
+
+relationship "executa manutenção" as r_estacao_manutencao {
+}
+estacao_servico -(0,N)- r_estacao_manutencao
+r_estacao_manutencao -(1,1)- manutencao
+
+relationship "solicita carros" as r_filial_solicitacao {
+}
+filial -(0,N)- r_filial_solicitacao
+r_filial_solicitacao -(1,1)- solicitacao_carro
+
+relationship "solicita grupo" as r_grupo_solicitacao {
+}
+grupo_carro -(0,N)- r_grupo_solicitacao
+r_grupo_solicitacao -(1,1)- solicitacao_carro
+
+relationship "autoriza solicitação" as r_funcionario_solicitacao {
+}
+funcionario -(0,N)- r_funcionario_solicitacao
+r_funcionario_solicitacao -(1,1)- solicitacao_carro
+
+relationship "é transferido" as r_carro_transferencia {
+}
+carro -(0,N)- r_carro_transferencia
+r_carro_transferencia -(1,1)- transferencia_carro
+
+relationship "é origem de" as r_filial_origem_transferencia {
+}
+filial -(0,N)- r_filial_origem_transferencia
+r_filial_origem_transferencia -(0,1)- transferencia_carro
+
+relationship "é destino de" as r_filial_destino_transferencia {
+}
+filial -(0,N)- r_filial_destino_transferencia
+r_filial_destino_transferencia -(1,1)- transferencia_carro
+
+relationship "recebe atendimento" as r_solicitacao_vinculo {
+}
+solicitacao_carro -(0,N)- r_solicitacao_vinculo
+r_solicitacao_vinculo -(1,1)- atendimento_solicitacao_carro
+
+relationship "atende" as r_transferencia_vinculo {
+}
+transferencia_carro -(0,1)- r_transferencia_vinculo
+r_transferencia_vinculo -(1,1)- atendimento_solicitacao_carro
+
+relationship "é adquirido em" as r_carro_compra {
+}
+carro -(0,1)- r_carro_compra
+r_carro_compra -(1,1)- compra_carro
+
+relationship "viabiliza" as r_transferencia_compra {
+}
+transferencia_carro -(0,1)- r_transferencia_compra
+r_transferencia_compra -(1,1)- compra_carro
+
+relationship "é vendido em" as r_carro_venda {
+}
+carro -(0,1)- r_carro_venda
+r_carro_venda -(1,1)- venda_carro
+
+relationship "realiza venda" as r_filial_venda {
+}
+filial -(0,N)- r_filial_venda
+r_filial_venda -(1,1)- venda_carro
+
+relationship "usa" as r_locacao_concorrente {
+}
+locacao -(0,1)- r_locacao_concorrente
+r_locacao_concorrente -(1,1)- locacao_carro_concorrente
+
+relationship "vincula carro externo" as r_carro_concorrente {
+}
+carro -(0,N)- r_carro_concorrente
+r_carro_concorrente -(1,1)- locacao_carro_concorrente
+
+relationship "fornece carro" as r_locadora_concorrente {
+}
+locadora_externa -(0,N)- r_locadora_concorrente
+r_locadora_concorrente -(1,1)- locacao_carro_concorrente
+
+relationship "autoriza contratação" as r_funcionario_concorrente {
+}
+funcionario -(0,N)- r_funcionario_concorrente
+r_funcionario_concorrente -(1,1)- locacao_carro_concorrente
+
+relationship "possui vistoria" as r_locacao_vistoria {
+}
+locacao -(0,N)- r_locacao_vistoria
+r_locacao_vistoria -(1,1)- vistoria_carro
+
+relationship "é vistoriado" as r_carro_vistoria {
+}
+carro -(0,N)- r_carro_vistoria
+r_carro_vistoria -(1,1)- vistoria_carro
+
+relationship "realiza vistoria" as r_funcionario_vistoria {
+}
+funcionario -(0,N)- r_funcionario_vistoria
+r_funcionario_vistoria -(1,1)- vistoria_carro
+
+relationship "adere à fidelidade" as r_cliente_fidelidade {
+}
+cliente -(0,N)- r_cliente_fidelidade
+r_cliente_fidelidade -(1,1)- cliente_fidelidade
+
+relationship "inscreve no programa" as r_programa_cliente {
+}
+programa_fidelidade -(0,N)- r_programa_cliente
+r_programa_cliente -(1,1)- cliente_fidelidade
+
+relationship "gera movimento" as r_fidelidade_movimento {
+}
+cliente_fidelidade -(0,N)- r_fidelidade_movimento
+r_fidelidade_movimento -(1,1)- movimento_pontos
+
+relationship "gera pontos da locação" as r_locacao_pontos {
+}
+locacao -(0,N)- r_locacao_pontos
+r_locacao_pontos -(0,1)- movimento_pontos
+
+relationship "gera pontos da reserva" as r_reserva_pontos {
+}
+reserva -(0,N)- r_reserva_pontos
+r_reserva_pontos -(0,1)- movimento_pontos
+
+relationship "gera" as r_locacao_nota {
+}
+locacao -(0,1)- r_locacao_nota
+r_locacao_nota -(1,1)- nota_fiscal
+
+relationship "possui item" as r_nota_item {
+}
+nota_fiscal -(0,N)- r_nota_item
+r_nota_item -(1,1)- nota_fiscal_item
+
+relationship "recebe pagamento" as r_nota_pagamento {
+}
+nota_fiscal -(0,N)- r_nota_pagamento
+r_nota_pagamento -(1,1)- pagamento
+
+relationship "efetua pagamento" as r_cliente_pagamento {
+}
+cliente -(0,N)- r_cliente_pagamento
+r_cliente_pagamento -(1,1)- pagamento
+
+relationship "utiliza cartão" as r_cartao_pagamento {
+}
+cartao_credito -(0,N)- r_cartao_pagamento
+r_cartao_pagamento -(0,1)- pagamento
+
+relationship "registra operação" as r_funcionario_auditoria {
+}
+funcionario -(0,N)- r_funcionario_auditoria
+r_funcionario_auditoria -(0,1)- auditoria
+
+@endchen

@@ -1,22 +1,28 @@
 package br.cefet.vocealuga.model;
 
-import br.cefet.vocealuga.model.entity.AtendimentoSolicitacaoCarro;
-import br.cefet.vocealuga.model.entity.Carro;
-import br.cefet.vocealuga.model.entity.CompraCarro;
-import br.cefet.vocealuga.model.entity.Filial;
-import br.cefet.vocealuga.model.entity.FilialGrupoCota;
-import br.cefet.vocealuga.model.entity.GrupoCarro;
-import br.cefet.vocealuga.model.entity.Manutencao;
-import br.cefet.vocealuga.model.entity.ModeloCarro;
-import br.cefet.vocealuga.model.entity.SolicitacaoCarro;
-import br.cefet.vocealuga.model.entity.TransferenciaCarro;
-import br.cefet.vocealuga.model.entity.VendaCarro;
-import br.cefet.vocealuga.model.entity.enums.OrigemCarro;
-import br.cefet.vocealuga.model.entity.enums.StatusCarro;
-import br.cefet.vocealuga.model.entity.enums.StatusManutencao;
-import br.cefet.vocealuga.model.entity.enums.StatusSolicitacaoCarro;
-import br.cefet.vocealuga.model.entity.enums.TipoTransferencia;
-import br.cefet.vocealuga.model.factory.DAOFactory;
+import br.cefet.vocealuga.model.data.factory.DAOFactory;
+import br.cefet.vocealuga.model.dto.admin.Filial;
+import br.cefet.vocealuga.model.dto.admin.FilialGrupoCota;
+import br.cefet.vocealuga.model.dto.enums.OrigemCarro;
+import br.cefet.vocealuga.model.dto.enums.StatusCarro;
+import br.cefet.vocealuga.model.dto.enums.StatusManutencao;
+import br.cefet.vocealuga.model.dto.enums.StatusSolicitacaoCarro;
+import br.cefet.vocealuga.model.dto.enums.TipoTransferencia;
+import br.cefet.vocealuga.model.dto.fleet.AtendimentoSolicitacaoCarro;
+import br.cefet.vocealuga.model.dto.fleet.Carro;
+import br.cefet.vocealuga.model.dto.fleet.CompraCarro;
+import br.cefet.vocealuga.model.dto.fleet.GrupoCarro;
+import br.cefet.vocealuga.model.dto.fleet.Manutencao;
+import br.cefet.vocealuga.model.dto.fleet.ModeloCarro;
+import br.cefet.vocealuga.model.dto.fleet.SolicitacaoCarro;
+import br.cefet.vocealuga.model.dto.fleet.TransferenciaCarro;
+import br.cefet.vocealuga.model.dto.fleet.VendaCarro;
+import br.cefet.vocealuga.model.dto.operation.AnaliseCotaGrupo;
+import br.cefet.vocealuga.model.dto.operation.AnaliseVendaCarro;
+import br.cefet.vocealuga.model.dto.operation.CarroFrota;
+import br.cefet.vocealuga.model.shared.Parametros;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
+import br.cefet.vocealuga.model.shared.Sessao;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -214,13 +220,15 @@ public class FrotaModel extends ModeloBase {
                 .map(Carro::getId)
                 .toList();
         return this.consultarFrota(null, grupoId, null).stream()
-                .filter(linha -> transferiveis.contains(linha.carro().getId()))
+                .filter(linha -> transferiveis.contains(linha.getCarro().getId()))
                 .toList();
     }
 
     /**
      * Transfere um carro para outra filial.
      * <p>
+     * Somente o gerente da filial proprietária do carro pode transferi-lo: é a sua
+     * aprovação ao pedido da filial recebedora.
      * Registra a transferência acertada, cuja origem é a filial proprietária atual,
      * e passa a propriedade e a presença do carro à filial recebedora na retirada.
      * Quando a transferência atende uma solicitação, registra o atendimento e
@@ -237,6 +245,10 @@ public class FrotaModel extends ModeloBase {
         Carro carro = this.buscarCarro(carroId);
         if (carro.getOrigem() != OrigemCarro.PROPRIO) {
             throw new RegraNegocioException("Somente carros próprios podem ser transferidos.");
+        }
+        if (!Objects.equals(this.sessao.getFilialId(), carro.getFilialProprietariaId())) {
+            throw new RegraNegocioException("Somente o gerente da filial proprietária do carro " + carro
+                    + " pode aprovar e fazer a transferência.");
         }
         if (carro.getStatus() == StatusCarro.LOCADO || carro.getStatus() == StatusCarro.VENDIDO
                 || carro.getStatus() == StatusCarro.EM_MANUTENCAO || carro.getStatus() == StatusCarro.EM_TRANSFERENCIA) {
@@ -367,7 +379,7 @@ public class FrotaModel extends ModeloBase {
         return this.daos.getCarroDAO().listarTodos().stream()
                 .filter(c -> c.getOrigem() == OrigemCarro.PROPRIO && c.getStatus() != StatusCarro.VENDIDO)
                 .map(this::analisar)
-                .filter(AnaliseVendaCarro::elegivel)
+                .filter(AnaliseVendaCarro::isElegivel)
                 .toList();
     }
 
@@ -387,8 +399,8 @@ public class FrotaModel extends ModeloBase {
         exigir(valor, "o valor da venda");
         Carro carro = this.buscarCarro(carroId);
         AnaliseVendaCarro analise = this.analisar(carro);
-        if (!analise.elegivel()) {
-            throw new RegraNegocioException(analise.motivo());
+        if (!analise.isElegivel()) {
+            throw new RegraNegocioException(analise.getMotivo());
         }
         if (carro.getStatus() == StatusCarro.LOCADO || carro.getStatus() == StatusCarro.RESERVADO
                 || carro.getStatus() == StatusCarro.EM_TRANSFERENCIA) {

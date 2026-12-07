@@ -8,8 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
-import br.cefet.vocealuga.model.entity.Funcionario;
-import br.cefet.vocealuga.model.entity.enums.PapelFuncionario;
+import br.cefet.vocealuga.model.dto.admin.Funcionario;
+import br.cefet.vocealuga.model.dto.enums.PapelFuncionario;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

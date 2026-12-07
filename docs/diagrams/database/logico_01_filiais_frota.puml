@@ -1,0 +1,176 @@
+@startuml
+title Modelo Lógico — Filiais, funcionários e frota
+hide circle
+skinparam monochrome true
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam roundCorner 8
+skinparam nodesep 60
+skinparam ranksep 50
+skinparam ArrowFontSize 10
+
+left to right direction
+
+entity "filial" as filial {
+  id <<PK>>
+  --
+  nome
+  cidade
+  pais
+  ativa
+}
+
+entity "funcionario" as funcionario {
+  id <<PK>>
+  filial_id <<FK>>
+  --
+  nome
+  papel
+  ativo
+  login
+  senha_hash
+}
+
+entity "grupo_carro" as grupo_carro {
+  id <<PK>>
+  --
+  codigo
+  ordem_upgrade
+  descricao
+  tarifa_diaria
+  tarifa_hora
+}
+
+entity "modelo_carro" as modelo_carro {
+  id <<PK>>
+  grupo_carro_id <<FK>>
+  --
+  nome
+  compra_autorizada
+}
+
+entity "filial_grupo_cota" as filial_grupo_cota {
+  filial_id <<PK, FK>>
+  grupo_carro_id <<PK, FK>>
+  --
+  cota
+}
+
+entity "carro" as carro {
+  id <<PK>>
+  modelo_carro_id <<FK>>
+  filial_proprietaria_id <<FK>>
+  filial_presenca_id <<FK>>
+  --
+  placa
+  chassi
+  origem
+  quilometragem_atual
+  status
+}
+
+entity "locadora_externa" as locadora_externa {
+  id <<PK>>
+  --
+  nome
+  cnpj
+}
+
+entity "reserva" as reserva {
+  id <<PK>>
+  ..
+}
+
+entity "alocacao_reserva" as alocacao_reserva {
+  id <<PK>>
+  ..
+}
+
+entity "locacao" as locacao {
+  id <<PK>>
+  ..
+}
+
+entity "estacao_servico_filial" as estacao_servico_filial {
+  estacao_servico_id <<PK, FK>>
+  filial_id <<PK, FK>>
+  ..
+}
+
+entity "manutencao" as manutencao {
+  id <<PK>>
+  ..
+}
+
+entity "solicitacao_carro" as solicitacao_carro {
+  id <<PK>>
+  ..
+}
+
+entity "transferencia_carro" as transferencia_carro {
+  id <<PK>>
+  ..
+}
+
+entity "compra_carro" as compra_carro {
+  id <<PK>>
+  ..
+}
+
+entity "venda_carro" as venda_carro {
+  id <<PK>>
+  ..
+}
+
+entity "locacao_carro_concorrente" as locacao_carro_concorrente {
+  id <<PK>>
+  ..
+}
+
+entity "vistoria_carro" as vistoria_carro {
+  id <<PK>>
+  ..
+}
+
+entity "auditoria" as auditoria {
+  id <<PK>>
+  ..
+}
+
+filial ||--o{ funcionario
+grupo_carro ||--o{ modelo_carro
+filial ||--o{ filial_grupo_cota
+grupo_carro ||--o{ filial_grupo_cota
+modelo_carro ||--o{ carro
+filial |o--o{ carro : filial proprietária
+filial |o--o{ carro : filial de presença física
+filial ||--o{ reserva : retirada prevista
+filial ||--o{ reserva : devolução prevista
+grupo_carro ||--o{ reserva
+modelo_carro |o--o{ reserva
+carro ||--o{ alocacao_reserva
+funcionario |o--o{ alocacao_reserva
+carro ||--o{ locacao
+filial ||--o{ locacao : filial de retirada
+filial ||--o{ locacao : filial de devolução prevista
+filial |o--o{ locacao : filial de devolução real
+filial ||--o{ estacao_servico_filial
+carro ||--o{ manutencao
+filial ||--o{ solicitacao_carro
+grupo_carro ||--o{ solicitacao_carro
+funcionario ||--o{ solicitacao_carro
+carro ||--o{ transferencia_carro
+filial |o--o{ transferencia_carro : origem
+filial ||--o{ transferencia_carro : destino
+carro ||--o| compra_carro
+carro ||--o| venda_carro
+filial ||--o{ venda_carro
+carro ||--o{ locacao_carro_concorrente
+locadora_externa ||--o{ locacao_carro_concorrente
+funcionario ||--o{ locacao_carro_concorrente
+carro ||--o{ vistoria_carro
+funcionario ||--o{ vistoria_carro
+funcionario |o--o{ auditoria
+@enduml

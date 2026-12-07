@@ -13,23 +13,27 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import br.cefet.vocealuga.model.entity.AtendimentoSolicitacaoCarro;
-import br.cefet.vocealuga.model.entity.Carro;
-import br.cefet.vocealuga.model.entity.CompraCarro;
-import br.cefet.vocealuga.model.entity.Filial;
-import br.cefet.vocealuga.model.entity.FilialGrupoCota;
-import br.cefet.vocealuga.model.entity.GrupoCarro;
-import br.cefet.vocealuga.model.entity.Manutencao;
-import br.cefet.vocealuga.model.entity.ModeloCarro;
-import br.cefet.vocealuga.model.entity.SolicitacaoCarro;
-import br.cefet.vocealuga.model.entity.TransferenciaCarro;
-import br.cefet.vocealuga.model.entity.VendaCarro;
-import br.cefet.vocealuga.model.entity.enums.OrigemCarro;
-import br.cefet.vocealuga.model.entity.enums.PapelFuncionario;
-import br.cefet.vocealuga.model.entity.enums.StatusCarro;
-import br.cefet.vocealuga.model.entity.enums.StatusManutencao;
-import br.cefet.vocealuga.model.entity.enums.StatusSolicitacaoCarro;
-import br.cefet.vocealuga.model.entity.enums.TipoTransferencia;
+import br.cefet.vocealuga.model.dto.admin.Filial;
+import br.cefet.vocealuga.model.dto.admin.FilialGrupoCota;
+import br.cefet.vocealuga.model.dto.enums.OrigemCarro;
+import br.cefet.vocealuga.model.dto.enums.PapelFuncionario;
+import br.cefet.vocealuga.model.dto.enums.StatusCarro;
+import br.cefet.vocealuga.model.dto.enums.StatusManutencao;
+import br.cefet.vocealuga.model.dto.enums.StatusSolicitacaoCarro;
+import br.cefet.vocealuga.model.dto.enums.TipoTransferencia;
+import br.cefet.vocealuga.model.dto.fleet.AtendimentoSolicitacaoCarro;
+import br.cefet.vocealuga.model.dto.fleet.Carro;
+import br.cefet.vocealuga.model.dto.fleet.CompraCarro;
+import br.cefet.vocealuga.model.dto.fleet.GrupoCarro;
+import br.cefet.vocealuga.model.dto.fleet.Manutencao;
+import br.cefet.vocealuga.model.dto.fleet.ModeloCarro;
+import br.cefet.vocealuga.model.dto.fleet.SolicitacaoCarro;
+import br.cefet.vocealuga.model.dto.fleet.TransferenciaCarro;
+import br.cefet.vocealuga.model.dto.fleet.VendaCarro;
+import br.cefet.vocealuga.model.dto.operation.AnaliseCotaGrupo;
+import br.cefet.vocealuga.model.dto.operation.AnaliseVendaCarro;
+import br.cefet.vocealuga.model.dto.operation.CarroFrota;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -191,10 +195,10 @@ class FrotaModelTest {
         List<CarroFrota> linhas = model.consultarFrota(null, 1L, StatusCarro.DISPONIVEL);
 
         assertEquals(1, linhas.size());
-        assertEquals(mobi, linhas.get(0).carro());
-        assertEquals("Fiat Mobi", linhas.get(0).modelo().getNome());
-        assertEquals("A", linhas.get(0).grupo().getCodigo());
-        assertEquals("Rio Centro", linhas.get(0).filialProprietaria());
+        assertEquals(mobi, linhas.get(0).getCarro());
+        assertEquals("Fiat Mobi", linhas.get(0).getModelo().getNome());
+        assertEquals("A", linhas.get(0).getGrupo().getCodigo());
+        assertEquals("Rio Centro", linhas.get(0).getFilialProprietaria());
     }
 
     /**
@@ -274,7 +278,7 @@ class FrotaModelTest {
         List<CarroFrota> transferiveis = model.consultarCarrosTransferiveis(1L, 1L, retirada);
 
         assertEquals(1, transferiveis.size());
-        assertEquals(livre, transferiveis.get(0).carro());
+        assertEquals(livre, transferiveis.get(0).getCarro());
     }
 
     /**
@@ -293,6 +297,7 @@ class FrotaModelTest {
     @Test
     @DisplayName("CT-FRO-08: transfere carro, passando propriedade e presença à filial recebedora (RF04, RN13)")
     void transfereCarro() {
+        cenario.entrarComo(PapelFuncionario.GERENTE, 2L);
         Carro c = carro(2L, 1L, 2L, 2000, StatusCarro.DISPONIVEL);
 
         TransferenciaCarro transferencia = model.transferirCarro(2L, 1L, null);
@@ -313,6 +318,7 @@ class FrotaModelTest {
     @Test
     @DisplayName("CT-FRO-09: transferência que atende solicitação registra o atendimento e atualiza o andamento")
     void transferenciaAtendeSolicitacao() {
+        cenario.entrarComo(PapelFuncionario.GERENTE, 2L);
         carro(2L, 1L, 2L, 2000, StatusCarro.DISPONIVEL);
         carro(4L, 1L, 2L, 2500, StatusCarro.DISPONIVEL);
         SolicitacaoCarro solicitacao = new SolicitacaoCarro();
@@ -341,6 +347,7 @@ class FrotaModelTest {
     @Test
     @DisplayName("CT-FRO-10: recusa transferência de carro locado ou com compromisso futuro")
     void recusaTransferenciaDeCarroComprometido() {
+        cenario.entrarComo(PapelFuncionario.GERENTE, 2L);
         carro(2L, 1L, 2L, 2000, StatusCarro.LOCADO);
         carro(3L, 1L, 2L, 2000, StatusCarro.DISPONIVEL);
         Manutencao agendada = new Manutencao();
@@ -353,11 +360,24 @@ class FrotaModelTest {
     }
 
     /**
+     * Recusa transferência feita por gerente que não é da filial proprietária do carro (RF16).
+     */
+    @Test
+    @DisplayName("CT-FRO-21: recusa transferência feita por gerente que não é da filial proprietária (RF16)")
+    void recusaTransferenciaDeGerenteDeOutraFilial() {
+        carro(2L, 1L, 2L, 2000, StatusCarro.DISPONIVEL);
+
+        assertThrows(RegraNegocioException.class, () -> model.transferirCarro(2L, 1L, null));
+        verify(cenario.transferenciaCarroDAO, never()).inserir(any());
+    }
+
+    /**
      * Recusa solicitação de grupo diferente do carro transferido.
      */
     @Test
     @DisplayName("CT-FRO-11: recusa solicitação de grupo diferente do carro transferido")
     void recusaSolicitacaoDeOutroGrupo() {
+        cenario.entrarComo(PapelFuncionario.GERENTE, 2L);
         carro(2L, 1L, 2L, 2000, StatusCarro.DISPONIVEL);
         SolicitacaoCarro solicitacao = new SolicitacaoCarro();
         solicitacao.setId(7L);
@@ -461,8 +481,8 @@ class FrotaModelTest {
 
         AnaliseVendaCarro analise = model.analisarVenda(7L);
 
-        assertTrue(analise.elegivel());
-        assertEquals(12L, analise.mesesUso());
+        assertTrue(analise.isElegivel());
+        assertEquals(12L, analise.getMesesUso());
     }
 
     /**
@@ -474,7 +494,7 @@ class FrotaModelTest {
         carro(7L, 1L, 1L, 15000, StatusCarro.DISPONIVEL);
         compradoEm(7L, LocalDate.of(2024, 6, 1));
 
-        assertFalse(model.analisarVenda(7L).elegivel());
+        assertFalse(model.analisarVenda(7L).isElegivel());
         RegraNegocioException erro = assertThrows(RegraNegocioException.class,
                 () -> model.venderCarro(7L, new BigDecimal("70000"), null));
         assertTrue(erro.getMessage().contains("não atende"));
@@ -511,7 +531,7 @@ class FrotaModelTest {
         List<AnaliseVendaCarro> elegiveis = model.listarElegiveisVenda();
 
         assertEquals(1, elegiveis.size());
-        assertEquals(velho, elegiveis.get(0).carro());
+        assertEquals(velho, elegiveis.get(0).getCarro());
     }
 
     /**
@@ -541,14 +561,14 @@ class FrotaModelTest {
         List<AnaliseCotaGrupo> linhas = model.analisarCotas(1L);
 
         assertEquals(3, linhas.size());
-        assertEquals(5, linhas.get(0).estoque());
-        assertEquals(-1, linhas.get(0).ajuste());
-        assertTrue(linhas.get(0).recomendacao().contains("Reduzir"));
-        assertEquals(1, linhas.get(1).estoque());
-        assertEquals(2, linhas.get(1).ajuste());
-        assertTrue(linhas.get(1).recomendacao().contains("Aumentar"));
-        assertEquals(9, linhas.get(2).estoque());
-        assertEquals(0, linhas.get(2).ajuste());
-        assertTrue(linhas.get(2).recomendacao().contains("Dentro da margem"));
+        assertEquals(5, linhas.get(0).getEstoque());
+        assertEquals(-1, linhas.get(0).getAjuste());
+        assertTrue(linhas.get(0).getRecomendacao().contains("Reduzir"));
+        assertEquals(1, linhas.get(1).getEstoque());
+        assertEquals(2, linhas.get(1).getAjuste());
+        assertTrue(linhas.get(1).getRecomendacao().contains("Aumentar"));
+        assertEquals(9, linhas.get(2).getEstoque());
+        assertEquals(0, linhas.get(2).getAjuste());
+        assertTrue(linhas.get(2).getRecomendacao().contains("Dentro da margem"));
     }
 }

@@ -1,0 +1,70 @@
+@startuml
+title Diagrama de Casos de Uso — Atendimento ao cliente
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+left to right direction
+
+actor "Agente de locação" as agente
+actor "Operadora de cartão\n(serviço simulado)" as operadora
+
+rectangle "Você Aluga" {
+  usecase "Entrar no sistema" as UC_LOGIN
+  usecase "Cadastrar cliente" as UC_CLI
+  usecase "Manter habilitações,\ncartões e seguros" as UC_DOCS
+  usecase "Registrar ocorrência\ndo cliente" as UC_OCOR
+  usecase "Registrar reserva" as UC_RES
+  usecase "Consultar capacidade\nda filial" as UC_CAP
+  usecase "Aprovar ou rejeitar\nreserva" as UC_APR
+  usecase "Cancelar reserva" as UC_CANC
+  usecase "Registrar locação\nimediata" as UC_IMED
+  usecase "Entregar carro" as UC_ENT
+  usecase "Verificar motoristas\nautorizados" as UC_MOT
+  usecase "Solicitar pré-autorização\nde crédito" as UC_PRE
+  usecase "Registrar vistoria" as UC_VIS
+  usecase "Registrar não\ncomparecimento" as UC_NAO
+  usecase "Registrar devolução" as UC_DEV
+  usecase "Calcular cobrança e\nemitir nota fiscal" as UC_NF
+  usecase "Registrar pagamento" as UC_PAG
+  usecase "Encerrar locação quitada" as UC_ENC
+  usecase "Solicitar extensão\nda locação" as UC_EXT
+  usecase "Registrar contato com\ncliente em atraso" as UC_CONT
+  usecase "Gerenciar manutenção\n(agendar, iniciar,\nconcluir, cancelar)" as UC_MAN
+  usecase "Inscrever cliente\nna fidelidade" as UC_FID
+  usecase "Resgatar locação\ngratuita com pontos" as UC_RESG
+  usecase "Usar pontos na locação" as UC_PTS
+}
+
+agente --> UC_LOGIN
+agente --> UC_CLI
+agente --> UC_DOCS
+agente --> UC_OCOR
+agente --> UC_RES
+agente --> UC_APR
+agente --> UC_CANC
+agente --> UC_IMED
+agente --> UC_ENT
+agente --> UC_NAO
+agente --> UC_DEV
+agente --> UC_PAG
+agente --> UC_ENC
+agente --> UC_EXT
+agente --> UC_CONT
+agente --> UC_MAN
+agente --> UC_FID
+agente --> UC_RESG
+agente --> UC_PTS
+
+UC_RES ..> UC_CAP : <<include>>
+UC_ENT ..> UC_MOT : <<include>>
+UC_ENT ..> UC_PRE : <<include>>
+UC_ENT ..> UC_VIS : <<include>>
+UC_IMED ..> UC_ENT : <<precede>>
+UC_DEV ..> UC_VIS : <<include>>
+UC_DEV ..> UC_NF : <<include>>
+UC_PTS ..> UC_PAG : <<extend>>
+
+UC_PRE --> operadora
+UC_PAG --> operadora
+@enduml

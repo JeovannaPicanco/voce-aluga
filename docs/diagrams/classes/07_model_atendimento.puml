@@ -1,0 +1,131 @@
+@startuml
+title Diagrama de Classes — Camada Model — atendimento (reserva, locação, entrega e devolução)
+set separator none
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam roundCorner 6
+skinparam nodesep 40
+skinparam ranksep 50
+hide empty members
+
+package "br.cefet.vocealuga.model" {
+  abstract class ModeloBase {
+    #daos : DAOFactory
+    #relogio : Clock
+    #sessao : Sessao
+    #parametros : Parametros
+    #agora() : LocalDateTime
+    #hoje() : LocalDate
+    #emTransacao(Runnable)
+    #exigirGerente(String)
+    #auditar(String, String, Long, String)
+  }
+  class ClienteModel {
+    +pesquisar(String) : List<Cliente>
+    +buscar(Long) : Cliente
+    +cadastrar(Cliente) : Cliente
+    +atualizar(Cliente) : void
+    +listarHabilitacoes(Long) : List<Habilitacao>
+    +adicionarHabilitacao(Habilitacao) : Habilitacao
+    +listarCartoes(Long) : List<CartaoCredito>
+    +adicionarCartao(CartaoCredito) : CartaoCredito
+    +listarSeguros(Long) : List<SeguroMotorista>
+    +adicionarSeguro(SeguroMotorista) : SeguroMotorista
+    +registrarOcorrencia(Long, Long, TipoOcorrencia, String) : OcorrenciaCliente
+    +consultarHistorico(Long) : HistoricoCliente
+    +possuiRestricaoAtiva(Long) : boolean
+    +listarListaNegraAtiva() : List<ListaNegra>
+    +incluirNaListaNegra(Long, String) : ListaNegra
+    +removerDaListaNegra(Long) : void
+  }
+  class ReservaModel {
+    +registrar(Reserva) : Reserva
+    +consultarCapacidade(Long, Long, LocalDate) : CapacidadeFilial
+    +aprovar(Long) : void
+    +rejeitar(Long, String) : void
+    +cancelar(Long, String) : void
+    +buscar(Long) : Reserva
+    +listarPorStatus(StatusReserva) : List<Reserva>
+    +listarPorCliente(Long) : List<Reserva>
+    +listarTodas() : List<Reserva>
+    +listarClientes() : List<Cliente>
+    +listarFiliais() : List<Filial>
+    +listarGrupos() : List<GrupoCarro>
+    +listarModelos(Long) : List<ModeloCarro>
+  }
+  class AlocacaoModel {
+    +executarAlocacao(LocalDate) : RelatorioRotina
+    +adiarRetirada(Long, LocalDateTime) : void
+    +atenderComConcorrente(Long, Long, Long, String, BigDecimal) : void
+    +listarReservasSemCarro(LocalDate) : List<Reserva>
+    +listarLocadorasExternas() : List<LocadoraExterna>
+    +listarModelosAceitosParaConcorrente(Long) : List<ModeloCarro>
+  }
+  class LocacaoModel {
+    +listarClientes() : List<Cliente>
+    +listarFiliais() : List<Filial>
+    +listarGrupos() : List<GrupoCarro>
+    +listarCartoes(Long) : List<CartaoCredito>
+    +filialDaSessao() : Long
+    +simularDisponibilidade(Long, Long, LocalDateTime) : List<CarroDisponivel>
+    +registrarLocacaoImediata(DadosLocacaoImediata) : Locacao
+    +valorEstimado(Long) : BigDecimal
+  }
+  class EntregaModel {
+    +listarEntregasPendentes() : List<EntregaPendente>
+    +listarClientes() : List<Cliente>
+    +buscarCliente(Long) : Cliente
+    +listarCartoesDosMotoristas(Collection<Long>) : List<CartaoCredito>
+    +prepararEntrega(Long, Long, Long) : Locacao
+    +verificarMotoristas(Collection<Long>, LocalDate, String) : List<String>
+    +realizarEntrega(DadosEntrega) : Locacao
+  }
+  class NaoComparecimentoModel {
+    +verificarNaoComparecimentos() : RelatorioRotina
+    +registrarNaoComparecimento(Long) : String
+  }
+  class DevolucaoModel {
+    +listarLocacoesEmAndamento() : List<LocacaoEmCurso>
+    +listarFiliais() : List<Filial>
+    +simularCobranca(DadosDevolucao) : ResumoDevolucao
+    +registrarDevolucao(DadosDevolucao) : ResumoDevolucao
+  }
+  class AtrasoExtensaoModel {
+    +listarLocacoesEmAndamento() : List<LocacaoEmCurso>
+    +listarLocacoesEmAtraso() : List<LocacaoEmCurso>
+    +listarSolicitacoes(Long) : List<SolicitacaoExtensaoLocacao>
+    +solicitarExtensao(Long, LocalDateTime) : SolicitacaoExtensaoLocacao
+    +verificarAtrasos() : RelatorioRotina
+    +registrarContatoCliente(Long, String) : void
+    +registrarAcionamento(Long) : void
+  }
+  class CalculoTarifaModel {
+    +calcularDiarias(LocalDateTime, LocalDateTime) : int
+    +calcularValorBasico(GrupoCarro, LocalDateTime, LocalDateTime) : BigDecimal
+    +calcularMultaAtraso(GrupoCarro, LocalDateTime, LocalDateTime) : BigDecimal
+    +calcularImposto(BigDecimal) : BigDecimal
+    +estimarValorLocacao(GrupoCarro, LocalDateTime, LocalDateTime) : BigDecimal
+    +taxaRetornoForaDePonto() : BigDecimal
+    +obterGrupoTarifado(Locacao) : GrupoCarro
+    +grupoDoCarro(Carro) : GrupoCarro
+  }
+}
+ModeloBase <|-- ClienteModel
+ModeloBase <|-- ReservaModel
+ModeloBase <|-- AlocacaoModel
+ClienteModel -[hidden]down- LocacaoModel
+ReservaModel -[hidden]down- EntregaModel
+AlocacaoModel -[hidden]down- NaoComparecimentoModel
+LocacaoModel -[hidden]down- DevolucaoModel
+EntregaModel -[hidden]down- AtrasoExtensaoModel
+NaoComparecimentoModel -[hidden]down- CalculoTarifaModel
+note top of ModeloBase : Todos os Models deste diagrama estendem ModeloBase
+LocacaoModel ..> CalculoTarifaModel : usa
+EntregaModel ..> CalculoTarifaModel : usa
+NaoComparecimentoModel ..> CalculoTarifaModel : usa
+DevolucaoModel ..> CalculoTarifaModel : usa
+AtrasoExtensaoModel ..> CalculoTarifaModel : usa
+@enduml

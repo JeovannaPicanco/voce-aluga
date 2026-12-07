@@ -11,29 +11,31 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import br.cefet.vocealuga.model.entity.AlocacaoReserva;
-import br.cefet.vocealuga.model.entity.Auditoria;
-import br.cefet.vocealuga.model.entity.Carro;
-import br.cefet.vocealuga.model.entity.ClienteFidelidade;
-import br.cefet.vocealuga.model.entity.FilialGrupoCota;
-import br.cefet.vocealuga.model.entity.GrupoCarro;
-import br.cefet.vocealuga.model.entity.LocacaoCarroConcorrente;
-import br.cefet.vocealuga.model.entity.Locacao;
-import br.cefet.vocealuga.model.entity.LocadoraExterna;
-import br.cefet.vocealuga.model.entity.Manutencao;
-import br.cefet.vocealuga.model.entity.ModeloCarro;
-import br.cefet.vocealuga.model.entity.Reserva;
-import br.cefet.vocealuga.model.entity.TransferenciaCarro;
-import br.cefet.vocealuga.model.entity.enums.OrigemCarro;
-import br.cefet.vocealuga.model.entity.enums.PapelFuncionario;
-import br.cefet.vocealuga.model.entity.enums.StatusAlocacao;
-import br.cefet.vocealuga.model.entity.enums.StatusCarro;
-import br.cefet.vocealuga.model.entity.enums.StatusLocacao;
-import br.cefet.vocealuga.model.entity.enums.StatusManutencao;
-import br.cefet.vocealuga.model.entity.enums.StatusReserva;
-import br.cefet.vocealuga.model.entity.enums.TipoAlocacao;
-import br.cefet.vocealuga.model.entity.enums.TipoManutencao;
-import br.cefet.vocealuga.model.entity.enums.TipoTransferencia;
+import br.cefet.vocealuga.model.dto.admin.Auditoria;
+import br.cefet.vocealuga.model.dto.admin.FilialGrupoCota;
+import br.cefet.vocealuga.model.dto.enums.OrigemCarro;
+import br.cefet.vocealuga.model.dto.enums.PapelFuncionario;
+import br.cefet.vocealuga.model.dto.enums.StatusAlocacao;
+import br.cefet.vocealuga.model.dto.enums.StatusCarro;
+import br.cefet.vocealuga.model.dto.enums.StatusLocacao;
+import br.cefet.vocealuga.model.dto.enums.StatusManutencao;
+import br.cefet.vocealuga.model.dto.enums.StatusReserva;
+import br.cefet.vocealuga.model.dto.enums.TipoAlocacao;
+import br.cefet.vocealuga.model.dto.enums.TipoManutencao;
+import br.cefet.vocealuga.model.dto.enums.TipoTransferencia;
+import br.cefet.vocealuga.model.dto.finance.ClienteFidelidade;
+import br.cefet.vocealuga.model.dto.fleet.Carro;
+import br.cefet.vocealuga.model.dto.fleet.GrupoCarro;
+import br.cefet.vocealuga.model.dto.fleet.LocacaoCarroConcorrente;
+import br.cefet.vocealuga.model.dto.fleet.LocadoraExterna;
+import br.cefet.vocealuga.model.dto.fleet.Manutencao;
+import br.cefet.vocealuga.model.dto.fleet.ModeloCarro;
+import br.cefet.vocealuga.model.dto.fleet.TransferenciaCarro;
+import br.cefet.vocealuga.model.dto.operation.RelatorioRotina;
+import br.cefet.vocealuga.model.dto.rental.AlocacaoReserva;
+import br.cefet.vocealuga.model.dto.rental.Locacao;
+import br.cefet.vocealuga.model.dto.rental.Reserva;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -333,26 +335,25 @@ class AlocacaoModelTest {
     }
 
     /**
-     * Usa carro de outra filial com tempo de preparo e transfere a propriedade (RN08, RN13).
+     * Com carro livre em outra filial e tempo de preparo, apenas sugere a transferência,
+     * que depende da aprovação do gerente da filial proprietária (RN08, RN13, RF16).
      */
     @Test
-    @DisplayName("CT-ALO-07: usa carro de outra filial com tempo de preparo e transfere a propriedade (RN08, RN13)")
+    @DisplayName("CT-ALO-07: com carro em outra filial e tempo de preparo, só sugere a transferência (RN08, RN13, RF16)")
     void carroDeOutraFilial() {
         Reserva reserva = reserva(1L, 1L, RETIRADA, DEVOLUCAO);
         Carro deFora = carro(20L, 1L, 2L, 1500);
         livres(null, 1L, RETIRADA, DEVOLUCAO, deFora);
         confirmadas(reserva);
 
-        model.executarAlocacao(AMANHA);
+        RelatorioRotina relatorio = model.executarAlocacao(AMANHA);
 
-        ArgumentCaptor<TransferenciaCarro> transferencia = ArgumentCaptor.forClass(TransferenciaCarro.class);
-        verify(cenario.transferenciaCarroDAO).inserir(transferencia.capture());
-        assertEquals(TipoTransferencia.ENTRE_FILIAIS, transferencia.getValue().getTipo());
-        assertEquals(2L, transferencia.getValue().getFilialOrigemId());
-        assertEquals(1L, transferencia.getValue().getFilialDestinoId());
-        assertEquals(1L, deFora.getFilialProprietariaId());
-        assertEquals(1L, deFora.getFilialPresencaId());
-        assertEquals(TipoAlocacao.OUTRA_FILIAL, alocacoesInseridas(1).get(0).getTipo());
+        verify(cenario.transferenciaCarroDAO, never()).inserir(any());
+        verify(cenario.alocacaoReservaDAO, never()).inserir(any());
+        assertEquals(2L, deFora.getFilialProprietariaId());
+        assertEquals(2L, deFora.getFilialPresencaId());
+        assertEquals(StatusReserva.CONFIRMADA, reserva.getStatus());
+        assertTrue(relatorio.getLinhas().stream().anyMatch(l -> l.contains("Solicite a transferência")));
     }
 
     /**

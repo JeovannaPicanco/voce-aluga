@@ -2,10 +2,10 @@ package br.cefet.vocealuga.controller;
 
 import br.cefet.vocealuga.model.AlocacaoModel;
 import br.cefet.vocealuga.model.Modelos;
-import br.cefet.vocealuga.model.RelatorioRotina;
-import br.cefet.vocealuga.model.entity.LocadoraExterna;
-import br.cefet.vocealuga.model.entity.ModeloCarro;
-import br.cefet.vocealuga.model.entity.Reserva;
+import br.cefet.vocealuga.model.dto.fleet.LocadoraExterna;
+import br.cefet.vocealuga.model.dto.fleet.ModeloCarro;
+import br.cefet.vocealuga.model.dto.operation.RelatorioRotina;
+import br.cefet.vocealuga.model.dto.rental.Reserva;
 import br.cefet.vocealuga.model.observer.Observador;
 import br.cefet.vocealuga.model.observer.Observavel;
 import java.time.LocalDate;

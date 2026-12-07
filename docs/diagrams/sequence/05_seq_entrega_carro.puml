@@ -1,0 +1,53 @@
+@startuml
+title Diagrama de Sequência — 3.5 Entrega do Carro
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam responseMessageBelowArrow true
+autonumber
+hide footbox
+
+actor "Agente de locação" as agente
+boundary "entrega.fxml\n(View)" as view
+control "EntregaController" as ctrl
+entity "EntregaModel" as model
+participant "OperadoraCartaoDAO\n(simulada)" as op
+participant "Locação, Contrato,\nHabilitação, Seguro\ne Cartão DAOs" as daos
+participant "PreAutorização, Assinatura,\nVistoria, Carro\ne Reserva DAOs" as wdaos
+database "MySQL" as bd
+
+agente -> view : seleciona a reserva/locação, informa motoristas,\nresponsável, cartão, aptidão e vistoria
+view -> ctrl : liberarCarro() (onAction)
+ctrl -> model : realizarEntrega(DadosEntrega)
+activate model
+model -> model : prepararEntrega()\n(cria locação e contrato PENDENTE, se reserva)
+model -> daos : buscar contrato, filial, habilitações,\nseguros, locações e cartão
+daos -> bd : SELECT
+daos --> model : dados
+model -> model : verificarMotoristas(autorizados, hoje, país)
+alt motorista inválido, responsável com outro carro\nou cartão de terceiro
+  model --> ctrl : RegraNegocioException (entrega bloqueada)
+  ctrl -> view : avisar(pendências)
+else
+  model -> op : solicitarPreAutorizacao(cartão, valor estimado)
+  op --> model : RespostaOperadora
+  alt pré-autorização negada
+    model -> wdaos : inserir(pré-autorização NEGADA)
+    model --> ctrl : RegraNegocioException (pedir outro cartão)
+    ctrl -> view : avisar(motivo)
+  else motorista inapto ou vistoria reprovada
+    model -> op : cancelarPreAutorizacao(código)
+    model --> ctrl : RegraNegocioException (entrega bloqueada)
+    ctrl -> view : avisar(motivo)
+  else tudo aprovado
+    model -> wdaos : liberarCarro() [transação]:\npré-autorização, contrato ASSINADO,\nassinaturas, vistoria PRE_ENTREGA,\nlocação EM_ANDAMENTO, carro LOCADO,\nreserva ATENDIDA
+    wdaos -> bd : INSERT / UPDATE
+    model -> model : auditar(ENTREGA_CARRO)\nnotificarObservadores()
+    model -> ctrl : atualizar(model)
+    model --> ctrl : locação
+    ctrl -> view : informar("Carro liberado...")
+  end
+end
+deactivate model
+@enduml

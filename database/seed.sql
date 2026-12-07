@@ -11,7 +11,7 @@ SET @agora = NOW();
 SET @hoje = CURDATE();
 
 INSERT INTO parametro_sistema (chave, valor, descricao) VALUES
-('TAXA_RETORNO_FORA_PONTO', '150.00', 'Taxa por devolução em filial diferente da combinada (RN28)'),
+('TAXA_RETORNO_FORA_PONTO', '150.00', 'Taxa por devolução em filial diferente da filial de retirada (RN28)'),
 ('ALIQUOTA_IMPOSTO', '0.05', 'Alíquota de imposto sobre a locação, em fração'),
 ('TOLERANCIA_NAO_COMPARECIMENTO_MIN', '90', 'Minutos de tolerância para retirada sem garantia (RF39)'),
 ('LIMITE_ATRASO_HORARIO_HORAS', '6', 'Horas de atraso cobradas por hora antes de cobrar o dia (RN12)'),

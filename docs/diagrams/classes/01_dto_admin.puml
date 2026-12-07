@@ -1,0 +1,56 @@
+@startuml
+title Diagrama de Classes — TransferObjects: Administração (model.dto.admin)
+set separator none
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam roundCorner 6
+skinparam nodesep 40
+skinparam ranksep 50
+hide empty members
+
+package "br.cefet.vocealuga.model.dto.admin" {
+  class Auditoria {
+    -id : Long
+    -funcionarioId : Long
+    -operacao : String
+    -entidade : String
+    -entidadeId : Long
+    -detalhe : String
+    -realizadaEm : LocalDateTime
+  }
+  class Filial {
+    -id : Long
+    -nome : String
+    -cidade : String
+    -pais : String
+    -ativa : Boolean
+  }
+  class FilialGrupoCota {
+    -filialId : Long
+    -grupoCarroId : Long
+    -cota : Integer
+  }
+  class Funcionario {
+    -id : Long
+    -filialId : Long
+    -nome : String
+    -papel : PapelFuncionario
+    -ativo : Boolean
+    -login : String
+    -senhaHash : String
+  }
+  class ParametroSistema {
+    -chave : String
+    -valor : String
+    -descricao : String
+  }
+}
+class GrupoCarro <<fleet>>
+Auditoria "*" --> "0..1" Funcionario : funcionario
+FilialGrupoCota "*" --> "1" Filial : filial
+FilialGrupoCota "*" --> "1" GrupoCarro : grupoCarro
+Funcionario "*" --> "1" Filial : filial
+@enduml

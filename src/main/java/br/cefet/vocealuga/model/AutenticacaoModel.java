@@ -1,7 +1,9 @@
 package br.cefet.vocealuga.model;
 
-import br.cefet.vocealuga.model.entity.Funcionario;
-import br.cefet.vocealuga.model.factory.DAOFactory;
+import br.cefet.vocealuga.model.data.factory.DAOFactory;
+import br.cefet.vocealuga.model.dto.admin.Funcionario;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
+import br.cefet.vocealuga.model.shared.Sessao;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;

@@ -1,0 +1,57 @@
+@startuml
+title Diagrama de Casos de Uso — Gestão da filial e rotinas
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+left to right direction
+
+actor "Agente de locação" as agente
+actor "Gerente da filial" as gerente
+agente <|-- gerente
+
+rectangle "Você Aluga" {
+  usecase "Casos de uso de\natendimento ao cliente" as UC_ATD
+  usecase "Executar alocação diária\nde carros às reservas" as UC_ALO
+  usecase "Adiar retirada\nda reserva" as UC_ADIAR
+  usecase "Atender reserva com\ncarro de concorrente" as UC_CONC
+  usecase "Verificar não\ncomparecimentos" as UC_NAO
+  usecase "Verificar atrasos" as UC_ATR
+  usecase "Verificar manutenção\nperiódica" as UC_REV
+  usecase "Expirar pontos\nde fidelidade" as UC_EXP
+  usecase "Acionar seguradora\ne polícia" as UC_ACI
+  usecase "Manter lista negra" as UC_LN
+  usecase "Alterar disponibilidade\nde carro" as UC_DISP
+  usecase "Solicitar carros a\noutra filial" as UC_SOL
+  usecase "Transferir carro\nentre filiais" as UC_TRF
+  usecase "Comprar carro" as UC_COMP
+  usecase "Analisar e vender carro" as UC_VEND
+  usecase "Analisar cotas da frota" as UC_COTA
+  usecase "Manter cadastros base\n(filiais, funcionários, grupos,\nmodelos, cotas, estações,\nlocadoras e parâmetros)" as UC_CAD
+}
+
+agente --> UC_ATD
+gerente --> UC_ALO
+gerente --> UC_NAO
+gerente --> UC_ATR
+gerente --> UC_REV
+gerente --> UC_EXP
+gerente --> UC_ACI
+gerente --> UC_LN
+gerente --> UC_DISP
+gerente --> UC_SOL
+gerente --> UC_TRF
+gerente --> UC_COMP
+gerente --> UC_VEND
+gerente --> UC_COTA
+gerente --> UC_CAD
+
+UC_ADIAR ..> UC_ALO : <<extend>>
+UC_CONC ..> UC_ALO : <<extend>>
+
+note right of UC_TRF
+  Somente o gerente da filial
+  proprietária do carro aprova
+  e realiza a transferência.
+end note
+@enduml

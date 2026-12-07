@@ -1,15 +1,15 @@
 package br.cefet.vocealuga.controller;
 
-import br.cefet.vocealuga.model.AnaliseCotaGrupo;
-import br.cefet.vocealuga.model.AnaliseVendaCarro;
-import br.cefet.vocealuga.model.CarroFrota;
 import br.cefet.vocealuga.model.FrotaModel;
 import br.cefet.vocealuga.model.Modelos;
-import br.cefet.vocealuga.model.entity.Filial;
-import br.cefet.vocealuga.model.entity.GrupoCarro;
-import br.cefet.vocealuga.model.entity.ModeloCarro;
-import br.cefet.vocealuga.model.entity.SolicitacaoCarro;
-import br.cefet.vocealuga.model.entity.enums.StatusCarro;
+import br.cefet.vocealuga.model.dto.admin.Filial;
+import br.cefet.vocealuga.model.dto.enums.StatusCarro;
+import br.cefet.vocealuga.model.dto.fleet.GrupoCarro;
+import br.cefet.vocealuga.model.dto.fleet.ModeloCarro;
+import br.cefet.vocealuga.model.dto.fleet.SolicitacaoCarro;
+import br.cefet.vocealuga.model.dto.operation.AnaliseCotaGrupo;
+import br.cefet.vocealuga.model.dto.operation.AnaliseVendaCarro;
+import br.cefet.vocealuga.model.dto.operation.CarroFrota;
 import br.cefet.vocealuga.model.observer.Observador;
 import br.cefet.vocealuga.model.observer.Observavel;
 import java.time.LocalDateTime;
@@ -162,13 +162,13 @@ public class FrotaController extends ControladorTela implements Observador {
      */
     @FXML
     private void initialize() {
-        coluna(this.colunaPlaca, l -> l.carro().toString());
-        coluna(this.colunaModelo, l -> l.modelo() == null ? "" : l.modelo().getNome());
-        coluna(this.colunaGrupo, l -> l.grupo() == null ? "" : l.grupo().getCodigo());
-        coluna(this.colunaKm, l -> String.valueOf(l.carro().getQuilometragemAtual()));
-        coluna(this.colunaStatus, l -> l.carro().getStatus().toString());
-        coluna(this.colunaProprietaria, CarroFrota::filialProprietaria);
-        coluna(this.colunaPresenca, CarroFrota::filialPresenca);
+        coluna(this.colunaPlaca, l -> l.getCarro().toString());
+        coluna(this.colunaModelo, l -> l.getModelo() == null ? "" : l.getModelo().getNome());
+        coluna(this.colunaGrupo, l -> l.getGrupo() == null ? "" : l.getGrupo().getCodigo());
+        coluna(this.colunaKm, l -> String.valueOf(l.getCarro().getQuilometragemAtual()));
+        coluna(this.colunaStatus, l -> l.getCarro().getStatus().toString());
+        coluna(this.colunaProprietaria, CarroFrota::getFilialProprietaria);
+        coluna(this.colunaPresenca, CarroFrota::getFilialPresenca);
         coluna(this.colunaSolNumero, s -> String.valueOf(s.getId()));
         coluna(this.colunaSolFilial, s -> this.filiais.getOrDefault(s.getFilialSolicitanteId(), ""));
         coluna(this.colunaSolGrupo, s -> this.grupos.getOrDefault(s.getGrupoCarroId(), ""));
@@ -176,20 +176,20 @@ public class FrotaController extends ControladorTela implements Observador {
         coluna(this.colunaSolStatus, s -> s.getStatus().toString());
         coluna(this.colunaSolData, s -> formatar(s.getSolicitadaEm()));
         coluna(this.colunaSolJustificativa, s -> s.getJustificativa() == null ? "" : s.getJustificativa());
-        coluna(this.colunaTransfPlaca, l -> l.carro().toString());
-        coluna(this.colunaTransfModelo, l -> l.modelo() == null ? "" : l.modelo().getNome());
-        coluna(this.colunaTransfKm, l -> String.valueOf(l.carro().getQuilometragemAtual()));
-        coluna(this.colunaTransfFilial, CarroFrota::filialPresenca);
-        coluna(this.colunaVendaPlaca, a -> a.carro().toString());
-        coluna(this.colunaVendaCompra, a -> formatar(a.compradoEm()));
-        coluna(this.colunaVendaMeses, a -> a.mesesUso() == null ? "" : String.valueOf(a.mesesUso()));
-        coluna(this.colunaVendaKm, a -> String.valueOf(a.carro().getQuilometragemAtual()));
-        coluna(this.colunaVendaStatus, a -> a.carro().getStatus().toString());
-        coluna(this.colunaCotaGrupo, a -> a.grupo().toString());
-        coluna(this.colunaCotaCota, a -> String.valueOf(a.cota()));
-        coluna(this.colunaCotaEstoque, a -> String.valueOf(a.estoque()));
-        coluna(this.colunaCotaAjuste, a -> a.ajuste() > 0 ? "+" + a.ajuste() : String.valueOf(a.ajuste()));
-        coluna(this.colunaCotaRecomendacao, AnaliseCotaGrupo::recomendacao);
+        coluna(this.colunaTransfPlaca, l -> l.getCarro().toString());
+        coluna(this.colunaTransfModelo, l -> l.getModelo() == null ? "" : l.getModelo().getNome());
+        coluna(this.colunaTransfKm, l -> String.valueOf(l.getCarro().getQuilometragemAtual()));
+        coluna(this.colunaTransfFilial, CarroFrota::getFilialPresenca);
+        coluna(this.colunaVendaPlaca, a -> a.getCarro().toString());
+        coluna(this.colunaVendaCompra, a -> formatar(a.getCompradoEm()));
+        coluna(this.colunaVendaMeses, a -> a.getMesesUso() == null ? "" : String.valueOf(a.getMesesUso()));
+        coluna(this.colunaVendaKm, a -> String.valueOf(a.getCarro().getQuilometragemAtual()));
+        coluna(this.colunaVendaStatus, a -> a.getCarro().getStatus().toString());
+        coluna(this.colunaCotaGrupo, a -> a.getGrupo().toString());
+        coluna(this.colunaCotaCota, a -> String.valueOf(a.getCota()));
+        coluna(this.colunaCotaEstoque, a -> String.valueOf(a.getEstoque()));
+        coluna(this.colunaCotaAjuste, a -> a.getAjuste() > 0 ? "+" + a.getAjuste() : String.valueOf(a.getAjuste()));
+        coluna(this.colunaCotaRecomendacao, AnaliseCotaGrupo::getRecomendacao);
         this.filtroStatus.setItems(FXCollections.observableArrayList(StatusCarro.values()));
         this.tabelaSolicitacoes.getSelectionModel().selectedItemProperty()
                 .addListener((obs, antes, solicitacao) -> this.preencherBusca(solicitacao));
@@ -264,7 +264,7 @@ public class FrotaController extends ControladorTela implements Observador {
      */
     @FXML
     private void tornarDisponivel() {
-        this.carroSelecionado().ifPresent(l -> this.executar(() -> this.model.alterarDisponibilidade(l.carro().getId(), StatusCarro.DISPONIVEL)));
+        this.carroSelecionado().ifPresent(l -> this.executar(() -> this.model.alterarDisponibilidade(l.getCarro().getId(), StatusCarro.DISPONIVEL)));
     }
 
     /**
@@ -272,7 +272,7 @@ public class FrotaController extends ControladorTela implements Observador {
      */
     @FXML
     private void tornarIndisponivel() {
-        this.carroSelecionado().ifPresent(l -> this.executar(() -> this.model.alterarDisponibilidade(l.carro().getId(), StatusCarro.INDISPONIVEL)));
+        this.carroSelecionado().ifPresent(l -> this.executar(() -> this.model.alterarDisponibilidade(l.getCarro().getId(), StatusCarro.INDISPONIVEL)));
     }
 
     /**
@@ -280,7 +280,7 @@ public class FrotaController extends ControladorTela implements Observador {
      */
     @FXML
     private void analisarVenda() {
-        this.carroSelecionado().ifPresent(l -> this.executar(() -> this.informar(this.model.analisarVenda(l.carro().getId()).motivo())));
+        this.carroSelecionado().ifPresent(l -> this.executar(() -> this.informar(this.model.analisarVenda(l.getCarro().getId()).getMotivo())));
     }
 
     /**
@@ -352,8 +352,8 @@ public class FrotaController extends ControladorTela implements Observador {
         SolicitacaoCarro solicitacao = this.tabelaSolicitacoes.getSelectionModel().getSelectedItem();
         Long solicitacaoId = solicitacao != null && solicitacao.getFilialSolicitanteId().equals(destino.getId())
                 ? solicitacao.getId() : null;
-        if (this.confirmar("Transferir o carro " + linha.carro() + " para a filial " + destino.getNome() + "?")
-                && this.executar(() -> this.model.transferirCarro(linha.carro().getId(), destino.getId(), solicitacaoId))) {
+        if (this.confirmar("Transferir o carro " + linha.getCarro() + " para a filial " + destino.getNome() + "?")
+                && this.executar(() -> this.model.transferirCarro(linha.getCarro().getId(), destino.getId(), solicitacaoId))) {
             this.informar("Transferência registrada. O carro passa a pertencer à filial " + destino.getNome() + ".");
         }
     }
@@ -388,8 +388,8 @@ public class FrotaController extends ControladorTela implements Observador {
             this.avisar("Selecione um carro elegível para venda.");
             return;
         }
-        if (this.confirmar("Vender o carro " + analise.carro() + "? Ele será removido da frota ativa.")
-                && this.executar(() -> this.model.venderCarro(analise.carro().getId(), this.lerValor(this.campoVendaValor, "valor"),
+        if (this.confirmar("Vender o carro " + analise.getCarro() + "? Ele será removido da frota ativa.")
+                && this.executar(() -> this.model.venderCarro(analise.getCarro().getId(), this.lerValor(this.campoVendaValor, "valor"),
                 this.campoVendaData.getValue()))) {
             this.campoVendaValor.clear();
             this.informar("Venda registrada.");

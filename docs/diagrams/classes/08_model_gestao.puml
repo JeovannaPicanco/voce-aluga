@@ -1,0 +1,129 @@
+@startuml
+title Diagrama de Classes — Camada Model — gestão (acesso, cadastros, frota, manutenção, fidelidade e pagamento)
+set separator none
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam roundCorner 6
+skinparam nodesep 40
+skinparam ranksep 50
+hide empty members
+
+package "br.cefet.vocealuga.model" {
+  abstract class ModeloBase {
+    #daos : DAOFactory
+    #relogio : Clock
+    #sessao : Sessao
+    #parametros : Parametros
+    #agora() : LocalDateTime
+    #hoje() : LocalDate
+    #emTransacao(Runnable)
+    #exigirGerente(String)
+    #auditar(String, String, Long, String)
+  }
+  class AutenticacaoModel {
+    +entrar(String, String) : Funcionario
+    +sair() : void
+    +getSessao() : Sessao
+    {static} +gerarHash(String) : String
+    {static} +conferirSenha(String, String) : boolean
+  }
+  class CadastrosModel {
+    +listarFiliais() : List<Filial>
+    +salvarFilial(Filial) : Filial
+    +excluirFilial(Long) : void
+    +listarFuncionarios() : List<Funcionario>
+    +salvarFuncionario(Funcionario, String) : Funcionario
+    +excluirFuncionario(Long) : void
+    +listarGrupos() : List<GrupoCarro>
+    +salvarGrupo(GrupoCarro) : GrupoCarro
+    +excluirGrupo(Long) : void
+    +listarModelos() : List<ModeloCarro>
+    +salvarModelo(ModeloCarro) : ModeloCarro
+    +excluirModelo(Long) : void
+    +listarCotas() : List<FilialGrupoCota>
+    +salvarCota(Long, Long, Integer) : void
+    +excluirCota(Long, Long) : void
+    +listarEstacoes() : List<EstacaoServico>
+    +salvarEstacao(EstacaoServico) : EstacaoServico
+    +excluirEstacao(Long) : void
+    +listarFiliaisDaEstacao(Long) : List<Filial>
+    +vincularFilialAEstacao(Long, Long) : void
+    +desvincularFilialDaEstacao(Long, Long) : void
+    +listarLocadoras() : List<LocadoraExterna>
+    +salvarLocadora(LocadoraExterna) : LocadoraExterna
+    +excluirLocadora(Long) : void
+    +listarParametros() : List<ParametroSistema>
+    +alterarParametro(String, String) : void
+  }
+  class FrotaModel {
+    +consultarFrota(Long, Long, StatusCarro) : List<CarroFrota>
+    +alterarDisponibilidade(Long, StatusCarro) : void
+    +solicitarCarros(Long, Integer, String) : SolicitacaoCarro
+    +cancelarSolicitacao(Long) : void
+    +listarSolicitacoes(boolean) : List<SolicitacaoCarro>
+    +consultarCarrosTransferiveis(Long, Long, LocalDateTime) : List<CarroFrota>
+    +transferirCarro(Long, Long, Long) : TransferenciaCarro
+    +comprarCarro(Long, Long, String, String, BigDecimal, LocalDate) : Carro
+    +analisarVenda(Long) : AnaliseVendaCarro
+    +listarElegiveisVenda() : List<AnaliseVendaCarro>
+    +venderCarro(Long, BigDecimal, LocalDate) : VendaCarro
+    +analisarCotas(Long) : List<AnaliseCotaGrupo>
+    +listarFiliais() : List<Filial>
+    +listarGrupos() : List<GrupoCarro>
+    +listarModelosAutorizados() : List<ModeloCarro>
+  }
+  class ManutencaoModel {
+    +agendarManutencao(Long, Long, TipoManutencao, LocalDateTime, LocalDateTime, Integer) : Manutencao
+    +iniciarManutencao(Long) : void
+    +concluirManutencao(Long, Integer, LocalDateTime) : void
+    +cancelarManutencao(Long) : void
+    +verificarManutencaoPeriodica() : RelatorioRotina
+    +listarManutencoes(StatusManutencao) : List<Manutencao>
+    +listarManutencoesDoCarro(Long) : List<Manutencao>
+    +listarEstacoesDaFilial(Long) : List<EstacaoServico>
+    +listarEstacoesParaCarro(Long) : List<EstacaoServico>
+    +listarEstacoes() : List<EstacaoServico>
+    +listarCarrosAtivos() : List<Carro>
+    +listarSituacaoRevisao() : List<SituacaoRevisaoCarro>
+  }
+  class FidelidadeModel {
+    +analisarEntrada(Long) : AnaliseEntradaFidelidade
+    +inscrever(Long) : ClienteFidelidade
+    +registrarPontosDaLocacao(Long) : void
+    +isFidelizado(Long) : boolean
+    +consultarSaldo(Long) : int
+    +listarExtrato(Long) : List<MovimentoPontos>
+    +listarParticipantes() : List<ParticipanteFidelidade>
+    +listarReservasParaResgate(Long) : List<Reserva>
+    +listarLocacoesParaUsoDePontos(Long) : List<Locacao>
+    +resgatarLocacaoGratuita(Long) : int
+    +usarPontosNaLocacao(Long, int) : BigDecimal
+    +valorCobertoPorPontos(Long) : BigDecimal
+    +expirarPontos() : RelatorioRotina
+  }
+  class PagamentoModel {
+    +listarNotasPendentes() : List<SituacaoFinanceira>
+    +consultarSituacao(Long) : SituacaoFinanceira
+    +saldoDevedor(Long) : BigDecimal
+    +listarItens(Long) : List<NotaFiscalItem>
+    +listarPagamentos(Long) : List<Pagamento>
+    +listarCartoesParaPagamento(Long) : List<CartaoCredito>
+    +registrarPagamento(Long, FormaPagamento, Long, BigDecimal) : ResultadoPagamento
+    +encerrarLocacaoQuitada(Long) : void
+    +registrarProblemaPagamento(Long, String) : void
+  }
+}
+ModeloBase <|-- AutenticacaoModel
+ModeloBase <|-- CadastrosModel
+ModeloBase <|-- FrotaModel
+AutenticacaoModel -[hidden]down- ManutencaoModel
+CadastrosModel -[hidden]down- FidelidadeModel
+FrotaModel -[hidden]down- PagamentoModel
+note top of ModeloBase : Todos os Models deste diagrama estendem ModeloBase
+class CalculoTarifaModel
+FidelidadeModel ..> CalculoTarifaModel : usa
+PagamentoModel ..> FidelidadeModel : usa
+@enduml

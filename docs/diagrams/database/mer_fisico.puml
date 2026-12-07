@@ -1,0 +1,457 @@
+@startuml
+title Modelo Físico (MER) — Você Aluga
+
+hide circle
+skinparam monochrome true
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+skinparam ClassAttributeFontSize 12
+skinparam roundCorner 8
+skinparam nodesep 80
+skinparam ranksep 55
+skinparam ArrowFontSize 9
+left to right direction
+
+entity "filial" as filial {
+  id : BIGINT UNSIGNED PK
+  nome : VARCHAR(120)
+  cidade : VARCHAR(100)
+  pais : VARCHAR(80)
+  ativa : BOOLEAN
+}
+
+entity "funcionario" as funcionario {
+  id : BIGINT UNSIGNED PK
+  filial_id : BIGINT UNSIGNED FK
+  nome : VARCHAR(150)
+  papel : ENUM('GERENTE','AGENTE')
+  ativo : BOOLEAN
+  login : VARCHAR(60)
+  senha_hash : VARCHAR(100)
+}
+
+entity "grupo_carro" as grupo_carro {
+  id : BIGINT UNSIGNED PK
+  codigo : VARCHAR(12)
+  ordem_upgrade : SMALLINT UNSIGNED
+  descricao : VARCHAR(150)
+  tarifa_diaria : DECIMAL(10,2)
+  tarifa_hora : DECIMAL(10,2)
+}
+
+entity "modelo_carro" as modelo_carro {
+  id : BIGINT UNSIGNED PK
+  grupo_carro_id : BIGINT UNSIGNED FK
+  nome : VARCHAR(120)
+  compra_autorizada : BOOLEAN
+}
+
+entity "filial_grupo_cota" as filial_grupo_cota {
+  filial_id : BIGINT UNSIGNED PK, FK
+  grupo_carro_id : BIGINT UNSIGNED PK, FK
+  cota : INT UNSIGNED
+}
+
+entity "locadora_externa" as locadora_externa {
+  id : BIGINT UNSIGNED PK
+  nome : VARCHAR(150)
+  cnpj : CHAR(14)
+}
+
+entity "carro" as carro {
+  id : BIGINT UNSIGNED PK
+  modelo_carro_id : BIGINT UNSIGNED FK
+  placa : VARCHAR(20)
+  chassi : VARCHAR(32)
+  origem : ENUM('PROPRIO','CONCORRENTE')
+  filial_proprietaria_id : BIGINT UNSIGNED FK
+  filial_presenca_id : BIGINT UNSIGNED FK
+  quilometragem_atual : INT UNSIGNED
+  status : ENUM('DISPONIVEL','RESERVADO','LOCADO','EM_TRANSFERENCIA','EM_MANUTENCAO','INDISPONIVEL','VENDIDO')
+}
+
+entity "cliente" as cliente {
+  id : BIGINT UNSIGNED PK
+  nome : VARCHAR(150)
+  cpf : CHAR(11)
+  data_nascimento : DATE
+  email : VARCHAR(254)
+  telefone : VARCHAR(20)
+}
+
+entity "habilitacao" as habilitacao {
+  id : BIGINT UNSIGNED PK
+  cliente_id : BIGINT UNSIGNED FK
+  numero : VARCHAR(40)
+  categoria : VARCHAR(15)
+  data_primeira_habilitacao : DATE
+  data_validade : DATE
+  pais_emissor : VARCHAR(80)
+}
+
+entity "cartao_credito" as cartao_credito {
+  id : BIGINT UNSIGNED PK
+  cliente_id : BIGINT UNSIGNED FK
+  token_referencia : VARCHAR(180)
+  ultimos_quatro : CHAR(4)
+  bandeira : VARCHAR(30)
+  validade_mes : TINYINT UNSIGNED
+  validade_ano : SMALLINT UNSIGNED
+}
+
+entity "seguro_motorista" as seguro_motorista {
+  id : BIGINT UNSIGNED PK
+  cliente_id : BIGINT UNSIGNED FK
+  seguradora : VARCHAR(120)
+  numero_apolice : VARCHAR(60)
+  paises_cobertos : VARCHAR(250)
+  data_validade : DATE
+}
+
+entity "lista_negra" as lista_negra {
+  id : BIGINT UNSIGNED PK
+  cliente_id : BIGINT UNSIGNED FK
+  motivo : VARCHAR(500)
+  data_inclusao : DATETIME
+  data_remocao : DATETIME
+}
+
+entity "ocorrencia_cliente" as ocorrencia_cliente {
+  id : BIGINT UNSIGNED PK
+  cliente_id : BIGINT UNSIGNED FK
+  locacao_id : BIGINT UNSIGNED FK
+  tipo : ENUM('ACIDENTE','PAGAMENTO','OUTRA','NAO_COMPARECIMENTO','NOTIFICACAO_ATRASO','ACIONAMENTO_SEGURADORA_POLICIA')
+  descricao : VARCHAR(1000)
+  data_hora : DATETIME
+}
+
+entity "reserva" as reserva {
+  id : BIGINT UNSIGNED PK
+  cliente_id : BIGINT UNSIGNED FK
+  filial_retirada_id : BIGINT UNSIGNED FK
+  filial_devolucao_prevista_id : BIGINT UNSIGNED FK
+  grupo_carro_id : BIGINT UNSIGNED FK
+  modelo_carro_id : BIGINT UNSIGNED FK
+  retirada_prevista : DATETIME
+  devolucao_prevista : DATETIME
+  garantida_cartao : BOOLEAN
+  status : ENUM('PENDENTE','CONFIRMADA','ALOCADA','ATENDIDA','CANCELADA','NAO_COMPARECEU')
+  criada_em : DATETIME
+}
+
+entity "alocacao_reserva" as alocacao_reserva {
+  id : BIGINT UNSIGNED PK
+  reserva_id : BIGINT UNSIGNED FK
+  carro_id : BIGINT UNSIGNED FK
+  funcionario_id : BIGINT UNSIGNED FK
+  tipo : ENUM('NORMAL','UPGRADE','DOWNGRADE','OUTRA_FILIAL','EXCECAO')
+  status : ENUM('ATIVA','SUBSTITUIDA','CANCELADA')
+  alocada_em : DATETIME
+}
+
+entity "locacao" as locacao {
+  id : BIGINT UNSIGNED PK
+  reserva_id : BIGINT UNSIGNED FK
+  carro_id : BIGINT UNSIGNED FK
+  filial_retirada_id : BIGINT UNSIGNED FK
+  filial_devolucao_prevista_id : BIGINT UNSIGNED FK
+  filial_devolucao_real_id : BIGINT UNSIGNED FK
+  retirada_prevista : DATETIME
+  retirada_real : DATETIME
+  devolucao_prevista : DATETIME
+  devolucao_real : DATETIME
+  km_saida : INT UNSIGNED
+  km_retorno : INT UNSIGNED
+  status : ENUM('PROGRAMADA','EM_ANDAMENTO','ENCERRADA','CANCELADA')
+}
+
+entity "contrato" as contrato {
+  id : BIGINT UNSIGNED PK
+  locacao_id : BIGINT UNSIGNED FK
+  cliente_principal_id : BIGINT UNSIGNED FK
+  cartao_garantia_id : BIGINT UNSIGNED FK
+  assinado_em : DATETIME
+  valor_estimado : DECIMAL(12,2)
+  status : ENUM('PENDENTE','ASSINADO','CANCELADO')
+}
+
+entity "assinatura_autorizacao_locacao" as assinatura_autorizacao_locacao {
+  id : BIGINT UNSIGNED PK
+  locacao_id : BIGINT UNSIGNED FK
+  cliente_id : BIGINT UNSIGNED FK
+  assinado_em : DATETIME
+  tipo : ENUM('PRINCIPAL','ADICIONAL')
+}
+
+entity "pre_autorizacao_credito" as pre_autorizacao_credito {
+  id : BIGINT UNSIGNED PK
+  contrato_id : BIGINT UNSIGNED FK
+  cartao_credito_id : BIGINT UNSIGNED FK
+  valor : DECIMAL(12,2)
+  status : ENUM('SOLICITADA','AUTORIZADA','NEGADA','CANCELADA','CAPTURADA')
+  solicitada_em : DATETIME
+  codigo_referencia : VARCHAR(100)
+}
+
+entity "solicitacao_extensao_locacao" as solicitacao_extensao_locacao {
+  id : BIGINT UNSIGNED PK
+  locacao_id : BIGINT UNSIGNED FK
+  devolucao_anterior : DATETIME
+  devolucao_solicitada : DATETIME
+  solicitada_em : DATETIME
+  decidida_em : DATETIME
+  status : ENUM('PENDENTE','APROVADA','RECUSADA')
+  motivo_recusa : VARCHAR(500)
+}
+
+entity "estacao_servico" as estacao_servico {
+  id : BIGINT UNSIGNED PK
+  nome : VARCHAR(150)
+  ativa : BOOLEAN
+}
+
+entity "estacao_servico_filial" as estacao_servico_filial {
+  estacao_servico_id : BIGINT UNSIGNED PK, FK
+  filial_id : BIGINT UNSIGNED PK, FK
+}
+
+entity "manutencao" as manutencao {
+  id : BIGINT UNSIGNED PK
+  carro_id : BIGINT UNSIGNED FK
+  estacao_servico_id : BIGINT UNSIGNED FK
+  tipo : ENUM('REVISAO','CONSERTO')
+  status : ENUM('AGENDADA','EM_ANDAMENTO','CONCLUIDA','CANCELADA')
+  inicio_previsto : DATETIME
+  fim_previsto : DATETIME
+  inicio_real : DATETIME
+  fim_real : DATETIME
+  km_programado : INT UNSIGNED
+  km_execucao : INT UNSIGNED
+}
+
+entity "solicitacao_carro" as solicitacao_carro {
+  id : BIGINT UNSIGNED PK
+  filial_solicitante_id : BIGINT UNSIGNED FK
+  grupo_carro_id : BIGINT UNSIGNED FK
+  gerente_id : BIGINT UNSIGNED FK
+  quantidade : INT UNSIGNED
+  solicitada_em : DATETIME
+  status : ENUM('ABERTA','PARCIAL','ATENDIDA','CANCELADA')
+  justificativa : VARCHAR(500)
+}
+
+entity "transferencia_carro" as transferencia_carro {
+  id : BIGINT UNSIGNED PK
+  carro_id : BIGINT UNSIGNED FK
+  filial_origem_id : BIGINT UNSIGNED FK
+  filial_destino_id : BIGINT UNSIGNED FK
+  tipo : ENUM('ENTRE_FILIAIS','DEVOLUCAO_OUTRA_FILIAL','COMPRA')
+  ocorrida_em : DATETIME
+}
+
+entity "atendimento_solicitacao_carro" as atendimento_solicitacao_carro {
+  solicitacao_carro_id : BIGINT UNSIGNED PK, FK
+  transferencia_carro_id : BIGINT UNSIGNED PK, FK
+}
+
+entity "compra_carro" as compra_carro {
+  id : BIGINT UNSIGNED PK
+  carro_id : BIGINT UNSIGNED FK
+  transferencia_carro_id : BIGINT UNSIGNED FK
+  comprado_em : DATE
+  valor : DECIMAL(12,2)
+}
+
+entity "venda_carro" as venda_carro {
+  id : BIGINT UNSIGNED PK
+  carro_id : BIGINT UNSIGNED FK
+  filial_id : BIGINT UNSIGNED FK
+  vendido_em : DATE
+  quilometragem : INT UNSIGNED
+  valor : DECIMAL(12,2)
+}
+
+entity "locacao_carro_concorrente" as locacao_carro_concorrente {
+  id : BIGINT UNSIGNED PK
+  locacao_id : BIGINT UNSIGNED FK
+  carro_id : BIGINT UNSIGNED FK
+  locadora_externa_id : BIGINT UNSIGNED FK
+  gerente_id : BIGINT UNSIGNED FK
+  contratada_em : DATETIME
+  valor : DECIMAL(12,2)
+}
+
+entity "vistoria_carro" as vistoria_carro {
+  id : BIGINT UNSIGNED PK
+  locacao_id : BIGINT UNSIGNED FK
+  carro_id : BIGINT UNSIGNED FK
+  funcionario_id : BIGINT UNSIGNED FK
+  tipo : ENUM('PRE_ENTREGA','DEVOLUCAO')
+  realizada_em : DATETIME
+  condicoes : TEXT
+  aprovada : BOOLEAN
+}
+
+entity "programa_fidelidade" as programa_fidelidade {
+  id : BIGINT UNSIGNED PK
+  nome : VARCHAR(100)
+  locacoes_qualificacao : SMALLINT UNSIGNED
+  pontos_por_real : DECIMAL(10,4)
+  ativo : BOOLEAN
+}
+
+entity "cliente_fidelidade" as cliente_fidelidade {
+  id : BIGINT UNSIGNED PK
+  cliente_id : BIGINT UNSIGNED FK
+  programa_fidelidade_id : BIGINT UNSIGNED FK
+  qualificado_em : DATETIME
+  status : ENUM('ATIVO','SUSPENSO','ENCERRADO')
+}
+
+entity "movimento_pontos" as movimento_pontos {
+  id : BIGINT UNSIGNED PK
+  cliente_fidelidade_id : BIGINT UNSIGNED FK
+  locacao_id : BIGINT UNSIGNED FK
+  reserva_id : BIGINT UNSIGNED FK
+  tipo : ENUM('GANHO','RESGATE','EXPIRACAO','AJUSTE')
+  pontos : INT
+  ocorrido_em : DATETIME
+  validade_em : DATETIME
+}
+
+entity "nota_fiscal" as nota_fiscal {
+  id : BIGINT UNSIGNED PK
+  locacao_id : BIGINT UNSIGNED FK
+  numero : VARCHAR(60)
+  emitida_em : DATETIME
+  valor_total : DECIMAL(12,2)
+  status : ENUM('RASCUNHO','EMITIDA','CANCELADA')
+}
+
+entity "nota_fiscal_item" as nota_fiscal_item {
+  id : BIGINT UNSIGNED PK
+  nota_fiscal_id : BIGINT UNSIGNED FK
+  tipo : ENUM('DIARIA','ATRASO','RETORNO_FORA_PONTO','COMBUSTIVEL','DANO','SEGURO','IMPOSTO','OUTRO')
+  descricao : VARCHAR(250)
+  valor : DECIMAL(12,2)
+  elegivel_pontos : BOOLEAN
+}
+
+entity "pagamento" as pagamento {
+  id : BIGINT UNSIGNED PK
+  nota_fiscal_id : BIGINT UNSIGNED FK
+  cliente_id : BIGINT UNSIGNED FK
+  cartao_credito_id : BIGINT UNSIGNED FK
+  forma : ENUM('DINHEIRO','CARTAO_CREDITO')
+  valor : DECIMAL(12,2)
+  pago_em : DATETIME
+  status : ENUM('PENDENTE','CONFIRMADO','ESTORNADO')
+}
+
+entity "parametro_sistema" as parametro_sistema {
+  chave : VARCHAR(60) PK
+  valor : VARCHAR(100)
+  descricao : VARCHAR(250)
+}
+
+entity "auditoria" as auditoria {
+  id : BIGINT UNSIGNED PK
+  funcionario_id : BIGINT UNSIGNED FK
+  operacao : VARCHAR(60)
+  entidade : VARCHAR(60)
+  entidade_id : BIGINT UNSIGNED
+  detalhe : VARCHAR(1000)
+  realizada_em : DATETIME
+}
+
+' Fluxo principal usado apenas para orientar a disposição visual.
+filial -[hidden]-> cliente
+cliente -[hidden]-> reserva
+reserva -[hidden]-> locacao
+locacao -[hidden]-> nota_fiscal
+
+' Estrutura, grupos e frota
+filial ||--o{ funcionario
+grupo_carro ||--o{ modelo_carro
+filial ||--o{ filial_grupo_cota
+grupo_carro ||--o{ filial_grupo_cota
+modelo_carro ||--o{ carro
+filial |o--o{ carro : filial proprietária
+filial |o--o{ carro : filial de presença física
+
+' Clientes
+cliente ||--o{ habilitacao
+cliente ||--o{ cartao_credito
+cliente ||--o{ seguro_motorista
+cliente ||--o{ lista_negra
+cliente ||--o{ ocorrencia_cliente
+locacao |o--o{ ocorrencia_cliente
+
+' Reservas e locações
+cliente ||--o{ reserva
+filial ||--o{ reserva : retirada prevista
+filial ||--o{ reserva : devolução prevista
+grupo_carro ||--o{ reserva
+modelo_carro |o--o{ reserva
+reserva ||--o{ alocacao_reserva
+carro ||--o{ alocacao_reserva
+funcionario |o--o{ alocacao_reserva
+reserva |o--o| locacao
+carro ||--o{ locacao
+filial ||--o{ locacao : filial de retirada
+filial ||--o{ locacao : filial de devolução prevista
+filial |o--o{ locacao : filial de devolução real
+locacao ||--o| contrato
+cliente ||--o{ contrato : motorista principal
+cartao_credito ||--o{ contrato : cartão garantidor
+locacao ||--o{ assinatura_autorizacao_locacao
+cliente ||--o{ assinatura_autorizacao_locacao
+contrato ||--o{ pre_autorizacao_credito
+cartao_credito ||--o{ pre_autorizacao_credito
+locacao ||--o{ solicitacao_extensao_locacao
+
+' Operações da frota
+estacao_servico ||--o{ estacao_servico_filial
+filial ||--o{ estacao_servico_filial
+carro ||--o{ manutencao
+estacao_servico ||--o{ manutencao
+filial ||--o{ solicitacao_carro
+grupo_carro ||--o{ solicitacao_carro
+funcionario ||--o{ solicitacao_carro
+carro ||--o{ transferencia_carro
+filial |o--o{ transferencia_carro : origem
+filial ||--o{ transferencia_carro : destino
+solicitacao_carro ||--o{ atendimento_solicitacao_carro
+transferencia_carro ||--o| atendimento_solicitacao_carro
+carro ||--o| compra_carro
+transferencia_carro ||--o| compra_carro
+carro ||--o| venda_carro
+filial ||--o{ venda_carro
+locacao ||--o| locacao_carro_concorrente
+carro ||--o{ locacao_carro_concorrente
+locadora_externa ||--o{ locacao_carro_concorrente
+funcionario ||--o{ locacao_carro_concorrente
+locacao ||--o{ vistoria_carro
+carro ||--o{ vistoria_carro
+funcionario ||--o{ vistoria_carro
+
+' Fidelidade
+cliente ||--o{ cliente_fidelidade
+programa_fidelidade ||--o{ cliente_fidelidade
+cliente_fidelidade ||--o{ movimento_pontos
+locacao |o--o{ movimento_pontos
+reserva |o--o{ movimento_pontos
+
+' Faturamento e pagamento
+locacao ||--o| nota_fiscal
+nota_fiscal ||--o{ nota_fiscal_item
+nota_fiscal ||--o{ pagamento
+cliente ||--o{ pagamento
+cartao_credito |o--o{ pagamento
+
+' Apoio
+funcionario |o--o{ auditoria
+
+@enduml

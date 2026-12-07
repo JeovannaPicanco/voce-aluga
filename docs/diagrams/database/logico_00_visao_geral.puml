@@ -1,0 +1,124 @@
+@startuml
+title Modelo Lógico — Visão geral das entidades
+hide circle
+skinparam monochrome true
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam roundCorner 8
+skinparam nodesep 60
+skinparam ranksep 50
+skinparam ArrowFontSize 10
+
+hide empty members
+left to right direction
+
+entity "filial" as filial
+entity "funcionario" as funcionario
+entity "grupo_carro" as grupo_carro
+entity "modelo_carro" as modelo_carro
+entity "filial_grupo_cota" as filial_grupo_cota
+entity "locadora_externa" as locadora_externa
+entity "carro" as carro
+entity "cliente" as cliente
+entity "habilitacao" as habilitacao
+entity "cartao_credito" as cartao_credito
+entity "seguro_motorista" as seguro_motorista
+entity "lista_negra" as lista_negra
+entity "ocorrencia_cliente" as ocorrencia_cliente
+entity "reserva" as reserva
+entity "alocacao_reserva" as alocacao_reserva
+entity "locacao" as locacao
+entity "contrato" as contrato
+entity "assinatura_autorizacao_locacao" as assinatura_autorizacao_locacao
+entity "pre_autorizacao_credito" as pre_autorizacao_credito
+entity "solicitacao_extensao_locacao" as solicitacao_extensao_locacao
+entity "estacao_servico" as estacao_servico
+entity "estacao_servico_filial" as estacao_servico_filial
+entity "manutencao" as manutencao
+entity "solicitacao_carro" as solicitacao_carro
+entity "transferencia_carro" as transferencia_carro
+entity "atendimento_solicitacao_carro" as atendimento_solicitacao_carro
+entity "compra_carro" as compra_carro
+entity "venda_carro" as venda_carro
+entity "locacao_carro_concorrente" as locacao_carro_concorrente
+entity "vistoria_carro" as vistoria_carro
+entity "programa_fidelidade" as programa_fidelidade
+entity "cliente_fidelidade" as cliente_fidelidade
+entity "movimento_pontos" as movimento_pontos
+entity "nota_fiscal" as nota_fiscal
+entity "nota_fiscal_item" as nota_fiscal_item
+entity "pagamento" as pagamento
+entity "parametro_sistema" as parametro_sistema
+entity "auditoria" as auditoria
+
+filial ||--o{ funcionario
+grupo_carro ||--o{ modelo_carro
+filial ||--o{ filial_grupo_cota
+grupo_carro ||--o{ filial_grupo_cota
+modelo_carro ||--o{ carro
+filial |o--o{ carro : filial proprietária
+filial |o--o{ carro : filial de presença física
+cliente ||--o{ habilitacao
+cliente ||--o{ cartao_credito
+cliente ||--o{ seguro_motorista
+cliente ||--o{ lista_negra
+cliente ||--o{ ocorrencia_cliente
+locacao |o--o{ ocorrencia_cliente
+cliente ||--o{ reserva
+filial ||--o{ reserva : retirada prevista
+filial ||--o{ reserva : devolução prevista
+grupo_carro ||--o{ reserva
+modelo_carro |o--o{ reserva
+reserva ||--o{ alocacao_reserva
+carro ||--o{ alocacao_reserva
+funcionario |o--o{ alocacao_reserva
+reserva |o--o| locacao
+carro ||--o{ locacao
+filial ||--o{ locacao : filial de retirada
+filial ||--o{ locacao : filial de devolução prevista
+filial |o--o{ locacao : filial de devolução real
+locacao ||--o| contrato
+cliente ||--o{ contrato : motorista principal
+cartao_credito ||--o{ contrato : cartão garantidor
+locacao ||--o{ assinatura_autorizacao_locacao
+cliente ||--o{ assinatura_autorizacao_locacao
+contrato ||--o{ pre_autorizacao_credito
+cartao_credito ||--o{ pre_autorizacao_credito
+locacao ||--o{ solicitacao_extensao_locacao
+estacao_servico ||--o{ estacao_servico_filial
+filial ||--o{ estacao_servico_filial
+carro ||--o{ manutencao
+estacao_servico ||--o{ manutencao
+filial ||--o{ solicitacao_carro
+grupo_carro ||--o{ solicitacao_carro
+funcionario ||--o{ solicitacao_carro
+carro ||--o{ transferencia_carro
+filial |o--o{ transferencia_carro : origem
+filial ||--o{ transferencia_carro : destino
+solicitacao_carro ||--o{ atendimento_solicitacao_carro
+transferencia_carro ||--o| atendimento_solicitacao_carro
+carro ||--o| compra_carro
+transferencia_carro ||--o| compra_carro
+carro ||--o| venda_carro
+filial ||--o{ venda_carro
+locacao ||--o| locacao_carro_concorrente
+carro ||--o{ locacao_carro_concorrente
+locadora_externa ||--o{ locacao_carro_concorrente
+funcionario ||--o{ locacao_carro_concorrente
+locacao ||--o{ vistoria_carro
+carro ||--o{ vistoria_carro
+funcionario ||--o{ vistoria_carro
+cliente ||--o{ cliente_fidelidade
+programa_fidelidade ||--o{ cliente_fidelidade
+cliente_fidelidade ||--o{ movimento_pontos
+locacao |o--o{ movimento_pontos
+reserva |o--o{ movimento_pontos
+locacao ||--o| nota_fiscal
+nota_fiscal ||--o{ nota_fiscal_item
+nota_fiscal ||--o{ pagamento
+cliente ||--o{ pagamento
+cartao_credito |o--o{ pagamento
+funcionario |o--o{ auditoria
+@enduml

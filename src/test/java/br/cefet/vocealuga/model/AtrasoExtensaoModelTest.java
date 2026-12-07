@@ -10,18 +10,21 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import br.cefet.vocealuga.model.entity.Carro;
-import br.cefet.vocealuga.model.entity.Contrato;
-import br.cefet.vocealuga.model.entity.GrupoCarro;
-import br.cefet.vocealuga.model.entity.Locacao;
-import br.cefet.vocealuga.model.entity.ModeloCarro;
-import br.cefet.vocealuga.model.entity.OcorrenciaCliente;
-import br.cefet.vocealuga.model.entity.SolicitacaoExtensaoLocacao;
-import br.cefet.vocealuga.model.entity.enums.OrigemCarro;
-import br.cefet.vocealuga.model.entity.enums.PapelFuncionario;
-import br.cefet.vocealuga.model.entity.enums.StatusExtensao;
-import br.cefet.vocealuga.model.entity.enums.StatusLocacao;
-import br.cefet.vocealuga.model.entity.enums.TipoOcorrencia;
+import br.cefet.vocealuga.model.dto.customer.OcorrenciaCliente;
+import br.cefet.vocealuga.model.dto.enums.OrigemCarro;
+import br.cefet.vocealuga.model.dto.enums.PapelFuncionario;
+import br.cefet.vocealuga.model.dto.enums.StatusExtensao;
+import br.cefet.vocealuga.model.dto.enums.StatusLocacao;
+import br.cefet.vocealuga.model.dto.enums.TipoOcorrencia;
+import br.cefet.vocealuga.model.dto.fleet.Carro;
+import br.cefet.vocealuga.model.dto.fleet.GrupoCarro;
+import br.cefet.vocealuga.model.dto.fleet.ModeloCarro;
+import br.cefet.vocealuga.model.dto.operation.LocacaoEmCurso;
+import br.cefet.vocealuga.model.dto.operation.RelatorioRotina;
+import br.cefet.vocealuga.model.dto.rental.Contrato;
+import br.cefet.vocealuga.model.dto.rental.Locacao;
+import br.cefet.vocealuga.model.dto.rental.SolicitacaoExtensaoLocacao;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -345,7 +348,7 @@ class AtrasoExtensaoModelTest {
         List<LocacaoEmCurso> atrasadas = model.listarLocacoesEmAtraso();
 
         assertEquals(1, atrasadas.size());
-        assertEquals(30, atrasadas.get(0).horasAtraso());
+        assertEquals(30, atrasadas.get(0).getHorasAtraso());
         assertEquals(1, atrasadas.get(0).diasAtraso());
         assertEquals(2, model.listarLocacoesEmAndamento().size());
     }

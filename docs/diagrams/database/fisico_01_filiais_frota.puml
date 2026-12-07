@@ -1,0 +1,176 @@
+@startuml
+title Modelo Físico — Filiais, funcionários e frota
+hide circle
+skinparam monochrome true
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam roundCorner 8
+skinparam nodesep 60
+skinparam ranksep 50
+skinparam ArrowFontSize 10
+
+left to right direction
+
+entity "filial" as filial {
+  id : BIGINT UNSIGNED PK
+  --
+  nome : VARCHAR(120)
+  cidade : VARCHAR(100)
+  pais : VARCHAR(80)
+  ativa : BOOLEAN
+}
+
+entity "funcionario" as funcionario {
+  id : BIGINT UNSIGNED PK
+  filial_id : BIGINT UNSIGNED FK
+  --
+  nome : VARCHAR(150)
+  papel : ENUM('GERENTE','AGENTE')
+  ativo : BOOLEAN
+  login : VARCHAR(60)
+  senha_hash : VARCHAR(100)
+}
+
+entity "grupo_carro" as grupo_carro {
+  id : BIGINT UNSIGNED PK
+  --
+  codigo : VARCHAR(12)
+  ordem_upgrade : SMALLINT UNSIGNED
+  descricao : VARCHAR(150)
+  tarifa_diaria : DECIMAL(10,2)
+  tarifa_hora : DECIMAL(10,2)
+}
+
+entity "modelo_carro" as modelo_carro {
+  id : BIGINT UNSIGNED PK
+  grupo_carro_id : BIGINT UNSIGNED FK
+  --
+  nome : VARCHAR(120)
+  compra_autorizada : BOOLEAN
+}
+
+entity "filial_grupo_cota" as filial_grupo_cota {
+  filial_id : BIGINT UNSIGNED PK, FK
+  grupo_carro_id : BIGINT UNSIGNED PK, FK
+  --
+  cota : INT UNSIGNED
+}
+
+entity "carro" as carro {
+  id : BIGINT UNSIGNED PK
+  modelo_carro_id : BIGINT UNSIGNED FK
+  filial_proprietaria_id : BIGINT UNSIGNED FK
+  filial_presenca_id : BIGINT UNSIGNED FK
+  --
+  placa : VARCHAR(20)
+  chassi : VARCHAR(32)
+  origem : ENUM('PROPRIO','CONCORRENTE')
+  quilometragem_atual : INT UNSIGNED
+  status : ENUM('DISPONIVEL','RESERVADO','LOCADO','EM_TRANSFERENCIA','EM_MANUTENCAO','INDISPONIVEL','VENDIDO')
+}
+
+entity "locadora_externa" as locadora_externa {
+  id : BIGINT UNSIGNED PK
+  --
+  nome : VARCHAR(150)
+  cnpj : CHAR(14)
+}
+
+entity "reserva" as reserva {
+  id : BIGINT UNSIGNED PK
+  ..
+}
+
+entity "alocacao_reserva" as alocacao_reserva {
+  id : BIGINT UNSIGNED PK
+  ..
+}
+
+entity "locacao" as locacao {
+  id : BIGINT UNSIGNED PK
+  ..
+}
+
+entity "estacao_servico_filial" as estacao_servico_filial {
+  estacao_servico_id : BIGINT UNSIGNED PK, FK
+  filial_id : BIGINT UNSIGNED PK, FK
+  ..
+}
+
+entity "manutencao" as manutencao {
+  id : BIGINT UNSIGNED PK
+  ..
+}
+
+entity "solicitacao_carro" as solicitacao_carro {
+  id : BIGINT UNSIGNED PK
+  ..
+}
+
+entity "transferencia_carro" as transferencia_carro {
+  id : BIGINT UNSIGNED PK
+  ..
+}
+
+entity "compra_carro" as compra_carro {
+  id : BIGINT UNSIGNED PK
+  ..
+}
+
+entity "venda_carro" as venda_carro {
+  id : BIGINT UNSIGNED PK
+  ..
+}
+
+entity "locacao_carro_concorrente" as locacao_carro_concorrente {
+  id : BIGINT UNSIGNED PK
+  ..
+}
+
+entity "vistoria_carro" as vistoria_carro {
+  id : BIGINT UNSIGNED PK
+  ..
+}
+
+entity "auditoria" as auditoria {
+  id : BIGINT UNSIGNED PK
+  ..
+}
+
+filial ||--o{ funcionario
+grupo_carro ||--o{ modelo_carro
+filial ||--o{ filial_grupo_cota
+grupo_carro ||--o{ filial_grupo_cota
+modelo_carro ||--o{ carro
+filial |o--o{ carro : filial proprietária
+filial |o--o{ carro : filial de presença física
+filial ||--o{ reserva : retirada prevista
+filial ||--o{ reserva : devolução prevista
+grupo_carro ||--o{ reserva
+modelo_carro |o--o{ reserva
+carro ||--o{ alocacao_reserva
+funcionario |o--o{ alocacao_reserva
+carro ||--o{ locacao
+filial ||--o{ locacao : filial de retirada
+filial ||--o{ locacao : filial de devolução prevista
+filial |o--o{ locacao : filial de devolução real
+filial ||--o{ estacao_servico_filial
+carro ||--o{ manutencao
+filial ||--o{ solicitacao_carro
+grupo_carro ||--o{ solicitacao_carro
+funcionario ||--o{ solicitacao_carro
+carro ||--o{ transferencia_carro
+filial |o--o{ transferencia_carro : origem
+filial ||--o{ transferencia_carro : destino
+carro ||--o| compra_carro
+carro ||--o| venda_carro
+filial ||--o{ venda_carro
+carro ||--o{ locacao_carro_concorrente
+locadora_externa ||--o{ locacao_carro_concorrente
+funcionario ||--o{ locacao_carro_concorrente
+carro ||--o{ vistoria_carro
+funcionario ||--o{ vistoria_carro
+funcionario |o--o{ auditoria
+@enduml

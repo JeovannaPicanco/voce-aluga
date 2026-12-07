@@ -1,0 +1,139 @@
+@startuml
+title Modelagem Arquitetural MVC — Você Aluga
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+set separator none
+allowmixing
+hide empty members
+
+package "View (src/main/resources/.../view)" as V {
+  class "reserva.fxml" as ReservaView <<FXML>>
+  class "devolucao.fxml" as DevolucaoView <<FXML>>
+  class "demais telas (15 FXML)\n+ estilo.css" as OutrasViews <<FXML>>
+}
+
+package "Controller (br.cefet.vocealuga.controller)" as C {
+  abstract class ControladorTela {
+    #executar(acao) : boolean
+    #informar(mensagem)
+    #avisar(mensagem)
+    #confirmar(mensagem) : boolean
+    +aoSair()
+  }
+  class Navegador {
+    +abrirLogin()
+    +abrirPrincipal()
+    +exibir(fxml)
+  }
+  class ReservaController {
+    -model : ReservaModel
+    +ReservaController(Modelos, Navegador)
+    -registrar()
+    -aprovar()
+    +atualizar(origem)
+  }
+  class DevolucaoController {
+    -confirmar()
+    +atualizar(origem)
+  }
+}
+
+package "Model (br.cefet.vocealuga.model)" as M {
+  package "model.observer" {
+    abstract class Observavel {
+      +adicionarObservador(o)
+      +removerObservador(o)
+      #notificarObservadores()
+    }
+    interface Observador {
+      +atualizar(origem)
+    }
+  }
+  abstract class ModeloBase {
+    #daos : DAOFactory
+    #sessao : Sessao
+    #emTransacao(operacao)
+    #exigirGerente(operacao)
+    #auditar(...)
+  }
+  class Modelos {
+    +getReserva() : ReservaModel
+    +getDevolucao() : DevolucaoModel
+    +... (15 Models)
+  }
+  class ReservaModel {
+    +registrar(reserva) : Reserva
+    +aprovar(reservaId)
+  }
+  class DevolucaoModel {
+    +registrarDevolucao(dados) : ResumoDevolucao
+  }
+  class CalculoTarifaModel
+  package "model.dto" {
+    class Reserva <<TransferObject>>
+    class Locacao <<TransferObject>>
+  }
+  package "model.data.dao" {
+    interface ReservaDAO {
+      +inserir(reserva) : Long
+      +atualizar(reserva)
+      +buscarPorId(id) : Optional<Reserva>
+    }
+    abstract class DAOMySQL {
+      #consultar(sql, mapeador, params)
+      #executar(sql, params)
+    }
+    class ReservaDAOMySQL
+  }
+  package "model.data.factory" {
+    abstract class DAOFactory {
+      +{static} getDAOFactory() : DAOFactory
+      +getReservaDAO() : ReservaDAO
+    }
+    class MySQLDAOFactory
+    class ConnectionFactory {
+      +obterConexao() : Connection
+      +iniciarTransacao()
+      +confirmarTransacao()
+    }
+  }
+}
+
+database "MySQL 8" as MySQL
+
+Observavel <|-- ModeloBase
+ModeloBase <|-- ReservaModel
+ModeloBase <|-- DevolucaoModel
+ModeloBase <|-- CalculoTarifaModel
+DevolucaoModel --> CalculoTarifaModel
+Modelos o-- ReservaModel
+Modelos o-- DevolucaoModel
+ModeloBase --> DAOFactory
+DAOFactory <|-- MySQLDAOFactory
+MySQLDAOFactory ..> ReservaDAOMySQL : cria
+ReservaDAO <|.. ReservaDAOMySQL
+DAOMySQL <|-- ReservaDAOMySQL
+DAOMySQL ..> ConnectionFactory : obtém conexão
+ReservaDAO ..> Reserva : cria/recebe
+ReservaModel ..> ReservaDAO
+
+ControladorTela <|-- ReservaController
+ControladorTela <|-- DevolucaoController
+ReservaController ..> Modelos : recebe no construtor
+ReservaController ..> Navegador
+ReservaController ..|> Observador
+DevolucaoController ..|> Observador
+
+ReservaView ..> ReservaController : estímulos (onAction)
+DevolucaoView ..> DevolucaoController : estímulos (onAction)
+ReservaController --> ReservaModel : altera estado
+DevolucaoController --> DevolucaoModel : altera estado
+ReservaModel ..> Observador : notifica alteração
+ReservaController ..> ReservaView : atualiza a visão
+Navegador ..> OutrasViews : carrega FXML
+ConnectionFactory ..> MySQL : JDBC
+@enduml

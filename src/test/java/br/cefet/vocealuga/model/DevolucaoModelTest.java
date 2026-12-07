@@ -13,34 +13,39 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import br.cefet.vocealuga.model.dao.RespostaOperadora;
-import br.cefet.vocealuga.model.entity.Carro;
-import br.cefet.vocealuga.model.entity.CartaoCredito;
-import br.cefet.vocealuga.model.entity.Contrato;
-import br.cefet.vocealuga.model.entity.EstacaoServico;
-import br.cefet.vocealuga.model.entity.Filial;
-import br.cefet.vocealuga.model.entity.GrupoCarro;
-import br.cefet.vocealuga.model.entity.Locacao;
-import br.cefet.vocealuga.model.entity.Manutencao;
-import br.cefet.vocealuga.model.entity.ModeloCarro;
-import br.cefet.vocealuga.model.entity.NotaFiscal;
-import br.cefet.vocealuga.model.entity.NotaFiscalItem;
-import br.cefet.vocealuga.model.entity.OcorrenciaCliente;
-import br.cefet.vocealuga.model.entity.Pagamento;
-import br.cefet.vocealuga.model.entity.TransferenciaCarro;
-import br.cefet.vocealuga.model.entity.VistoriaCarro;
-import br.cefet.vocealuga.model.entity.enums.FormaPagamento;
-import br.cefet.vocealuga.model.entity.enums.OrigemCarro;
-import br.cefet.vocealuga.model.entity.enums.StatusCarro;
-import br.cefet.vocealuga.model.entity.enums.StatusLocacao;
-import br.cefet.vocealuga.model.entity.enums.StatusManutencao;
-import br.cefet.vocealuga.model.entity.enums.StatusNotaFiscal;
-import br.cefet.vocealuga.model.entity.enums.StatusPagamento;
-import br.cefet.vocealuga.model.entity.enums.TipoItemNotaFiscal;
-import br.cefet.vocealuga.model.entity.enums.TipoManutencao;
-import br.cefet.vocealuga.model.entity.enums.TipoOcorrencia;
-import br.cefet.vocealuga.model.entity.enums.TipoTransferencia;
-import br.cefet.vocealuga.model.entity.enums.TipoVistoria;
+import br.cefet.vocealuga.model.data.dao.RespostaOperadora;
+import br.cefet.vocealuga.model.dto.admin.Filial;
+import br.cefet.vocealuga.model.dto.customer.CartaoCredito;
+import br.cefet.vocealuga.model.dto.customer.OcorrenciaCliente;
+import br.cefet.vocealuga.model.dto.enums.FormaPagamento;
+import br.cefet.vocealuga.model.dto.enums.OrigemCarro;
+import br.cefet.vocealuga.model.dto.enums.StatusCarro;
+import br.cefet.vocealuga.model.dto.enums.StatusLocacao;
+import br.cefet.vocealuga.model.dto.enums.StatusManutencao;
+import br.cefet.vocealuga.model.dto.enums.StatusNotaFiscal;
+import br.cefet.vocealuga.model.dto.enums.StatusPagamento;
+import br.cefet.vocealuga.model.dto.enums.TipoItemNotaFiscal;
+import br.cefet.vocealuga.model.dto.enums.TipoManutencao;
+import br.cefet.vocealuga.model.dto.enums.TipoOcorrencia;
+import br.cefet.vocealuga.model.dto.enums.TipoTransferencia;
+import br.cefet.vocealuga.model.dto.enums.TipoVistoria;
+import br.cefet.vocealuga.model.dto.finance.NotaFiscal;
+import br.cefet.vocealuga.model.dto.finance.NotaFiscalItem;
+import br.cefet.vocealuga.model.dto.finance.Pagamento;
+import br.cefet.vocealuga.model.dto.fleet.Carro;
+import br.cefet.vocealuga.model.dto.fleet.EstacaoServico;
+import br.cefet.vocealuga.model.dto.fleet.GrupoCarro;
+import br.cefet.vocealuga.model.dto.fleet.Manutencao;
+import br.cefet.vocealuga.model.dto.fleet.ModeloCarro;
+import br.cefet.vocealuga.model.dto.fleet.TransferenciaCarro;
+import br.cefet.vocealuga.model.dto.operation.DadosDevolucao;
+import br.cefet.vocealuga.model.dto.operation.ItemCobranca;
+import br.cefet.vocealuga.model.dto.operation.LocacaoEmCurso;
+import br.cefet.vocealuga.model.dto.operation.ResumoDevolucao;
+import br.cefet.vocealuga.model.dto.rental.Contrato;
+import br.cefet.vocealuga.model.dto.rental.Locacao;
+import br.cefet.vocealuga.model.dto.rental.VistoriaCarro;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -168,7 +173,7 @@ class DevolucaoModelTest {
      * @return valor do item, ou nulo se não existir
      */
     private static BigDecimal valorDo(ResumoDevolucao resumo, TipoItemNotaFiscal tipo) {
-        return resumo.itens().stream().filter(i -> i.tipo() == tipo).map(ItemCobranca::valor).findFirst().orElse(null);
+        return resumo.getItens().stream().filter(i -> i.getTipo() == tipo).map(ItemCobranca::getValor).findFirst().orElse(null);
     }
 
     /**
@@ -181,10 +186,10 @@ class DevolucaoModelTest {
 
         assertEquals(new BigDecimal("300.00"), valorDo(resumo, TipoItemNotaFiscal.DIARIA));
         assertEquals(new BigDecimal("15.00"), valorDo(resumo, TipoItemNotaFiscal.IMPOSTO));
-        assertEquals(new BigDecimal("315.00"), resumo.total());
-        assertEquals(2, resumo.itens().size());
-        assertTrue(resumo.itens().get(0).elegivelPontos());
-        assertFalse(resumo.itens().get(1).elegivelPontos());
+        assertEquals(new BigDecimal("315.00"), resumo.getTotal());
+        assertEquals(2, resumo.getItens().size());
+        assertTrue(resumo.getItens().get(0).isElegivelPontos());
+        assertFalse(resumo.getItens().get(1).isElegivelPontos());
 
         assertEquals(AGORA, locacao.getDevolucaoReal());
         assertEquals(1L, locacao.getFilialDevolucaoRealId());
@@ -264,9 +269,9 @@ class DevolucaoModelTest {
         ResumoDevolucao resumo = model.simularCobranca(dados(1L, AGORA, 1500));
 
         assertEquals(new BigDecimal("300.00"), valorDo(resumo, TipoItemNotaFiscal.DIARIA));
-        assertTrue(resumo.itens().get(0).descricao().contains("antecipada"));
+        assertTrue(resumo.getItens().get(0).getDescricao().contains("antecipada"));
         assertNull(valorDo(resumo, TipoItemNotaFiscal.ATRASO));
-        assertNull(resumo.notaFiscalId());
+        assertNull(resumo.getNotaFiscalId());
         verify(cenario.locacaoDAO, never()).atualizar(any());
         verify(cenario.notaFiscalDAO, never()).inserir(any());
     }
@@ -284,7 +289,7 @@ class DevolucaoModelTest {
 
         assertEquals(new BigDecimal("300.00"), valorDo(resumo, TipoItemNotaFiscal.DIARIA));
         assertEquals(new BigDecimal("60.00"), valorDo(resumo, TipoItemNotaFiscal.ATRASO));
-        assertEquals(new BigDecimal("378.00"), resumo.total());
+        assertEquals(new BigDecimal("378.00"), resumo.getTotal());
     }
 
     /**
@@ -371,7 +376,7 @@ class DevolucaoModelTest {
         verify(cenario.ocorrenciaClienteDAO).inserir(ocorrencia.capture());
         assertEquals(TipoOcorrencia.PAGAMENTO, ocorrencia.getValue().getTipo());
         assertEquals(7L, ocorrencia.getValue().getClienteId());
-        assertTrue(resumo.avisos().stream().anyMatch(a -> a.contains("recusou")));
+        assertTrue(resumo.getAvisos().stream().anyMatch(a -> a.contains("recusou")));
     }
 
     /**
@@ -396,7 +401,7 @@ class DevolucaoModelTest {
         ResumoDevolucao resumo = model.registrarDevolucao(comDano(false));
 
         verify(cenario.manutencaoDAO, never()).inserir(any());
-        assertTrue(resumo.avisos().stream().anyMatch(a -> a.contains("Nenhuma estação")));
+        assertTrue(resumo.getAvisos().stream().anyMatch(a -> a.contains("Nenhuma estação")));
         assertEquals(StatusCarro.INDISPONIVEL, carro.getStatus());
     }
 
@@ -492,7 +497,7 @@ class DevolucaoModelTest {
 
         assertEquals(1, lista.size());
         assertTrue(lista.get(0).atrasada());
-        assertEquals(5, lista.get(0).horasAtraso());
+        assertEquals(5, lista.get(0).getHorasAtraso());
     }
 
     /**

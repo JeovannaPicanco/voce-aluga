@@ -1,13 +1,18 @@
 package br.cefet.vocealuga.model;
 
-import br.cefet.vocealuga.model.entity.Contrato;
-import br.cefet.vocealuga.model.entity.Locacao;
-import br.cefet.vocealuga.model.entity.OcorrenciaCliente;
-import br.cefet.vocealuga.model.entity.SolicitacaoExtensaoLocacao;
-import br.cefet.vocealuga.model.entity.enums.StatusExtensao;
-import br.cefet.vocealuga.model.entity.enums.StatusLocacao;
-import br.cefet.vocealuga.model.entity.enums.TipoOcorrencia;
-import br.cefet.vocealuga.model.factory.DAOFactory;
+import br.cefet.vocealuga.model.data.factory.DAOFactory;
+import br.cefet.vocealuga.model.dto.customer.OcorrenciaCliente;
+import br.cefet.vocealuga.model.dto.enums.StatusExtensao;
+import br.cefet.vocealuga.model.dto.enums.StatusLocacao;
+import br.cefet.vocealuga.model.dto.enums.TipoOcorrencia;
+import br.cefet.vocealuga.model.dto.operation.LocacaoEmCurso;
+import br.cefet.vocealuga.model.dto.operation.RelatorioRotina;
+import br.cefet.vocealuga.model.dto.rental.Contrato;
+import br.cefet.vocealuga.model.dto.rental.Locacao;
+import br.cefet.vocealuga.model.dto.rental.SolicitacaoExtensaoLocacao;
+import br.cefet.vocealuga.model.shared.Parametros;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
+import br.cefet.vocealuga.model.shared.Sessao;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -138,7 +143,7 @@ public class AtrasoExtensaoModel extends ModeloBase {
             LocacaoEmCurso emCurso = LocacaoEmCurso.montar(this.daos, locacao, agora);
             Long clienteId = this.buscarContrato(locacao.getId()).getClientePrincipalId();
             StringBuilder linha = new StringBuilder("Locação ").append(locacao.getId())
-                    .append(" (").append(emCurso.cliente()).append(", ").append(emCurso.carro()).append("): ")
+                    .append(" (").append(emCurso.getCliente()).append(", ").append(emCurso.getCarro()).append("): ")
                     .append("atraso de ").append(descreverAtraso(emCurso));
             boolean notificar = !this.notificadaHoje(locacao.getId());
             boolean acionar = emCurso.diasAtraso() >= diasAcionamento && !this.possuiAcionamento(locacao.getId());
@@ -320,7 +325,7 @@ public class AtrasoExtensaoModel extends ModeloBase {
      * @return atraso em dias e horas, como "2 dia(s) e 5 hora(s)"
      */
     private static String descreverAtraso(LocacaoEmCurso emCurso) {
-        return emCurso.diasAtraso() + " dia(s) e " + emCurso.horasAtraso() % 24 + " hora(s)";
+        return emCurso.diasAtraso() + " dia(s) e " + emCurso.getHorasAtraso() % 24 + " hora(s)";
     }
 
     /**

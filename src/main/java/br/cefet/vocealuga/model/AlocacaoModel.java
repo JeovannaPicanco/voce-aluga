@@ -1,23 +1,25 @@
 package br.cefet.vocealuga.model;
 
-import br.cefet.vocealuga.model.entity.AlocacaoReserva;
-import br.cefet.vocealuga.model.entity.Carro;
-import br.cefet.vocealuga.model.entity.GrupoCarro;
-import br.cefet.vocealuga.model.entity.LocacaoCarroConcorrente;
-import br.cefet.vocealuga.model.entity.Locacao;
-import br.cefet.vocealuga.model.entity.LocadoraExterna;
-import br.cefet.vocealuga.model.entity.Manutencao;
-import br.cefet.vocealuga.model.entity.ModeloCarro;
-import br.cefet.vocealuga.model.entity.Reserva;
-import br.cefet.vocealuga.model.entity.TransferenciaCarro;
-import br.cefet.vocealuga.model.entity.enums.OrigemCarro;
-import br.cefet.vocealuga.model.entity.enums.StatusAlocacao;
-import br.cefet.vocealuga.model.entity.enums.StatusCarro;
-import br.cefet.vocealuga.model.entity.enums.StatusLocacao;
-import br.cefet.vocealuga.model.entity.enums.StatusReserva;
-import br.cefet.vocealuga.model.entity.enums.TipoAlocacao;
-import br.cefet.vocealuga.model.entity.enums.TipoTransferencia;
-import br.cefet.vocealuga.model.factory.DAOFactory;
+import br.cefet.vocealuga.model.data.factory.DAOFactory;
+import br.cefet.vocealuga.model.dto.enums.OrigemCarro;
+import br.cefet.vocealuga.model.dto.enums.StatusAlocacao;
+import br.cefet.vocealuga.model.dto.enums.StatusCarro;
+import br.cefet.vocealuga.model.dto.enums.StatusLocacao;
+import br.cefet.vocealuga.model.dto.enums.StatusReserva;
+import br.cefet.vocealuga.model.dto.enums.TipoAlocacao;
+import br.cefet.vocealuga.model.dto.fleet.Carro;
+import br.cefet.vocealuga.model.dto.fleet.GrupoCarro;
+import br.cefet.vocealuga.model.dto.fleet.LocacaoCarroConcorrente;
+import br.cefet.vocealuga.model.dto.fleet.LocadoraExterna;
+import br.cefet.vocealuga.model.dto.fleet.Manutencao;
+import br.cefet.vocealuga.model.dto.fleet.ModeloCarro;
+import br.cefet.vocealuga.model.dto.operation.RelatorioRotina;
+import br.cefet.vocealuga.model.dto.rental.AlocacaoReserva;
+import br.cefet.vocealuga.model.dto.rental.Locacao;
+import br.cefet.vocealuga.model.dto.rental.Reserva;
+import br.cefet.vocealuga.model.shared.Parametros;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
+import br.cefet.vocealuga.model.shared.Sessao;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -65,9 +67,10 @@ public class AlocacaoModel extends ModeloBase {
      * o horário de retirada. Para cada reserva são tentadas, nesta ordem: carro do
      * modelo ou grupo solicitado fora da parcela de locação imediata,
      * upgrade gratuito, carro da parcela de locação imediata, upgrade em
-     * cascata, downgrade, carro de outra filial e
-     * carro com revisão adiável dentro da tolerância. Sem nenhuma
-     * opção, a reserva continua confirmada e sem carro, aguardando a decisão do
+     * cascata, downgrade e carro com revisão adiável dentro da tolerância. Sem
+     * nenhuma opção, a reserva continua confirmada e sem carro. Se houver carro livre
+     * em outra filial, o relatório apenas sugere a transferência, que o gerente da
+     * filial proprietária deve aprovar; do contrário, aguarda a decisão do
      * gerente. Cada reserva é tratada em sua própria transação.
      *
      * @param dataRetirada dia das retiradas a atender
@@ -295,13 +298,14 @@ public class AlocacaoModel extends ModeloBase {
                         + " com o carro " + carro + " (tarifa do grupo inferior).");
             }
         }
-        String outraFilial = this.tentarCarroDeOutraFilial(reserva, grupo);
-        if (outraFilial != null) {
-            return new Alocacao(true, rotulo + ": " + outraFilial);
-        }
         String revisao = this.tentarCarroComRevisaoAdiavel(reserva, grupo);
         if (revisao != null) {
             return new Alocacao(true, rotulo + ": " + revisao);
+        }
+        String outraFilial = this.sugerirCarroDeOutraFilial(reserva, grupo);
+        if (outraFilial != null) {
+            return new Alocacao(false, rotulo + ": sem carro na filial de retirada; " + outraFilial
+                    + " Se não houver transferência, o gerente pode adiar a retirada ou alugar carro de concorrente.");
         }
         return new Alocacao(false, rotulo + ": sem carro disponível. Exige decisão do gerente:"
                 + " adiar a retirada ou alugar carro de concorrente.");
@@ -393,14 +397,17 @@ public class AlocacaoModel extends ModeloBase {
     }
 
     /**
-     * Usa carro livre do grupo em outra filial quando há tempo para prepará-lo e
-     * transportá-lo. A propriedade passa à filial de retirada.
+     * Procura carro livre do grupo em outra filial, com tempo para prepará-lo e
+     * transportá-lo. Não transfere nada: a transferência depende da aprovação do
+     * gerente da filial proprietária, que a faz pelo fluxo de solicitação de carros.
+     * A reserva continua sem carro e é alocada normalmente na rodada seguinte,
+     * depois que o carro chegar à filial de retirada.
      *
      * @param reserva reserva sem carro
      * @param grupo   grupo da reserva
-     * @return descrição do que foi feito, ou nulo se não foi possível
+     * @return sugestão para o relatório, ou nulo se não há carro em outra filial ou falta tempo
      */
-    private String tentarCarroDeOutraFilial(Reserva reserva, GrupoCarro grupo) {
+    private String sugerirCarroDeOutraFilial(Reserva reserva, GrupoCarro grupo) {
         int horasPreparo = this.parametros.inteiro(Parametros.HORAS_PREPARO_TRANSFERENCIA);
         if (this.agora().plusHours(horasPreparo).isAfter(reserva.getRetiradaPrevista())) {
             return null;
@@ -412,18 +419,8 @@ public class AlocacaoModel extends ModeloBase {
             return null;
         }
         Carro carro = escolher(deOutras, reserva.getModeloCarroId());
-        Long origem = carro.getFilialPresencaId();
-        TransferenciaCarro transferencia = new TransferenciaCarro();
-        transferencia.setCarroId(carro.getId());
-        transferencia.setFilialOrigemId(origem);
-        transferencia.setFilialDestinoId(reserva.getFilialRetiradaId());
-        transferencia.setTipo(TipoTransferencia.ENTRE_FILIAIS);
-        transferencia.setOcorridaEm(this.agora());
-        this.daos.getTransferenciaCarroDAO().inserir(transferencia);
-        carro.setFilialProprietariaId(reserva.getFilialRetiradaId());
-        carro.setFilialPresencaId(reserva.getFilialRetiradaId());
-        this.registrarAlocacao(reserva, carro, TipoAlocacao.OUTRA_FILIAL);
-        return "carro " + carro + " transferido da filial #" + origem + " para a filial de retirada.";
+        return "há o carro " + carro + " livre na filial #" + carro.getFilialPresencaId()
+                + ". Solicite a transferência; o gerente dessa filial deve aprová-la.";
     }
 
     /**

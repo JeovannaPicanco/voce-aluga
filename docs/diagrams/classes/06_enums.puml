@@ -1,0 +1,165 @@
+@startuml
+title Diagrama de Classes — Enumerações (model.dto.enums)
+set separator none
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam roundCorner 6
+skinparam nodesep 40
+skinparam ranksep 50
+hide empty members
+
+package "br.cefet.vocealuga.model.dto.enums" {
+  enum FormaPagamento {
+    DINHEIRO
+    CARTAO_CREDITO
+  }
+  enum OrigemCarro {
+    PROPRIO
+    CONCORRENTE
+  }
+  enum PapelFuncionario {
+    GERENTE
+    AGENTE
+  }
+  enum StatusAlocacao {
+    ATIVA
+    SUBSTITUIDA
+    CANCELADA
+  }
+  enum StatusCarro {
+    DISPONIVEL
+    RESERVADO
+    LOCADO
+    EM_TRANSFERENCIA
+    EM_MANUTENCAO
+    INDISPONIVEL
+    VENDIDO
+  }
+  enum StatusClienteFidelidade {
+    ATIVO
+    SUSPENSO
+    ENCERRADO
+  }
+  enum StatusContrato {
+    PENDENTE
+    ASSINADO
+    CANCELADO
+  }
+  enum StatusExtensao {
+    PENDENTE
+    APROVADA
+    RECUSADA
+  }
+  enum StatusLocacao {
+    PROGRAMADA
+    EM_ANDAMENTO
+    ENCERRADA
+    CANCELADA
+  }
+  enum StatusManutencao {
+    AGENDADA
+    EM_ANDAMENTO
+    CONCLUIDA
+    CANCELADA
+  }
+  enum StatusNotaFiscal {
+    RASCUNHO
+    EMITIDA
+    CANCELADA
+  }
+  enum StatusPagamento {
+    PENDENTE
+    CONFIRMADO
+    ESTORNADO
+  }
+  enum StatusPreAutorizacao {
+    SOLICITADA
+    AUTORIZADA
+    NEGADA
+    CANCELADA
+    CAPTURADA
+  }
+  enum StatusReserva {
+    PENDENTE
+    CONFIRMADA
+    ALOCADA
+    ATENDIDA
+    CANCELADA
+    NAO_COMPARECEU
+  }
+  enum StatusSolicitacaoCarro {
+    ABERTA
+    PARCIAL
+    ATENDIDA
+    CANCELADA
+  }
+  enum TipoAlocacao {
+    NORMAL
+    UPGRADE
+    DOWNGRADE
+    OUTRA_FILIAL
+    EXCECAO
+  }
+  enum TipoAssinatura {
+    PRINCIPAL
+    ADICIONAL
+  }
+  enum TipoItemNotaFiscal {
+    DIARIA
+    ATRASO
+    RETORNO_FORA_PONTO
+    COMBUSTIVEL
+    DANO
+    SEGURO
+    IMPOSTO
+    OUTRO
+  }
+  enum TipoManutencao {
+    REVISAO
+    CONSERTO
+  }
+  enum TipoMovimentoPontos {
+    GANHO
+    RESGATE
+    EXPIRACAO
+    AJUSTE
+  }
+  enum TipoOcorrencia {
+    ACIDENTE
+    PAGAMENTO
+    OUTRA
+    NAO_COMPARECIMENTO
+    NOTIFICACAO_ATRASO
+    ACIONAMENTO_SEGURADORA_POLICIA
+  }
+  enum TipoTransferencia {
+    ENTRE_FILIAIS
+    DEVOLUCAO_OUTRA_FILIAL
+    COMPRA
+  }
+  enum TipoVistoria {
+    PRE_ENTREGA
+    DEVOLUCAO
+  }
+}
+FormaPagamento -[hidden]down- StatusContrato
+OrigemCarro -[hidden]down- StatusExtensao
+PapelFuncionario -[hidden]down- StatusLocacao
+StatusAlocacao -[hidden]down- StatusManutencao
+StatusCarro -[hidden]down- StatusNotaFiscal
+StatusClienteFidelidade -[hidden]down- StatusPagamento
+StatusContrato -[hidden]down- StatusPreAutorizacao
+StatusExtensao -[hidden]down- StatusReserva
+StatusLocacao -[hidden]down- StatusSolicitacaoCarro
+StatusManutencao -[hidden]down- TipoAlocacao
+StatusNotaFiscal -[hidden]down- TipoAssinatura
+StatusPagamento -[hidden]down- TipoItemNotaFiscal
+StatusPreAutorizacao -[hidden]down- TipoManutencao
+StatusReserva -[hidden]down- TipoMovimentoPontos
+StatusSolicitacaoCarro -[hidden]down- TipoOcorrencia
+TipoAlocacao -[hidden]down- TipoTransferencia
+TipoAssinatura -[hidden]down- TipoVistoria
+@enduml

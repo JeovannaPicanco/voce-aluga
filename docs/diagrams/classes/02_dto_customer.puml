@@ -1,0 +1,73 @@
+@startuml
+title Diagrama de Classes — TransferObjects: Clientes (model.dto.customer)
+set separator none
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam roundCorner 6
+skinparam nodesep 40
+skinparam ranksep 50
+hide empty members
+
+left to right direction
+package "br.cefet.vocealuga.model.dto.customer" {
+  class CartaoCredito {
+    -id : Long
+    -clienteId : Long
+    -tokenReferencia : String
+    -ultimosQuatro : String
+    -bandeira : String
+    -validadeMes : Integer
+    -validadeAno : Integer
+  }
+  class Cliente {
+    -id : Long
+    -nome : String
+    -cpf : String
+    -dataNascimento : LocalDate
+    -email : String
+    -telefone : String
+  }
+  class Habilitacao {
+    -id : Long
+    -clienteId : Long
+    -numero : String
+    -categoria : String
+    -dataPrimeiraHabilitacao : LocalDate
+    -dataValidade : LocalDate
+    -paisEmissor : String
+  }
+  class ListaNegra {
+    -id : Long
+    -clienteId : Long
+    -motivo : String
+    -dataInclusao : LocalDateTime
+    -dataRemocao : LocalDateTime
+  }
+  class OcorrenciaCliente {
+    -id : Long
+    -clienteId : Long
+    -locacaoId : Long
+    -tipo : TipoOcorrencia
+    -descricao : String
+    -dataHora : LocalDateTime
+  }
+  class SeguroMotorista {
+    -id : Long
+    -clienteId : Long
+    -seguradora : String
+    -numeroApolice : String
+    -paisesCobertos : String
+    -dataValidade : LocalDate
+  }
+}
+class Locacao <<rental>>
+CartaoCredito "*" --> "1" Cliente : cliente
+Habilitacao "*" --> "1" Cliente : cliente
+ListaNegra "*" --> "1" Cliente : cliente
+OcorrenciaCliente "*" --> "1" Cliente : cliente
+OcorrenciaCliente "*" --> "0..1" Locacao : locacao
+SeguroMotorista "*" --> "1" Cliente : cliente
+@enduml

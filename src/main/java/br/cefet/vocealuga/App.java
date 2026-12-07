@@ -2,7 +2,7 @@ package br.cefet.vocealuga;
 
 import br.cefet.vocealuga.controller.Navegador;
 import br.cefet.vocealuga.model.Modelos;
-import br.cefet.vocealuga.model.factory.DAOFactory;
+import br.cefet.vocealuga.model.data.factory.DAOFactory;
 import java.time.Clock;
 import javafx.application.Application;
 import javafx.stage.Stage;

@@ -12,24 +12,27 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import br.cefet.vocealuga.model.entity.Cliente;
-import br.cefet.vocealuga.model.entity.ClienteFidelidade;
-import br.cefet.vocealuga.model.entity.Contrato;
-import br.cefet.vocealuga.model.entity.GrupoCarro;
-import br.cefet.vocealuga.model.entity.Locacao;
-import br.cefet.vocealuga.model.entity.MovimentoPontos;
-import br.cefet.vocealuga.model.entity.NotaFiscal;
-import br.cefet.vocealuga.model.entity.NotaFiscalItem;
-import br.cefet.vocealuga.model.entity.Pagamento;
-import br.cefet.vocealuga.model.entity.ProgramaFidelidade;
-import br.cefet.vocealuga.model.entity.Reserva;
-import br.cefet.vocealuga.model.entity.enums.StatusClienteFidelidade;
-import br.cefet.vocealuga.model.entity.enums.StatusLocacao;
-import br.cefet.vocealuga.model.entity.enums.StatusNotaFiscal;
-import br.cefet.vocealuga.model.entity.enums.StatusPagamento;
-import br.cefet.vocealuga.model.entity.enums.StatusReserva;
-import br.cefet.vocealuga.model.entity.enums.TipoItemNotaFiscal;
-import br.cefet.vocealuga.model.entity.enums.TipoMovimentoPontos;
+import br.cefet.vocealuga.model.dto.customer.Cliente;
+import br.cefet.vocealuga.model.dto.enums.StatusClienteFidelidade;
+import br.cefet.vocealuga.model.dto.enums.StatusLocacao;
+import br.cefet.vocealuga.model.dto.enums.StatusNotaFiscal;
+import br.cefet.vocealuga.model.dto.enums.StatusPagamento;
+import br.cefet.vocealuga.model.dto.enums.StatusReserva;
+import br.cefet.vocealuga.model.dto.enums.TipoItemNotaFiscal;
+import br.cefet.vocealuga.model.dto.enums.TipoMovimentoPontos;
+import br.cefet.vocealuga.model.dto.finance.ClienteFidelidade;
+import br.cefet.vocealuga.model.dto.finance.MovimentoPontos;
+import br.cefet.vocealuga.model.dto.finance.NotaFiscal;
+import br.cefet.vocealuga.model.dto.finance.NotaFiscalItem;
+import br.cefet.vocealuga.model.dto.finance.Pagamento;
+import br.cefet.vocealuga.model.dto.finance.ProgramaFidelidade;
+import br.cefet.vocealuga.model.dto.fleet.GrupoCarro;
+import br.cefet.vocealuga.model.dto.operation.AnaliseEntradaFidelidade;
+import br.cefet.vocealuga.model.dto.operation.RelatorioRotina;
+import br.cefet.vocealuga.model.dto.rental.Contrato;
+import br.cefet.vocealuga.model.dto.rental.Locacao;
+import br.cefet.vocealuga.model.dto.rental.Reserva;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -232,7 +235,7 @@ class FidelidadeModelTest {
         AnaliseEntradaFidelidade analise = model.analisarEntrada(CLIENTE);
         RegraNegocioException erro = assertThrows(RegraNegocioException.class, () -> model.inscrever(CLIENTE));
 
-        assertEquals(3, analise.locacoesPagas());
+        assertEquals(3, analise.getLocacoesPagas());
         assertFalse(analise.atendeCriterio());
         assertTrue(erro.getMessage().contains("não atende"));
         verify(cenario.clienteFidelidadeDAO, never()).inserir(any());
@@ -248,7 +251,7 @@ class FidelidadeModelTest {
         List<Locacao> locacoes = List.of(locacaoPaga(1L), locacaoPaga(2L), locacaoPaga(3L), parcial);
         when(cenario.locacaoDAO.listarPorCliente(CLIENTE)).thenReturn(locacoes);
 
-        assertEquals(3, model.analisarEntrada(CLIENTE).locacoesPagas());
+        assertEquals(3, model.analisarEntrada(CLIENTE).getLocacoesPagas());
     }
 
     /**

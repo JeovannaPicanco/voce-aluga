@@ -12,20 +12,23 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import br.cefet.vocealuga.model.dao.RespostaOperadora;
-import br.cefet.vocealuga.model.entity.CartaoCredito;
-import br.cefet.vocealuga.model.entity.Contrato;
-import br.cefet.vocealuga.model.entity.Locacao;
-import br.cefet.vocealuga.model.entity.NotaFiscal;
-import br.cefet.vocealuga.model.entity.OcorrenciaCliente;
-import br.cefet.vocealuga.model.entity.Pagamento;
-import br.cefet.vocealuga.model.entity.PreAutorizacaoCredito;
-import br.cefet.vocealuga.model.entity.enums.FormaPagamento;
-import br.cefet.vocealuga.model.entity.enums.StatusLocacao;
-import br.cefet.vocealuga.model.entity.enums.StatusNotaFiscal;
-import br.cefet.vocealuga.model.entity.enums.StatusPagamento;
-import br.cefet.vocealuga.model.entity.enums.StatusPreAutorizacao;
-import br.cefet.vocealuga.model.entity.enums.TipoOcorrencia;
+import br.cefet.vocealuga.model.data.dao.RespostaOperadora;
+import br.cefet.vocealuga.model.dto.customer.CartaoCredito;
+import br.cefet.vocealuga.model.dto.customer.OcorrenciaCliente;
+import br.cefet.vocealuga.model.dto.enums.FormaPagamento;
+import br.cefet.vocealuga.model.dto.enums.StatusLocacao;
+import br.cefet.vocealuga.model.dto.enums.StatusNotaFiscal;
+import br.cefet.vocealuga.model.dto.enums.StatusPagamento;
+import br.cefet.vocealuga.model.dto.enums.StatusPreAutorizacao;
+import br.cefet.vocealuga.model.dto.enums.TipoOcorrencia;
+import br.cefet.vocealuga.model.dto.finance.NotaFiscal;
+import br.cefet.vocealuga.model.dto.finance.Pagamento;
+import br.cefet.vocealuga.model.dto.finance.PreAutorizacaoCredito;
+import br.cefet.vocealuga.model.dto.operation.ResultadoPagamento;
+import br.cefet.vocealuga.model.dto.operation.SituacaoFinanceira;
+import br.cefet.vocealuga.model.dto.rental.Contrato;
+import br.cefet.vocealuga.model.dto.rental.Locacao;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
@@ -137,9 +140,9 @@ class PagamentoModelTest {
 
         SituacaoFinanceira situacao = model.consultarSituacao(5L);
 
-        assertEquals(new BigDecimal("100.00"), situacao.pago());
-        assertEquals(new BigDecimal("15.00"), situacao.pontos());
-        assertEquals(new BigDecimal("200.00"), situacao.saldo());
+        assertEquals(new BigDecimal("100.00"), situacao.getPago());
+        assertEquals(new BigDecimal("15.00"), situacao.getPontos());
+        assertEquals(new BigDecimal("200.00"), situacao.getSaldo());
         assertFalse(situacao.quitada());
     }
 
@@ -151,13 +154,13 @@ class PagamentoModelTest {
     void pagamentoParcialEmDinheiro() {
         ResultadoPagamento resultado = model.registrarPagamento(5L, FormaPagamento.DINHEIRO, null, new BigDecimal("100"));
 
-        assertEquals(StatusPagamento.CONFIRMADO, resultado.pagamento().getStatus());
-        assertEquals(FormaPagamento.DINHEIRO, resultado.pagamento().getForma());
-        assertEquals(null, resultado.pagamento().getCartaoCreditoId());
-        assertEquals(new BigDecimal("215.00"), resultado.saldoRestante());
-        assertFalse(resultado.locacaoEncerrada());
+        assertEquals(StatusPagamento.CONFIRMADO, resultado.getPagamento().getStatus());
+        assertEquals(FormaPagamento.DINHEIRO, resultado.getPagamento().getForma());
+        assertEquals(null, resultado.getPagamento().getCartaoCreditoId());
+        assertEquals(new BigDecimal("215.00"), resultado.getSaldoRestante());
+        assertFalse(resultado.isLocacaoEncerrada());
         assertEquals(StatusLocacao.EM_ANDAMENTO, locacao.getStatus());
-        verify(cenario.pagamentoDAO).inserir(resultado.pagamento());
+        verify(cenario.pagamentoDAO).inserir(resultado.getPagamento());
         verify(fidelidade, never()).registrarPontosDaLocacao(any());
     }
 
@@ -174,7 +177,7 @@ class PagamentoModelTest {
 
         ResultadoPagamento resultado = model.registrarPagamento(5L, FormaPagamento.DINHEIRO, null, new BigDecimal("315.00"));
 
-        assertTrue(resultado.locacaoEncerrada());
+        assertTrue(resultado.isLocacaoEncerrada());
         assertEquals(StatusLocacao.ENCERRADA, locacao.getStatus());
         verify(cenario.locacaoDAO).atualizar(locacao);
         assertEquals(StatusPreAutorizacao.CANCELADA, autorizada.getStatus());
@@ -222,10 +225,10 @@ class PagamentoModelTest {
 
         ResultadoPagamento resultado = model.registrarPagamento(5L, FormaPagamento.CARTAO_CREDITO, 71L, new BigDecimal("315"));
 
-        assertEquals(FormaPagamento.CARTAO_CREDITO, resultado.pagamento().getForma());
-        assertEquals(71L, resultado.pagamento().getCartaoCreditoId());
-        assertEquals(StatusPagamento.CONFIRMADO, resultado.pagamento().getStatus());
-        assertTrue(resultado.locacaoEncerrada());
+        assertEquals(FormaPagamento.CARTAO_CREDITO, resultado.getPagamento().getForma());
+        assertEquals(71L, resultado.getPagamento().getCartaoCreditoId());
+        assertEquals(StatusPagamento.CONFIRMADO, resultado.getPagamento().getStatus());
+        assertTrue(resultado.isLocacaoEncerrada());
     }
 
     /**
@@ -274,7 +277,7 @@ class PagamentoModelTest {
 
         ResultadoPagamento resultado = model.registrarPagamento(5L, FormaPagamento.DINHEIRO, null, new BigDecimal("15"));
 
-        assertTrue(resultado.locacaoEncerrada());
+        assertTrue(resultado.isLocacaoEncerrada());
         verify(fidelidade).registrarPontosDaLocacao(5L);
     }
 
@@ -354,7 +357,7 @@ class PagamentoModelTest {
         List<SituacaoFinanceira> pendentes = model.listarNotasPendentes();
 
         assertEquals(1, pendentes.size());
-        assertEquals(5L, pendentes.get(0).locacao().getId());
-        assertEquals(new BigDecimal("315.00"), pendentes.get(0).saldo());
+        assertEquals(5L, pendentes.get(0).getLocacao().getId());
+        assertEquals(new BigDecimal("315.00"), pendentes.get(0).getSaldo());
     }
 }

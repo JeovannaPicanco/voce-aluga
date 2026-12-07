@@ -1,7 +1,7 @@
 package br.cefet.vocealuga.controller;
 
-import br.cefet.vocealuga.model.RegraNegocioException;
-import br.cefet.vocealuga.model.dao.PersistenciaException;
+import br.cefet.vocealuga.model.shared.PersistenciaException;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.LocalDate;

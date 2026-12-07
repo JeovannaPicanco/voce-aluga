@@ -1,0 +1,141 @@
+@startuml
+title Diagrama de Classes — TransferObjects: Frota (model.dto.fleet)
+set separator none
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam roundCorner 6
+skinparam nodesep 40
+skinparam ranksep 50
+hide empty members
+
+package "br.cefet.vocealuga.model.dto.fleet" {
+  class AtendimentoSolicitacaoCarro {
+    -solicitacaoCarroId : Long
+    -transferenciaCarroId : Long
+  }
+  class Carro {
+    -id : Long
+    -modeloCarroId : Long
+    -placa : String
+    -chassi : String
+    -origem : OrigemCarro
+    -filialProprietariaId : Long
+    -filialPresencaId : Long
+    -quilometragemAtual : Integer
+    -status : StatusCarro
+  }
+  class CompraCarro {
+    -id : Long
+    -carroId : Long
+    -transferenciaCarroId : Long
+    -compradoEm : LocalDate
+    -valor : BigDecimal
+  }
+  class EstacaoServico {
+    -id : Long
+    -nome : String
+    -ativa : Boolean
+  }
+  class EstacaoServicoFilial {
+    -estacaoServicoId : Long
+    -filialId : Long
+  }
+  class GrupoCarro {
+    -id : Long
+    -codigo : String
+    -ordemUpgrade : Integer
+    -descricao : String
+    -tarifaDiaria : BigDecimal
+    -tarifaHora : BigDecimal
+  }
+  class LocacaoCarroConcorrente {
+    -id : Long
+    -locacaoId : Long
+    -carroId : Long
+    -locadoraExternaId : Long
+    -gerenteId : Long
+    -contratadaEm : LocalDateTime
+    -valor : BigDecimal
+  }
+  class LocadoraExterna {
+    -id : Long
+    -nome : String
+    -cnpj : String
+  }
+  class Manutencao {
+    -id : Long
+    -carroId : Long
+    -estacaoServicoId : Long
+    -tipo : TipoManutencao
+    -status : StatusManutencao
+    -inicioPrevisto : LocalDateTime
+    -fimPrevisto : LocalDateTime
+    -inicioReal : LocalDateTime
+    -fimReal : LocalDateTime
+    -kmProgramado : Integer
+    -kmExecucao : Integer
+  }
+  class ModeloCarro {
+    -id : Long
+    -grupoCarroId : Long
+    -nome : String
+    -compraAutorizada : Boolean
+  }
+  class SolicitacaoCarro {
+    -id : Long
+    -filialSolicitanteId : Long
+    -grupoCarroId : Long
+    -gerenteId : Long
+    -quantidade : Integer
+    -solicitadaEm : LocalDateTime
+    -status : StatusSolicitacaoCarro
+    -justificativa : String
+  }
+  class TransferenciaCarro {
+    -id : Long
+    -carroId : Long
+    -filialOrigemId : Long
+    -filialDestinoId : Long
+    -tipo : TipoTransferencia
+    -ocorridaEm : LocalDateTime
+  }
+  class VendaCarro {
+    -id : Long
+    -carroId : Long
+    -filialId : Long
+    -vendidoEm : LocalDate
+    -quilometragem : Integer
+    -valor : BigDecimal
+  }
+}
+class Filial <<admin>>
+class Locacao <<rental>>
+class Funcionario <<admin>>
+AtendimentoSolicitacaoCarro "*" --> "1" SolicitacaoCarro : solicitacaoCarro
+AtendimentoSolicitacaoCarro "0..1" --> "1" TransferenciaCarro : transferenciaCarro
+Carro "*" --> "1" ModeloCarro : modeloCarro
+Carro "*" --> "0..1" Filial : filialProprietaria
+Carro "*" --> "0..1" Filial : filialPresenca
+CompraCarro "0..1" --> "1" Carro : carro
+CompraCarro "0..1" --> "1" TransferenciaCarro : transferenciaCarro
+EstacaoServicoFilial "*" --> "1" EstacaoServico : estacaoServico
+EstacaoServicoFilial "*" --> "1" Filial : filial
+LocacaoCarroConcorrente "0..1" --> "1" Locacao : locacao
+LocacaoCarroConcorrente "*" --> "1" Carro : carro
+LocacaoCarroConcorrente "*" --> "1" LocadoraExterna : locadoraExterna
+LocacaoCarroConcorrente "*" --> "1" Funcionario : gerente
+Manutencao "*" --> "1" Carro : carro
+Manutencao "*" --> "1" EstacaoServico : estacaoServico
+ModeloCarro "*" --> "1" GrupoCarro : grupoCarro
+SolicitacaoCarro "*" --> "1" Filial : filialSolicitante
+SolicitacaoCarro "*" --> "1" GrupoCarro : grupoCarro
+SolicitacaoCarro "*" --> "1" Funcionario : gerente
+TransferenciaCarro "*" --> "1" Carro : carro
+TransferenciaCarro "*" --> "0..1" Filial : filialOrigem
+TransferenciaCarro "*" --> "1" Filial : filialDestino
+VendaCarro "0..1" --> "1" Carro : carro
+VendaCarro "*" --> "1" Filial : filial
+@enduml

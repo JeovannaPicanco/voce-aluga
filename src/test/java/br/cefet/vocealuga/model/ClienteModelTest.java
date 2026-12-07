@@ -10,13 +10,15 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import br.cefet.vocealuga.model.entity.CartaoCredito;
-import br.cefet.vocealuga.model.entity.Cliente;
-import br.cefet.vocealuga.model.entity.Habilitacao;
-import br.cefet.vocealuga.model.entity.ListaNegra;
-import br.cefet.vocealuga.model.entity.OcorrenciaCliente;
-import br.cefet.vocealuga.model.entity.enums.PapelFuncionario;
-import br.cefet.vocealuga.model.entity.enums.TipoOcorrencia;
+import br.cefet.vocealuga.model.dto.customer.CartaoCredito;
+import br.cefet.vocealuga.model.dto.customer.Cliente;
+import br.cefet.vocealuga.model.dto.customer.Habilitacao;
+import br.cefet.vocealuga.model.dto.customer.ListaNegra;
+import br.cefet.vocealuga.model.dto.customer.OcorrenciaCliente;
+import br.cefet.vocealuga.model.dto.enums.PapelFuncionario;
+import br.cefet.vocealuga.model.dto.enums.TipoOcorrencia;
+import br.cefet.vocealuga.model.dto.operation.HistoricoCliente;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -257,7 +259,7 @@ class ClienteModelTest {
         HistoricoCliente historico = model.consultarHistorico(1L);
 
         assertTrue(historico.isRestrito());
-        assertTrue(historico.reservas().isEmpty());
+        assertTrue(historico.getReservas().isEmpty());
     }
 
     /**

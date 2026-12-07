@@ -1,13 +1,16 @@
 package br.cefet.vocealuga.model;
 
-import br.cefet.vocealuga.model.entity.CartaoCredito;
-import br.cefet.vocealuga.model.entity.Cliente;
-import br.cefet.vocealuga.model.entity.Habilitacao;
-import br.cefet.vocealuga.model.entity.ListaNegra;
-import br.cefet.vocealuga.model.entity.OcorrenciaCliente;
-import br.cefet.vocealuga.model.entity.SeguroMotorista;
-import br.cefet.vocealuga.model.entity.enums.TipoOcorrencia;
-import br.cefet.vocealuga.model.factory.DAOFactory;
+import br.cefet.vocealuga.model.data.factory.DAOFactory;
+import br.cefet.vocealuga.model.dto.customer.CartaoCredito;
+import br.cefet.vocealuga.model.dto.customer.Cliente;
+import br.cefet.vocealuga.model.dto.customer.Habilitacao;
+import br.cefet.vocealuga.model.dto.customer.ListaNegra;
+import br.cefet.vocealuga.model.dto.customer.OcorrenciaCliente;
+import br.cefet.vocealuga.model.dto.customer.SeguroMotorista;
+import br.cefet.vocealuga.model.dto.enums.TipoOcorrencia;
+import br.cefet.vocealuga.model.dto.operation.HistoricoCliente;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
+import br.cefet.vocealuga.model.shared.Sessao;
 import java.time.Clock;
 import java.time.Year;
 import java.util.List;

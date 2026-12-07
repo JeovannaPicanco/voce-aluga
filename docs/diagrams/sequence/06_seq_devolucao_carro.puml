@@ -1,0 +1,61 @@
+@startuml
+title Diagrama de Sequência — 3.6 Devolução de Carro
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam responseMessageBelowArrow true
+autonumber
+hide footbox
+
+actor "Agente de locação" as agente
+boundary "devolucao.fxml\n(View)" as view
+control "DevolucaoController" as ctrl
+entity "DevolucaoModel" as model
+entity "CalculoTarifaModel" as tarifa
+control "FinanceiroController" as fctrl
+entity "PagamentoModel" as pag
+participant "OperadoraCartaoDAO\n(simulada)" as op
+participant "DAOs de locação,\ncarro, vistoria, nota\nfiscal e pagamento" as daos
+database "MySQL" as bd
+
+agente -> view : seleciona a locação, informa filial,\ndata/hora, km, combustível e danos
+view -> ctrl : confirmar() (onAction)
+ctrl -> model : registrarDevolucao(DadosDevolucao)
+activate model
+model -> daos : buscar locação EM_ANDAMENTO,\ncontrato e carro
+daos -> bd : SELECT
+model -> tarifa : calcularValorBasico, calcularMultaAtraso,\ntaxaRetornoForaDePonto, calcularImposto
+tarifa --> model : valores
+model -> model : calcularItens() e somar()
+model -> daos : [transação] atualizar locação,\natualizarCarro (presença, transferência\nde propriedade, conserto), vistoria\nDEVOLUCAO, emitirNotaFiscal(itens)
+daos -> bd : INSERT / UPDATE
+opt dano com responsabilidade do cliente
+  model -> op : cobrar(cartão garantidor, valor do dano)
+end
+model -> model : auditar(DEVOLUCAO_CARRO)\nnotificarObservadores()
+model --> ctrl : ResumoDevolucao (nota e itens)
+deactivate model
+ctrl -> view : exibe a nota fiscal e os avisos
+
+== Pagamento ==
+agente -> view : clica em "Ir para pagamento"
+view -> fctrl : navegador.exibir("financeiro.fxml")
+agente -> fctrl : informa forma, cartão e valor
+fctrl -> pag : registrarPagamento(locação, forma, cartão, valor)
+activate pag
+opt cartão de crédito
+  pag -> op : cobrar(cartão, valor)
+  op --> pag : RespostaOperadora
+end
+pag -> daos : inserir(pagamento CONFIRMADO) [transação]
+daos -> bd : INSERT pagamento
+opt saldo quitado
+  pag -> daos : encerrar: locação ENCERRADA,\npré-autorização liberada,\npontos de fidelidade
+  daos -> bd : UPDATE
+end
+pag -> pag : notificarObservadores()
+pag --> fctrl : ResultadoPagamento (saldo restante)
+deactivate pag
+fctrl -> agente : informar(resultado)
+@enduml

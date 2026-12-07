@@ -1,0 +1,49 @@
+@startuml
+title Diagrama de Sequência — 3.4 Aluguel Imediato sem Reserva
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam responseMessageBelowArrow true
+autonumber
+hide footbox
+
+actor "Agente de locação" as agente
+boundary "locacao-imediata.fxml\n(View)" as view
+control "LocacaoImediataController" as ctrl
+entity "LocacaoModel" as model
+entity "CalculoTarifaModel" as tarifa
+participant "ClienteDAO\nListaNegraDAO\nHabilitacaoDAO" as cdao
+participant "CarroDAO" as cardao
+participant "LocacaoDAO\nContratoDAO" as ldao
+database "MySQL" as bd
+
+agente -> view : informa cliente, grupo, devolução\ne cartão; clica em "Registrar"
+view -> ctrl : registrar() (onAction)
+ctrl -> model : registrarLocacaoImediata(DadosLocacaoImediata)
+activate model
+model -> cdao : verificarCadastro, verificarListaNegra,\nverificarPosseDeOutroCarro, verificarRequisitosMotorista
+cdao -> bd : SELECT
+cdao --> model : resultados
+model -> cardao : listarLivres(filial, grupo, período)
+cardao -> bd : SELECT carro
+cardao --> model : carros livres
+alt cliente com restrição ou sem carro livre
+  model --> ctrl : RegraNegocioException
+  ctrl -> view : avisar(motivo)
+else
+  model -> model : selecionarCarro(livres)\n(menor quilometragem)
+  model -> tarifa : estimarValorLocacao(grupo, retirada, devolução)
+  tarifa --> model : valor estimado
+  model -> ldao : inserir(locação PROGRAMADA)\ninserir(contrato PENDENTE) [transação]
+  ldao -> bd : INSERT locacao, contrato
+  model -> model : auditar(LOCACAO_IMEDIATA)\nnotificarObservadores()
+  model --> ctrl : locação
+  ctrl -> view : exibe o carro e o valor estimado
+  ctrl -> agente : confirmar("Seguir para a entrega?")
+  opt agente confirma
+    ctrl -> view : navegador.exibir("entrega.fxml")
+  end
+end
+deactivate model
+@enduml

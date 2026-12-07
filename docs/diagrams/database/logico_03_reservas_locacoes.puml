@@ -1,0 +1,198 @@
+@startuml
+title Modelo Lógico — Reservas, locações e contratos
+hide circle
+skinparam monochrome true
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam roundCorner 8
+skinparam nodesep 60
+skinparam ranksep 50
+skinparam ArrowFontSize 10
+
+left to right direction
+
+entity "reserva" as reserva {
+  id <<PK>>
+  cliente_id <<FK>>
+  filial_retirada_id <<FK>>
+  filial_devolucao_prevista_id <<FK>>
+  grupo_carro_id <<FK>>
+  modelo_carro_id <<FK>>
+  --
+  retirada_prevista
+  devolucao_prevista
+  garantida_cartao
+  status
+  criada_em
+}
+
+entity "alocacao_reserva" as alocacao_reserva {
+  id <<PK>>
+  reserva_id <<FK>>
+  carro_id <<FK>>
+  funcionario_id <<FK>>
+  --
+  tipo
+  status
+  alocada_em
+}
+
+entity "locacao" as locacao {
+  id <<PK>>
+  reserva_id <<FK>>
+  carro_id <<FK>>
+  filial_retirada_id <<FK>>
+  filial_devolucao_prevista_id <<FK>>
+  filial_devolucao_real_id <<FK>>
+  --
+  retirada_prevista
+  retirada_real
+  devolucao_prevista
+  devolucao_real
+  km_saida
+  km_retorno
+  status
+}
+
+entity "contrato" as contrato {
+  id <<PK>>
+  locacao_id <<FK>>
+  cliente_principal_id <<FK>>
+  cartao_garantia_id <<FK>>
+  --
+  assinado_em
+  valor_estimado
+  status
+}
+
+entity "assinatura_autorizacao_locacao" as assinatura_autorizacao_locacao {
+  id <<PK>>
+  locacao_id <<FK>>
+  cliente_id <<FK>>
+  --
+  assinado_em
+  tipo
+}
+
+entity "pre_autorizacao_credito" as pre_autorizacao_credito {
+  id <<PK>>
+  contrato_id <<FK>>
+  cartao_credito_id <<FK>>
+  --
+  valor
+  status
+  solicitada_em
+  codigo_referencia
+}
+
+entity "solicitacao_extensao_locacao" as solicitacao_extensao_locacao {
+  id <<PK>>
+  locacao_id <<FK>>
+  --
+  devolucao_anterior
+  devolucao_solicitada
+  solicitada_em
+  decidida_em
+  status
+  motivo_recusa
+}
+
+entity "vistoria_carro" as vistoria_carro {
+  id <<PK>>
+  locacao_id <<FK>>
+  carro_id <<FK>>
+  funcionario_id <<FK>>
+  --
+  tipo
+  realizada_em
+  condicoes
+  aprovada
+}
+
+entity "ocorrencia_cliente" as ocorrencia_cliente {
+  id <<PK>>
+  ..
+}
+
+entity "cliente" as cliente {
+  id <<PK>>
+  ..
+}
+
+entity "filial" as filial {
+  id <<PK>>
+  ..
+}
+
+entity "grupo_carro" as grupo_carro {
+  id <<PK>>
+  ..
+}
+
+entity "modelo_carro" as modelo_carro {
+  id <<PK>>
+  ..
+}
+
+entity "carro" as carro {
+  id <<PK>>
+  ..
+}
+
+entity "funcionario" as funcionario {
+  id <<PK>>
+  ..
+}
+
+entity "cartao_credito" as cartao_credito {
+  id <<PK>>
+  ..
+}
+
+entity "locacao_carro_concorrente" as locacao_carro_concorrente {
+  id <<PK>>
+  ..
+}
+
+entity "movimento_pontos" as movimento_pontos {
+  id <<PK>>
+  ..
+}
+
+entity "nota_fiscal" as nota_fiscal {
+  id <<PK>>
+  ..
+}
+
+locacao |o--o{ ocorrencia_cliente
+cliente ||--o{ reserva
+filial ||--o{ reserva : retirada prevista
+filial ||--o{ reserva : devolução prevista
+grupo_carro ||--o{ reserva
+modelo_carro |o--o{ reserva
+reserva ||--o{ alocacao_reserva
+carro ||--o{ alocacao_reserva
+funcionario |o--o{ alocacao_reserva
+reserva |o--o| locacao
+carro ||--o{ locacao
+filial ||--o{ locacao : filial de retirada
+filial ||--o{ locacao : filial de devolução prevista
+filial |o--o{ locacao : filial de devolução real
+locacao ||--o| contrato
+cliente ||--o{ contrato : motorista principal
+cartao_credito ||--o{ contrato : cartão garantidor
+locacao ||--o{ assinatura_autorizacao_locacao
+cliente ||--o{ assinatura_autorizacao_locacao
+contrato ||--o{ pre_autorizacao_credito
+cartao_credito ||--o{ pre_autorizacao_credito
+locacao ||--o{ solicitacao_extensao_locacao
+locacao ||--o| locacao_carro_concorrente
+locacao ||--o{ vistoria_carro
+carro ||--o{ vistoria_carro
+funcionario ||--o{ vistoria_carro
+locacao |o--o{ movimento_pontos
+reserva |o--o{ movimento_pontos
+locacao ||--o| nota_fiscal
+@enduml

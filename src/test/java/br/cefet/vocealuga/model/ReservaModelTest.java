@@ -11,26 +11,28 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import br.cefet.vocealuga.model.entity.AlocacaoReserva;
-import br.cefet.vocealuga.model.entity.Auditoria;
-import br.cefet.vocealuga.model.entity.Carro;
-import br.cefet.vocealuga.model.entity.Cliente;
-import br.cefet.vocealuga.model.entity.Contrato;
-import br.cefet.vocealuga.model.entity.Filial;
-import br.cefet.vocealuga.model.entity.FilialGrupoCota;
-import br.cefet.vocealuga.model.entity.GrupoCarro;
-import br.cefet.vocealuga.model.entity.ListaNegra;
-import br.cefet.vocealuga.model.entity.Locacao;
-import br.cefet.vocealuga.model.entity.ModeloCarro;
-import br.cefet.vocealuga.model.entity.PreAutorizacaoCredito;
-import br.cefet.vocealuga.model.entity.Reserva;
-import br.cefet.vocealuga.model.entity.enums.OrigemCarro;
-import br.cefet.vocealuga.model.entity.enums.StatusAlocacao;
-import br.cefet.vocealuga.model.entity.enums.StatusCarro;
-import br.cefet.vocealuga.model.entity.enums.StatusContrato;
-import br.cefet.vocealuga.model.entity.enums.StatusLocacao;
-import br.cefet.vocealuga.model.entity.enums.StatusPreAutorizacao;
-import br.cefet.vocealuga.model.entity.enums.StatusReserva;
+import br.cefet.vocealuga.model.dto.admin.Auditoria;
+import br.cefet.vocealuga.model.dto.admin.Filial;
+import br.cefet.vocealuga.model.dto.admin.FilialGrupoCota;
+import br.cefet.vocealuga.model.dto.customer.Cliente;
+import br.cefet.vocealuga.model.dto.customer.ListaNegra;
+import br.cefet.vocealuga.model.dto.enums.OrigemCarro;
+import br.cefet.vocealuga.model.dto.enums.StatusAlocacao;
+import br.cefet.vocealuga.model.dto.enums.StatusCarro;
+import br.cefet.vocealuga.model.dto.enums.StatusContrato;
+import br.cefet.vocealuga.model.dto.enums.StatusLocacao;
+import br.cefet.vocealuga.model.dto.enums.StatusPreAutorizacao;
+import br.cefet.vocealuga.model.dto.enums.StatusReserva;
+import br.cefet.vocealuga.model.dto.finance.PreAutorizacaoCredito;
+import br.cefet.vocealuga.model.dto.fleet.Carro;
+import br.cefet.vocealuga.model.dto.fleet.GrupoCarro;
+import br.cefet.vocealuga.model.dto.fleet.ModeloCarro;
+import br.cefet.vocealuga.model.dto.operation.CapacidadeFilial;
+import br.cefet.vocealuga.model.dto.rental.AlocacaoReserva;
+import br.cefet.vocealuga.model.dto.rental.Contrato;
+import br.cefet.vocealuga.model.dto.rental.Locacao;
+import br.cefet.vocealuga.model.dto.rental.Reserva;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -312,7 +314,10 @@ class ReservaModelTest {
 
         CapacidadeFilial capacidade = model.consultarCapacidade(1L, 1L, dia);
 
-        assertEquals(new CapacidadeFilial(4, 2, 1, 1), capacidade);
+        assertEquals(4, capacidade.getCota());
+        assertEquals(2, capacidade.getReservas());
+        assertEquals(1, capacidade.getLocacoes());
+        assertEquals(1, capacidade.getDisponivel());
         assertTrue(capacidade.temVaga());
     }
 
@@ -326,7 +331,7 @@ class ReservaModelTest {
 
         CapacidadeFilial capacidade = model.consultarCapacidade(1L, 5L, RETIRADA.toLocalDate());
 
-        assertEquals(0, capacidade.disponivel());
+        assertEquals(0, capacidade.getDisponivel());
         assertFalse(capacidade.temVaga());
     }
 

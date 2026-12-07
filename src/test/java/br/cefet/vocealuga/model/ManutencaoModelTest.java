@@ -10,15 +10,18 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import br.cefet.vocealuga.model.entity.Carro;
-import br.cefet.vocealuga.model.entity.CompraCarro;
-import br.cefet.vocealuga.model.entity.EstacaoServico;
-import br.cefet.vocealuga.model.entity.Manutencao;
-import br.cefet.vocealuga.model.entity.ModeloCarro;
-import br.cefet.vocealuga.model.entity.enums.OrigemCarro;
-import br.cefet.vocealuga.model.entity.enums.StatusCarro;
-import br.cefet.vocealuga.model.entity.enums.StatusManutencao;
-import br.cefet.vocealuga.model.entity.enums.TipoManutencao;
+import br.cefet.vocealuga.model.dto.enums.OrigemCarro;
+import br.cefet.vocealuga.model.dto.enums.StatusCarro;
+import br.cefet.vocealuga.model.dto.enums.StatusManutencao;
+import br.cefet.vocealuga.model.dto.enums.TipoManutencao;
+import br.cefet.vocealuga.model.dto.fleet.Carro;
+import br.cefet.vocealuga.model.dto.fleet.CompraCarro;
+import br.cefet.vocealuga.model.dto.fleet.EstacaoServico;
+import br.cefet.vocealuga.model.dto.fleet.Manutencao;
+import br.cefet.vocealuga.model.dto.fleet.ModeloCarro;
+import br.cefet.vocealuga.model.dto.operation.RelatorioRotina;
+import br.cefet.vocealuga.model.dto.operation.SituacaoRevisaoCarro;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -446,10 +449,10 @@ class ManutencaoModelTest {
         SituacaoRevisaoCarro situacao = model.listarSituacaoRevisao().get(0);
         model.verificarManutencaoPeriodica();
 
-        assertEquals("Compra", situacao.origemReferencia());
-        assertEquals(LocalDate.of(2025, 1, 1), situacao.proximaData());
-        assertEquals(8000, situacao.kmRestantes());
-        assertEquals("Revisão vencida", situacao.descricao());
+        assertEquals("Compra", situacao.getOrigemReferencia());
+        assertEquals(LocalDate.of(2025, 1, 1), situacao.getProximaData());
+        assertEquals(8000, situacao.getKmRestantes());
+        assertEquals("Revisão vencida", situacao.getDescricao());
         assertEquals(10000, capturarInserida().getKmProgramado());
     }
 

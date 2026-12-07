@@ -1,0 +1,132 @@
+@startuml
+title Modelo Lógico — Fidelidade, cobrança e apoio
+hide circle
+skinparam monochrome true
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam roundCorner 8
+skinparam nodesep 60
+skinparam ranksep 50
+skinparam ArrowFontSize 10
+
+left to right direction
+
+entity "programa_fidelidade" as programa_fidelidade {
+  id <<PK>>
+  --
+  nome
+  locacoes_qualificacao
+  pontos_por_real
+  ativo
+}
+
+entity "cliente_fidelidade" as cliente_fidelidade {
+  id <<PK>>
+  cliente_id <<FK>>
+  programa_fidelidade_id <<FK>>
+  --
+  qualificado_em
+  status
+}
+
+entity "movimento_pontos" as movimento_pontos {
+  id <<PK>>
+  cliente_fidelidade_id <<FK>>
+  locacao_id <<FK>>
+  reserva_id <<FK>>
+  --
+  tipo
+  pontos
+  ocorrido_em
+  validade_em
+}
+
+entity "nota_fiscal" as nota_fiscal {
+  id <<PK>>
+  locacao_id <<FK>>
+  --
+  numero
+  emitida_em
+  valor_total
+  status
+}
+
+entity "nota_fiscal_item" as nota_fiscal_item {
+  id <<PK>>
+  nota_fiscal_id <<FK>>
+  --
+  tipo
+  descricao
+  valor
+  elegivel_pontos
+}
+
+entity "pagamento" as pagamento {
+  id <<PK>>
+  nota_fiscal_id <<FK>>
+  cliente_id <<FK>>
+  cartao_credito_id <<FK>>
+  --
+  forma
+  valor
+  pago_em
+  status
+}
+
+entity "parametro_sistema" as parametro_sistema {
+  chave <<PK>>
+  --
+  valor
+  descricao
+}
+
+entity "auditoria" as auditoria {
+  id <<PK>>
+  funcionario_id <<FK>>
+  --
+  operacao
+  entidade
+  entidade_id
+  detalhe
+  realizada_em
+}
+
+entity "cliente" as cliente {
+  id <<PK>>
+  ..
+}
+
+entity "locacao" as locacao {
+  id <<PK>>
+  ..
+}
+
+entity "reserva" as reserva {
+  id <<PK>>
+  ..
+}
+
+entity "cartao_credito" as cartao_credito {
+  id <<PK>>
+  ..
+}
+
+entity "funcionario" as funcionario {
+  id <<PK>>
+  ..
+}
+
+cliente ||--o{ cliente_fidelidade
+programa_fidelidade ||--o{ cliente_fidelidade
+cliente_fidelidade ||--o{ movimento_pontos
+locacao |o--o{ movimento_pontos
+reserva |o--o{ movimento_pontos
+locacao ||--o| nota_fiscal
+nota_fiscal ||--o{ nota_fiscal_item
+nota_fiscal ||--o{ pagamento
+cliente ||--o{ pagamento
+cartao_credito |o--o{ pagamento
+funcionario |o--o{ auditoria
+@enduml

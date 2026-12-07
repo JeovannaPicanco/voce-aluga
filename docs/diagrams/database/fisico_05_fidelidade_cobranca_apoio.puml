@@ -1,0 +1,132 @@
+@startuml
+title Modelo Físico — Fidelidade, cobrança e apoio
+hide circle
+skinparam monochrome true
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam roundCorner 8
+skinparam nodesep 60
+skinparam ranksep 50
+skinparam ArrowFontSize 10
+
+left to right direction
+
+entity "programa_fidelidade" as programa_fidelidade {
+  id : BIGINT UNSIGNED PK
+  --
+  nome : VARCHAR(100)
+  locacoes_qualificacao : SMALLINT UNSIGNED
+  pontos_por_real : DECIMAL(10,4)
+  ativo : BOOLEAN
+}
+
+entity "cliente_fidelidade" as cliente_fidelidade {
+  id : BIGINT UNSIGNED PK
+  cliente_id : BIGINT UNSIGNED FK
+  programa_fidelidade_id : BIGINT UNSIGNED FK
+  --
+  qualificado_em : DATETIME
+  status : ENUM('ATIVO','SUSPENSO','ENCERRADO')
+}
+
+entity "movimento_pontos" as movimento_pontos {
+  id : BIGINT UNSIGNED PK
+  cliente_fidelidade_id : BIGINT UNSIGNED FK
+  locacao_id : BIGINT UNSIGNED FK
+  reserva_id : BIGINT UNSIGNED FK
+  --
+  tipo : ENUM('GANHO','RESGATE','EXPIRACAO','AJUSTE')
+  pontos : INT
+  ocorrido_em : DATETIME
+  validade_em : DATETIME
+}
+
+entity "nota_fiscal" as nota_fiscal {
+  id : BIGINT UNSIGNED PK
+  locacao_id : BIGINT UNSIGNED FK
+  --
+  numero : VARCHAR(60)
+  emitida_em : DATETIME
+  valor_total : DECIMAL(12,2)
+  status : ENUM('RASCUNHO','EMITIDA','CANCELADA')
+}
+
+entity "nota_fiscal_item" as nota_fiscal_item {
+  id : BIGINT UNSIGNED PK
+  nota_fiscal_id : BIGINT UNSIGNED FK
+  --
+  tipo : ENUM('DIARIA','ATRASO','RETORNO_FORA_PONTO','COMBUSTIVEL','DANO','SEGURO','IMPOSTO','OUTRO')
+  descricao : VARCHAR(250)
+  valor : DECIMAL(12,2)
+  elegivel_pontos : BOOLEAN
+}
+
+entity "pagamento" as pagamento {
+  id : BIGINT UNSIGNED PK
+  nota_fiscal_id : BIGINT UNSIGNED FK
+  cliente_id : BIGINT UNSIGNED FK
+  cartao_credito_id : BIGINT UNSIGNED FK
+  --
+  forma : ENUM('DINHEIRO','CARTAO_CREDITO')
+  valor : DECIMAL(12,2)
+  pago_em : DATETIME
+  status : ENUM('PENDENTE','CONFIRMADO','ESTORNADO')
+}
+
+entity "parametro_sistema" as parametro_sistema {
+  chave : VARCHAR(60) PK
+  --
+  valor : VARCHAR(100)
+  descricao : VARCHAR(250)
+}
+
+entity "auditoria" as auditoria {
+  id : BIGINT UNSIGNED PK
+  funcionario_id : BIGINT UNSIGNED FK
+  --
+  operacao : VARCHAR(60)
+  entidade : VARCHAR(60)
+  entidade_id : BIGINT UNSIGNED
+  detalhe : VARCHAR(1000)
+  realizada_em : DATETIME
+}
+
+entity "cliente" as cliente {
+  id : BIGINT UNSIGNED PK
+  ..
+}
+
+entity "locacao" as locacao {
+  id : BIGINT UNSIGNED PK
+  ..
+}
+
+entity "reserva" as reserva {
+  id : BIGINT UNSIGNED PK
+  ..
+}
+
+entity "cartao_credito" as cartao_credito {
+  id : BIGINT UNSIGNED PK
+  ..
+}
+
+entity "funcionario" as funcionario {
+  id : BIGINT UNSIGNED PK
+  ..
+}
+
+cliente ||--o{ cliente_fidelidade
+programa_fidelidade ||--o{ cliente_fidelidade
+cliente_fidelidade ||--o{ movimento_pontos
+locacao |o--o{ movimento_pontos
+reserva |o--o{ movimento_pontos
+locacao ||--o| nota_fiscal
+nota_fiscal ||--o{ nota_fiscal_item
+nota_fiscal ||--o{ pagamento
+cliente ||--o{ pagamento
+cartao_credito |o--o{ pagamento
+funcionario |o--o{ auditoria
+@enduml

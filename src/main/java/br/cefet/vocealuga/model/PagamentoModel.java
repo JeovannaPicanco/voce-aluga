@@ -1,22 +1,26 @@
 package br.cefet.vocealuga.model;
 
-import br.cefet.vocealuga.model.dao.RespostaOperadora;
-import br.cefet.vocealuga.model.entity.CartaoCredito;
-import br.cefet.vocealuga.model.entity.Cliente;
-import br.cefet.vocealuga.model.entity.Contrato;
-import br.cefet.vocealuga.model.entity.Locacao;
-import br.cefet.vocealuga.model.entity.NotaFiscal;
-import br.cefet.vocealuga.model.entity.NotaFiscalItem;
-import br.cefet.vocealuga.model.entity.OcorrenciaCliente;
-import br.cefet.vocealuga.model.entity.Pagamento;
-import br.cefet.vocealuga.model.entity.PreAutorizacaoCredito;
-import br.cefet.vocealuga.model.entity.enums.FormaPagamento;
-import br.cefet.vocealuga.model.entity.enums.StatusLocacao;
-import br.cefet.vocealuga.model.entity.enums.StatusNotaFiscal;
-import br.cefet.vocealuga.model.entity.enums.StatusPagamento;
-import br.cefet.vocealuga.model.entity.enums.StatusPreAutorizacao;
-import br.cefet.vocealuga.model.entity.enums.TipoOcorrencia;
-import br.cefet.vocealuga.model.factory.DAOFactory;
+import br.cefet.vocealuga.model.data.dao.RespostaOperadora;
+import br.cefet.vocealuga.model.data.factory.DAOFactory;
+import br.cefet.vocealuga.model.dto.customer.CartaoCredito;
+import br.cefet.vocealuga.model.dto.customer.Cliente;
+import br.cefet.vocealuga.model.dto.customer.OcorrenciaCliente;
+import br.cefet.vocealuga.model.dto.enums.FormaPagamento;
+import br.cefet.vocealuga.model.dto.enums.StatusLocacao;
+import br.cefet.vocealuga.model.dto.enums.StatusNotaFiscal;
+import br.cefet.vocealuga.model.dto.enums.StatusPagamento;
+import br.cefet.vocealuga.model.dto.enums.StatusPreAutorizacao;
+import br.cefet.vocealuga.model.dto.enums.TipoOcorrencia;
+import br.cefet.vocealuga.model.dto.finance.NotaFiscal;
+import br.cefet.vocealuga.model.dto.finance.NotaFiscalItem;
+import br.cefet.vocealuga.model.dto.finance.Pagamento;
+import br.cefet.vocealuga.model.dto.finance.PreAutorizacaoCredito;
+import br.cefet.vocealuga.model.dto.operation.ResultadoPagamento;
+import br.cefet.vocealuga.model.dto.operation.SituacaoFinanceira;
+import br.cefet.vocealuga.model.dto.rental.Contrato;
+import br.cefet.vocealuga.model.dto.rental.Locacao;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
+import br.cefet.vocealuga.model.shared.Sessao;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -98,7 +102,7 @@ public class PagamentoModel extends ModeloBase {
      * @return valor que ainda falta pagar
      */
     public BigDecimal saldoDevedor(Long locacaoId) {
-        return this.consultarSituacao(locacaoId).saldo();
+        return this.consultarSituacao(locacaoId).getSaldo();
     }
 
     /**
@@ -156,40 +160,40 @@ public class PagamentoModel extends ModeloBase {
         if (valorPago.signum() <= 0) {
             throw new RegraNegocioException("O valor do pagamento deve ser maior que zero.");
         }
-        if (valorPago.compareTo(situacao.saldo()) > 0) {
-            throw new RegraNegocioException("O valor informado é maior que o saldo devedor de " + situacao.saldo() + ".");
+        if (valorPago.compareTo(situacao.getSaldo()) > 0) {
+            throw new RegraNegocioException("O valor informado é maior que o saldo devedor de " + situacao.getSaldo() + ".");
         }
         Contrato contrato = this.buscarContrato(locacaoId);
         CartaoCredito cartao = forma == FormaPagamento.CARTAO_CREDITO ? this.validarCartao(contrato, cartaoId) : null;
         if (cartao != null) {
             RespostaOperadora resposta = this.daos.getOperadoraCartaoDAO()
-                    .cobrar(cartao, valorPago, "Locação " + locacaoId + " - nota " + situacao.nota().getNumero());
+                    .cobrar(cartao, valorPago, "Locação " + locacaoId + " - nota " + situacao.getNota().getNumero());
             if (!resposta.aprovada()) {
                 String motivo = "Pagamento de " + valorPago + " no cartão " + cartao + " recusado pela operadora: "
                         + resposta.mensagem();
                 this.emTransacao(() -> {
                     this.gravarOcorrenciaPagamento(contrato.getClientePrincipalId(), locacaoId, motivo);
-                    this.auditar("PAGAMENTO_RECUSADO", "nota_fiscal", situacao.nota().getId(), motivo);
+                    this.auditar("PAGAMENTO_RECUSADO", "nota_fiscal", situacao.getNota().getId(), motivo);
                 });
                 this.notificarObservadores();
                 throw new RegraNegocioException(motivo + ". O problema foi registrado no histórico do cliente e a pendência continua.");
             }
         }
         Pagamento pagamento = new Pagamento();
-        pagamento.setNotaFiscalId(situacao.nota().getId());
+        pagamento.setNotaFiscalId(situacao.getNota().getId());
         pagamento.setClienteId(contrato.getClientePrincipalId());
         pagamento.setCartaoCreditoId(cartao == null ? null : cartao.getId());
         pagamento.setForma(forma);
         pagamento.setValor(valorPago);
         pagamento.setPagoEm(this.agora());
         pagamento.setStatus(StatusPagamento.CONFIRMADO);
-        BigDecimal restante = situacao.saldo().subtract(valorPago);
+        BigDecimal restante = situacao.getSaldo().subtract(valorPago);
         boolean quitou = restante.signum() == 0;
         this.emTransacao(() -> {
             this.daos.getPagamentoDAO().inserir(pagamento);
-            this.auditar("PAGAMENTO", "nota_fiscal", situacao.nota().getId(), forma + " " + valorPago);
+            this.auditar("PAGAMENTO", "nota_fiscal", situacao.getNota().getId(), forma + " " + valorPago);
             if (quitou) {
-                this.encerrar(situacao.locacao(), contrato);
+                this.encerrar(situacao.getLocacao(), contrato);
             }
         });
         this.notificarObservadores();
@@ -205,10 +209,10 @@ public class PagamentoModel extends ModeloBase {
     public void encerrarLocacaoQuitada(Long locacaoId) {
         SituacaoFinanceira situacao = this.consultarSituacaoEmAberto(locacaoId);
         if (!situacao.quitada()) {
-            throw new RegraNegocioException("A locação ainda tem saldo devedor de " + situacao.saldo() + ".");
+            throw new RegraNegocioException("A locação ainda tem saldo devedor de " + situacao.getSaldo() + ".");
         }
         Contrato contrato = this.buscarContrato(locacaoId);
-        this.emTransacao(() -> this.encerrar(situacao.locacao(), contrato));
+        this.emTransacao(() -> this.encerrar(situacao.getLocacao(), contrato));
         this.notificarObservadores();
     }
 
@@ -264,10 +268,10 @@ public class PagamentoModel extends ModeloBase {
      */
     private SituacaoFinanceira consultarSituacaoEmAberto(Long locacaoId) {
         SituacaoFinanceira situacao = this.consultarSituacao(locacaoId);
-        if (situacao.locacao().getStatus() != StatusLocacao.EM_ANDAMENTO || situacao.locacao().getDevolucaoReal() == null) {
+        if (situacao.getLocacao().getStatus() != StatusLocacao.EM_ANDAMENTO || situacao.getLocacao().getDevolucaoReal() == null) {
             throw new RegraNegocioException("A locação não está aguardando pagamento.");
         }
-        if (situacao.nota().getStatus() != StatusNotaFiscal.EMITIDA) {
+        if (situacao.getNota().getStatus() != StatusNotaFiscal.EMITIDA) {
             throw new RegraNegocioException("A nota fiscal da locação não está emitida.");
         }
         return situacao;

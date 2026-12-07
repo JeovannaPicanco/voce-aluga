@@ -1,13 +1,13 @@
 package br.cefet.vocealuga.controller;
 
-import br.cefet.vocealuga.model.CarroDisponivel;
-import br.cefet.vocealuga.model.DadosLocacaoImediata;
 import br.cefet.vocealuga.model.LocacaoModel;
 import br.cefet.vocealuga.model.Modelos;
-import br.cefet.vocealuga.model.entity.CartaoCredito;
-import br.cefet.vocealuga.model.entity.Cliente;
-import br.cefet.vocealuga.model.entity.GrupoCarro;
-import br.cefet.vocealuga.model.entity.Locacao;
+import br.cefet.vocealuga.model.dto.customer.CartaoCredito;
+import br.cefet.vocealuga.model.dto.customer.Cliente;
+import br.cefet.vocealuga.model.dto.fleet.GrupoCarro;
+import br.cefet.vocealuga.model.dto.operation.CarroDisponivel;
+import br.cefet.vocealuga.model.dto.operation.DadosLocacaoImediata;
+import br.cefet.vocealuga.model.dto.rental.Locacao;
 import br.cefet.vocealuga.model.observer.Observador;
 import br.cefet.vocealuga.model.observer.Observavel;
 import java.util.Objects;
@@ -66,9 +66,9 @@ public class LocacaoImediataController extends ControladorTela implements Observ
      */
     @FXML
     private void initialize() {
-        coluna(this.colunaPlaca, c -> c.carro().toString());
-        coluna(this.colunaModelo, CarroDisponivel::modelo);
-        coluna(this.colunaKm, c -> String.valueOf(c.carro().getQuilometragemAtual()));
+        coluna(this.colunaPlaca, c -> c.getCarro().toString());
+        coluna(this.colunaModelo, CarroDisponivel::getModelo);
+        coluna(this.colunaKm, c -> String.valueOf(c.getCarro().getQuilometragemAtual()));
         this.campoCliente.valueProperty().addListener((obs, antes, cliente) -> this.carregarCartoes(cliente));
         this.model.adicionarObservador(this);
         this.carregarListas();
@@ -126,7 +126,6 @@ public class LocacaoImediataController extends ControladorTela implements Observ
             CartaoCredito cartao = campoCartao.getValue();
             registrada[0] = model.registrarLocacaoImediata(new DadosLocacaoImediata(
                     cliente == null ? null : cliente.getId(),
-                    null,
                     null,
                     grupo == null ? null : grupo.getId(),
                     this.lerDataHora(this.campoDevolucaoData, this.campoDevolucaoHora, "devolução"),

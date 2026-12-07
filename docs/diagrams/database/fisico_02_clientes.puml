@@ -1,0 +1,126 @@
+@startuml
+title Modelo Físico — Clientes
+hide circle
+skinparam monochrome true
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam roundCorner 8
+skinparam nodesep 60
+skinparam ranksep 50
+skinparam ArrowFontSize 10
+
+left to right direction
+
+entity "cliente" as cliente {
+  id : BIGINT UNSIGNED PK
+  --
+  nome : VARCHAR(150)
+  cpf : CHAR(11)
+  data_nascimento : DATE
+  email : VARCHAR(254)
+  telefone : VARCHAR(20)
+}
+
+entity "habilitacao" as habilitacao {
+  id : BIGINT UNSIGNED PK
+  cliente_id : BIGINT UNSIGNED FK
+  --
+  numero : VARCHAR(40)
+  categoria : VARCHAR(15)
+  data_primeira_habilitacao : DATE
+  data_validade : DATE
+  pais_emissor : VARCHAR(80)
+}
+
+entity "cartao_credito" as cartao_credito {
+  id : BIGINT UNSIGNED PK
+  cliente_id : BIGINT UNSIGNED FK
+  --
+  token_referencia : VARCHAR(180)
+  ultimos_quatro : CHAR(4)
+  bandeira : VARCHAR(30)
+  validade_mes : TINYINT UNSIGNED
+  validade_ano : SMALLINT UNSIGNED
+}
+
+entity "seguro_motorista" as seguro_motorista {
+  id : BIGINT UNSIGNED PK
+  cliente_id : BIGINT UNSIGNED FK
+  --
+  seguradora : VARCHAR(120)
+  numero_apolice : VARCHAR(60)
+  paises_cobertos : VARCHAR(250)
+  data_validade : DATE
+}
+
+entity "lista_negra" as lista_negra {
+  id : BIGINT UNSIGNED PK
+  cliente_id : BIGINT UNSIGNED FK
+  --
+  motivo : VARCHAR(500)
+  data_inclusao : DATETIME
+  data_remocao : DATETIME
+}
+
+entity "ocorrencia_cliente" as ocorrencia_cliente {
+  id : BIGINT UNSIGNED PK
+  cliente_id : BIGINT UNSIGNED FK
+  locacao_id : BIGINT UNSIGNED FK
+  --
+  tipo : ENUM('ACIDENTE','PAGAMENTO','OUTRA','NAO_COMPARECIMENTO','NOTIFICACAO_ATRASO','ACIONAMENTO_SEGURADORA_POLICIA')
+  descricao : VARCHAR(1000)
+  data_hora : DATETIME
+}
+
+entity "locacao" as locacao {
+  id : BIGINT UNSIGNED PK
+  ..
+}
+
+entity "reserva" as reserva {
+  id : BIGINT UNSIGNED PK
+  ..
+}
+
+entity "contrato" as contrato {
+  id : BIGINT UNSIGNED PK
+  ..
+}
+
+entity "assinatura_autorizacao_locacao" as assinatura_autorizacao_locacao {
+  id : BIGINT UNSIGNED PK
+  ..
+}
+
+entity "pre_autorizacao_credito" as pre_autorizacao_credito {
+  id : BIGINT UNSIGNED PK
+  ..
+}
+
+entity "cliente_fidelidade" as cliente_fidelidade {
+  id : BIGINT UNSIGNED PK
+  ..
+}
+
+entity "pagamento" as pagamento {
+  id : BIGINT UNSIGNED PK
+  ..
+}
+
+cliente ||--o{ habilitacao
+cliente ||--o{ cartao_credito
+cliente ||--o{ seguro_motorista
+cliente ||--o{ lista_negra
+cliente ||--o{ ocorrencia_cliente
+locacao |o--o{ ocorrencia_cliente
+cliente ||--o{ reserva
+cliente ||--o{ contrato : motorista principal
+cartao_credito ||--o{ contrato : cartão garantidor
+cliente ||--o{ assinatura_autorizacao_locacao
+cartao_credito ||--o{ pre_autorizacao_credito
+cliente ||--o{ cliente_fidelidade
+cliente ||--o{ pagamento
+cartao_credito |o--o{ pagamento
+@enduml

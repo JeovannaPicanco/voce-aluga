@@ -1,6 +1,7 @@
 package br.cefet.vocealuga.model;
 
-import br.cefet.vocealuga.model.factory.DAOFactory;
+import br.cefet.vocealuga.model.data.factory.DAOFactory;
+import br.cefet.vocealuga.model.shared.Sessao;
 import java.time.Clock;
 
 /**

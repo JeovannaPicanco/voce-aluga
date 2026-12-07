@@ -1,0 +1,93 @@
+@startuml
+title Diagrama de Classes — TransferObjects: Financeiro e fidelidade (model.dto.finance)
+set separator none
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam roundCorner 6
+skinparam nodesep 40
+skinparam ranksep 50
+hide empty members
+
+left to right direction
+package "br.cefet.vocealuga.model.dto.finance" {
+  class ClienteFidelidade {
+    -id : Long
+    -clienteId : Long
+    -programaFidelidadeId : Long
+    -qualificadoEm : LocalDateTime
+    -status : StatusClienteFidelidade
+  }
+  class MovimentoPontos {
+    -id : Long
+    -clienteFidelidadeId : Long
+    -locacaoId : Long
+    -reservaId : Long
+    -tipo : TipoMovimentoPontos
+    -pontos : Integer
+    -ocorridoEm : LocalDateTime
+    -validadeEm : LocalDateTime
+  }
+  class NotaFiscal {
+    -id : Long
+    -locacaoId : Long
+    -numero : String
+    -emitidaEm : LocalDateTime
+    -valorTotal : BigDecimal
+    -status : StatusNotaFiscal
+  }
+  class NotaFiscalItem {
+    -id : Long
+    -notaFiscalId : Long
+    -tipo : TipoItemNotaFiscal
+    -descricao : String
+    -valor : BigDecimal
+    -elegivelPontos : Boolean
+  }
+  class Pagamento {
+    -id : Long
+    -notaFiscalId : Long
+    -clienteId : Long
+    -cartaoCreditoId : Long
+    -forma : FormaPagamento
+    -valor : BigDecimal
+    -pagoEm : LocalDateTime
+    -status : StatusPagamento
+  }
+  class PreAutorizacaoCredito {
+    -id : Long
+    -contratoId : Long
+    -cartaoCreditoId : Long
+    -valor : BigDecimal
+    -status : StatusPreAutorizacao
+    -solicitadaEm : LocalDateTime
+    -codigoReferencia : String
+  }
+  class ProgramaFidelidade {
+    -id : Long
+    -nome : String
+    -locacoesQualificacao : Integer
+    -pontosPorReal : BigDecimal
+    -ativo : Boolean
+  }
+}
+class Cliente <<customer>>
+class Locacao <<rental>>
+class Reserva <<rental>>
+class CartaoCredito <<customer>>
+class Contrato <<rental>>
+ClienteFidelidade "*" --> "1" Cliente : cliente
+ClienteFidelidade "*" --> "1" ProgramaFidelidade : programaFidelidade
+MovimentoPontos "*" --> "1" ClienteFidelidade : clienteFidelidade
+MovimentoPontos "*" --> "0..1" Locacao : locacao
+MovimentoPontos "*" --> "0..1" Reserva : reserva
+NotaFiscal "0..1" --> "1" Locacao : locacao
+NotaFiscalItem "*" --> "1" NotaFiscal : notaFiscal
+Pagamento "*" --> "1" NotaFiscal : notaFiscal
+Pagamento "*" --> "1" Cliente : cliente
+Pagamento "*" --> "0..1" CartaoCredito : cartaoCredito
+PreAutorizacaoCredito "*" --> "1" Contrato : contrato
+PreAutorizacaoCredito "*" --> "1" CartaoCredito : cartaoCredito
+@enduml

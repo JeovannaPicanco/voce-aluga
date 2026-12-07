@@ -2,10 +2,10 @@ package br.cefet.vocealuga.controller;
 
 import br.cefet.vocealuga.model.AtrasoExtensaoModel;
 import br.cefet.vocealuga.model.DevolucaoModel;
-import br.cefet.vocealuga.model.LocacaoEmCurso;
 import br.cefet.vocealuga.model.Modelos;
-import br.cefet.vocealuga.model.entity.SolicitacaoExtensaoLocacao;
-import br.cefet.vocealuga.model.entity.enums.StatusExtensao;
+import br.cefet.vocealuga.model.dto.enums.StatusExtensao;
+import br.cefet.vocealuga.model.dto.operation.LocacaoEmCurso;
+import br.cefet.vocealuga.model.dto.rental.SolicitacaoExtensaoLocacao;
 import br.cefet.vocealuga.model.observer.Observador;
 import br.cefet.vocealuga.model.observer.Observavel;
 import javafx.collections.FXCollections;
@@ -90,11 +90,11 @@ public class ExtensaoController extends ControladorTela implements Observador {
      */
     @FXML
     private void initialize() {
-        coluna(this.colunaLocacao, l -> String.valueOf(l.locacao().getId()));
-        coluna(this.colunaCliente, LocacaoEmCurso::cliente);
-        coluna(this.colunaCarro, LocacaoEmCurso::carro);
-        coluna(this.colunaPrevista, l -> formatar(l.locacao().getDevolucaoPrevista()));
-        coluna(this.colunaAtraso, l -> l.atrasada() ? l.diasAtraso() + " d " + l.horasAtraso() % 24 + " h" : "No prazo");
+        coluna(this.colunaLocacao, l -> String.valueOf(l.getLocacao().getId()));
+        coluna(this.colunaCliente, LocacaoEmCurso::getCliente);
+        coluna(this.colunaCarro, LocacaoEmCurso::getCarro);
+        coluna(this.colunaPrevista, l -> formatar(l.getLocacao().getDevolucaoPrevista()));
+        coluna(this.colunaAtraso, l -> l.atrasada() ? l.diasAtraso() + " d " + l.getHorasAtraso() % 24 + " h" : "No prazo");
         coluna(this.colunaSolData, s -> formatar(s.getSolicitadaEm()));
         coluna(this.colunaSolAnterior, s -> formatar(s.getDevolucaoAnterior()));
         coluna(this.colunaSolPedida, s -> formatar(s.getDevolucaoSolicitada()));
@@ -125,11 +125,11 @@ public class ExtensaoController extends ControladorTela implements Observador {
      */
     @Override
     public void atualizar(Observavel origem) {
-        Long locacaoId = this.selecionada == null ? null : this.selecionada.locacao().getId();
+        Long locacaoId = this.selecionada == null ? null : this.selecionada.getLocacao().getId();
         this.carregar();
         if (locacaoId != null) {
             this.tabelaLocacoes.getItems().stream()
-                    .filter(l -> l.locacao().getId().equals(locacaoId))
+                    .filter(l -> l.getLocacao().getId().equals(locacaoId))
                     .findFirst()
                     .ifPresent(l -> this.tabelaLocacoes.getSelectionModel().select(l));
         }
@@ -152,7 +152,7 @@ public class ExtensaoController extends ControladorTela implements Observador {
             return;
         }
         this.executar(() -> {
-            SolicitacaoExtensaoLocacao solicitacao = this.model.solicitarExtensao(this.selecionada.locacao().getId(),
+            SolicitacaoExtensaoLocacao solicitacao = this.model.solicitarExtensao(this.selecionada.getLocacao().getId(),
                     this.lerDataHora(this.campoNovaData, this.campoNovaHora, "nova devolução"));
             if (solicitacao.getStatus() == StatusExtensao.APROVADA) {
                 this.informar("Extensão aprovada. Nova devolução prevista: " + formatar(solicitacao.getDevolucaoSolicitada()) + ".");
@@ -170,7 +170,7 @@ public class ExtensaoController extends ControladorTela implements Observador {
         if (!this.exigirSelecao()) {
             return;
         }
-        if (this.executar(() -> this.model.registrarContatoCliente(this.selecionada.locacao().getId(), this.campoContato.getText()))) {
+        if (this.executar(() -> this.model.registrarContatoCliente(this.selecionada.getLocacao().getId(), this.campoContato.getText()))) {
             this.campoContato.clear();
             this.informar("Contato registrado no histórico do cliente.");
         }
@@ -185,10 +185,10 @@ public class ExtensaoController extends ControladorTela implements Observador {
             return;
         }
         if (!this.confirmar("Confirmar que a seguradora e a polícia foram acionadas para a locação "
-                + this.selecionada.locacao().getId() + "?")) {
+                + this.selecionada.getLocacao().getId() + "?")) {
             return;
         }
-        if (this.executar(() -> this.model.registrarAcionamento(this.selecionada.locacao().getId()))) {
+        if (this.executar(() -> this.model.registrarAcionamento(this.selecionada.getLocacao().getId()))) {
             this.informar("Acionamento registrado.");
         }
     }
@@ -215,12 +215,12 @@ public class ExtensaoController extends ControladorTela implements Observador {
             this.campoNovaHora.clear();
             return;
         }
-        this.rotuloSelecionada.setText("Locação " + locacao.locacao().getId() + " - " + locacao.cliente()
-                + " - devolução prevista " + formatar(locacao.locacao().getDevolucaoPrevista()));
-        this.campoNovaData.setValue(locacao.locacao().getDevolucaoPrevista().toLocalDate().plusDays(1));
-        this.campoNovaHora.setText(locacao.locacao().getDevolucaoPrevista().format(FORMATO_HORA));
+        this.rotuloSelecionada.setText("Locação " + locacao.getLocacao().getId() + " - " + locacao.getCliente()
+                + " - devolução prevista " + formatar(locacao.getLocacao().getDevolucaoPrevista()));
+        this.campoNovaData.setValue(locacao.getLocacao().getDevolucaoPrevista().toLocalDate().plusDays(1));
+        this.campoNovaHora.setText(locacao.getLocacao().getDevolucaoPrevista().format(FORMATO_HORA));
         this.executar(() -> this.tabelaSolicitacoes.setItems(FXCollections.observableArrayList(
-                this.model.listarSolicitacoes(locacao.locacao().getId()))));
+                this.model.listarSolicitacoes(locacao.getLocacao().getId()))));
     }
 
     /**

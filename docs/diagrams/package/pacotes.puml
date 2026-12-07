@@ -1,0 +1,68 @@
+@startuml
+title Diagrama de Pacotes — Você Aluga
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam packageStyle folder
+set separator none
+allowmixing
+hide empty members
+
+package "br.cefet.vocealuga" as raiz {
+  class App
+}
+
+package "view\n(src/main/resources/br/cefet/vocealuga/view)" as view <<View>> {
+  artifact "15 telas *.fxml" as fxml
+  artifact "estilo.css" as css
+}
+
+package "br.cefet.vocealuga.controller" as controller <<Controller>> {
+}
+
+package "br.cefet.vocealuga.model" as model <<Model>> {
+  package "model.observer" as observer {
+  }
+  package "model.shared" as shared {
+  }
+  package "model.dto" as dto {
+    package "dto.admin\ndto.customer\ndto.fleet\ndto.rental\ndto.finance" as areas {
+    }
+    package "dto.enums" as enums {
+    }
+    package "dto.operation" as operation {
+    }
+  }
+  package "model.data" as data {
+    package "data.dao\n(interfaces por área)" as dao {
+      package "dao.mysql" as mysql {
+      }
+      package "dao.simulated" as simulated {
+      }
+    }
+    package "data.factory" as factory {
+    }
+  }
+}
+
+database "MySQL 8\nvoce_aluga" as banco
+
+App ..> controller : cria Navegador
+App ..> model : cria Modelos
+fxml ..> controller : fx:controller
+controller ..> model : chama XxxModel
+controller ..> dto : exibe TransferObjects
+controller ..> observer : implementa Observador
+model ..> data : usa DAOFactory e DAOs
+model ..> shared : Sessao, Parametros, exceções
+model ..> observer : estende Observavel
+dao ..> dto
+mysql ..|> dao : implementa
+simulated ..|> dao : implementa
+factory ..> mysql : instancia
+factory ..> simulated : instancia
+mysql ..> factory : ConnectionFactory
+mysql ..> banco : JDBC
+areas ..> enums
+@enduml

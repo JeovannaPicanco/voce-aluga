@@ -1,0 +1,119 @@
+@startuml
+title Diagrama de Classes — TransferObjects: Reservas e locações (model.dto.rental)
+set separator none
+skinparam monochrome true
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam roundCorner 6
+skinparam nodesep 40
+skinparam ranksep 50
+hide empty members
+
+left to right direction
+package "br.cefet.vocealuga.model.dto.rental" {
+  class AlocacaoReserva {
+    -id : Long
+    -reservaId : Long
+    -carroId : Long
+    -funcionarioId : Long
+    -tipo : TipoAlocacao
+    -status : StatusAlocacao
+    -alocadaEm : LocalDateTime
+  }
+  class AssinaturaAutorizacaoLocacao {
+    -id : Long
+    -locacaoId : Long
+    -clienteId : Long
+    -assinadoEm : LocalDateTime
+    -tipo : TipoAssinatura
+  }
+  class Contrato {
+    -id : Long
+    -locacaoId : Long
+    -clientePrincipalId : Long
+    -cartaoGarantiaId : Long
+    -assinadoEm : LocalDateTime
+    -valorEstimado : BigDecimal
+    -status : StatusContrato
+  }
+  class Locacao {
+    -id : Long
+    -reservaId : Long
+    -carroId : Long
+    -filialRetiradaId : Long
+    -filialDevolucaoPrevistaId : Long
+    -filialDevolucaoRealId : Long
+    -retiradaPrevista : LocalDateTime
+    -retiradaReal : LocalDateTime
+    -devolucaoPrevista : LocalDateTime
+    -devolucaoReal : LocalDateTime
+    -kmSaida : Integer
+    -kmRetorno : Integer
+    -status : StatusLocacao
+  }
+  class Reserva {
+    -id : Long
+    -clienteId : Long
+    -filialRetiradaId : Long
+    -filialDevolucaoPrevistaId : Long
+    -grupoCarroId : Long
+    -modeloCarroId : Long
+    -retiradaPrevista : LocalDateTime
+    -devolucaoPrevista : LocalDateTime
+    -garantidaCartao : Boolean
+    -status : StatusReserva
+    -criadaEm : LocalDateTime
+  }
+  class SolicitacaoExtensaoLocacao {
+    -id : Long
+    -locacaoId : Long
+    -devolucaoAnterior : LocalDateTime
+    -devolucaoSolicitada : LocalDateTime
+    -solicitadaEm : LocalDateTime
+    -decididaEm : LocalDateTime
+    -status : StatusExtensao
+    -motivoRecusa : String
+  }
+  class VistoriaCarro {
+    -id : Long
+    -locacaoId : Long
+    -carroId : Long
+    -funcionarioId : Long
+    -tipo : TipoVistoria
+    -realizadaEm : LocalDateTime
+    -condicoes : String
+    -aprovada : Boolean
+  }
+}
+class Carro <<fleet>>
+class Funcionario <<admin>>
+class Cliente <<customer>>
+class CartaoCredito <<customer>>
+class Filial <<admin>>
+class GrupoCarro <<fleet>>
+class ModeloCarro <<fleet>>
+AlocacaoReserva "*" --> "1" Reserva : reserva
+AlocacaoReserva "*" --> "1" Carro : carro
+AlocacaoReserva "*" --> "0..1" Funcionario : funcionario
+AssinaturaAutorizacaoLocacao "*" --> "1" Locacao : locacao
+AssinaturaAutorizacaoLocacao "*" --> "1" Cliente : cliente
+Contrato "0..1" --> "1" Locacao : locacao
+Contrato "*" --> "1" Cliente : clientePrincipal
+Contrato "*" --> "1" CartaoCredito : cartaoGarantia
+Locacao "0..1" --> "0..1" Reserva : reserva
+Locacao "*" --> "1" Carro : carro
+Locacao "*" --> "1" Filial : filialRetirada
+Locacao "*" --> "1" Filial : filialDevolucaoPrevista
+Locacao "*" --> "0..1" Filial : filialDevolucaoReal
+Reserva "*" --> "1" Cliente : cliente
+Reserva "*" --> "1" Filial : filialRetirada
+Reserva "*" --> "1" Filial : filialDevolucaoPrevista
+Reserva "*" --> "1" GrupoCarro : grupoCarro
+Reserva "*" --> "0..1" ModeloCarro : modeloCarro
+SolicitacaoExtensaoLocacao "*" --> "1" Locacao : locacao
+VistoriaCarro "*" --> "1" Locacao : locacao
+VistoriaCarro "*" --> "1" Carro : carro
+VistoriaCarro "*" --> "1" Funcionario : funcionario
+@enduml

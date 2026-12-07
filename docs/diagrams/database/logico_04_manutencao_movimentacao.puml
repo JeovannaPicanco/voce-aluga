@@ -1,0 +1,150 @@
+@startuml
+title Modelo Lógico — Manutenção e movimentação de frota
+hide circle
+skinparam monochrome true
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam roundCorner 8
+skinparam nodesep 60
+skinparam ranksep 50
+skinparam ArrowFontSize 10
+
+left to right direction
+
+entity "estacao_servico" as estacao_servico {
+  id <<PK>>
+  --
+  nome
+  ativa
+}
+
+entity "estacao_servico_filial" as estacao_servico_filial {
+  estacao_servico_id <<PK, FK>>
+  filial_id <<PK, FK>>
+}
+
+entity "manutencao" as manutencao {
+  id <<PK>>
+  carro_id <<FK>>
+  estacao_servico_id <<FK>>
+  --
+  tipo
+  status
+  inicio_previsto
+  fim_previsto
+  inicio_real
+  fim_real
+  km_programado
+  km_execucao
+}
+
+entity "solicitacao_carro" as solicitacao_carro {
+  id <<PK>>
+  filial_solicitante_id <<FK>>
+  grupo_carro_id <<FK>>
+  gerente_id <<FK>>
+  --
+  quantidade
+  solicitada_em
+  status
+  justificativa
+}
+
+entity "transferencia_carro" as transferencia_carro {
+  id <<PK>>
+  carro_id <<FK>>
+  filial_origem_id <<FK>>
+  filial_destino_id <<FK>>
+  --
+  tipo
+  ocorrida_em
+}
+
+entity "atendimento_solicitacao_carro" as atendimento_solicitacao_carro {
+  solicitacao_carro_id <<PK, FK>>
+  transferencia_carro_id <<PK, FK>>
+}
+
+entity "compra_carro" as compra_carro {
+  id <<PK>>
+  carro_id <<FK>>
+  transferencia_carro_id <<FK>>
+  --
+  comprado_em
+  valor
+}
+
+entity "venda_carro" as venda_carro {
+  id <<PK>>
+  carro_id <<FK>>
+  filial_id <<FK>>
+  --
+  vendido_em
+  quilometragem
+  valor
+}
+
+entity "locacao_carro_concorrente" as locacao_carro_concorrente {
+  id <<PK>>
+  locacao_id <<FK>>
+  carro_id <<FK>>
+  locadora_externa_id <<FK>>
+  gerente_id <<FK>>
+  --
+  contratada_em
+  valor
+}
+
+entity "filial" as filial {
+  id <<PK>>
+  ..
+}
+
+entity "carro" as carro {
+  id <<PK>>
+  ..
+}
+
+entity "grupo_carro" as grupo_carro {
+  id <<PK>>
+  ..
+}
+
+entity "funcionario" as funcionario {
+  id <<PK>>
+  ..
+}
+
+entity "locacao" as locacao {
+  id <<PK>>
+  ..
+}
+
+entity "locadora_externa" as locadora_externa {
+  id <<PK>>
+  ..
+}
+
+estacao_servico ||--o{ estacao_servico_filial
+filial ||--o{ estacao_servico_filial
+carro ||--o{ manutencao
+estacao_servico ||--o{ manutencao
+filial ||--o{ solicitacao_carro
+grupo_carro ||--o{ solicitacao_carro
+funcionario ||--o{ solicitacao_carro
+carro ||--o{ transferencia_carro
+filial |o--o{ transferencia_carro : origem
+filial ||--o{ transferencia_carro : destino
+solicitacao_carro ||--o{ atendimento_solicitacao_carro
+transferencia_carro ||--o| atendimento_solicitacao_carro
+carro ||--o| compra_carro
+transferencia_carro ||--o| compra_carro
+carro ||--o| venda_carro
+filial ||--o{ venda_carro
+locacao ||--o| locacao_carro_concorrente
+carro ||--o{ locacao_carro_concorrente
+locadora_externa ||--o{ locacao_carro_concorrente
+funcionario ||--o{ locacao_carro_concorrente
+@enduml

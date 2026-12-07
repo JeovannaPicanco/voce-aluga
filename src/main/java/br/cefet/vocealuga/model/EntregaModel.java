@@ -1,27 +1,33 @@
 package br.cefet.vocealuga.model;
 
-import br.cefet.vocealuga.model.dao.RespostaOperadora;
-import br.cefet.vocealuga.model.entity.AlocacaoReserva;
-import br.cefet.vocealuga.model.entity.AssinaturaAutorizacaoLocacao;
-import br.cefet.vocealuga.model.entity.Carro;
-import br.cefet.vocealuga.model.entity.CartaoCredito;
-import br.cefet.vocealuga.model.entity.Cliente;
-import br.cefet.vocealuga.model.entity.Contrato;
-import br.cefet.vocealuga.model.entity.Filial;
-import br.cefet.vocealuga.model.entity.Habilitacao;
-import br.cefet.vocealuga.model.entity.Locacao;
-import br.cefet.vocealuga.model.entity.PreAutorizacaoCredito;
-import br.cefet.vocealuga.model.entity.Reserva;
-import br.cefet.vocealuga.model.entity.SeguroMotorista;
-import br.cefet.vocealuga.model.entity.VistoriaCarro;
-import br.cefet.vocealuga.model.entity.enums.StatusCarro;
-import br.cefet.vocealuga.model.entity.enums.StatusContrato;
-import br.cefet.vocealuga.model.entity.enums.StatusLocacao;
-import br.cefet.vocealuga.model.entity.enums.StatusPreAutorizacao;
-import br.cefet.vocealuga.model.entity.enums.StatusReserva;
-import br.cefet.vocealuga.model.entity.enums.TipoAssinatura;
-import br.cefet.vocealuga.model.entity.enums.TipoVistoria;
-import br.cefet.vocealuga.model.factory.DAOFactory;
+import br.cefet.vocealuga.model.data.dao.RespostaOperadora;
+import br.cefet.vocealuga.model.data.factory.DAOFactory;
+import br.cefet.vocealuga.model.dto.admin.Filial;
+import br.cefet.vocealuga.model.dto.customer.CartaoCredito;
+import br.cefet.vocealuga.model.dto.customer.Cliente;
+import br.cefet.vocealuga.model.dto.customer.Habilitacao;
+import br.cefet.vocealuga.model.dto.customer.SeguroMotorista;
+import br.cefet.vocealuga.model.dto.enums.StatusCarro;
+import br.cefet.vocealuga.model.dto.enums.StatusContrato;
+import br.cefet.vocealuga.model.dto.enums.StatusLocacao;
+import br.cefet.vocealuga.model.dto.enums.StatusPreAutorizacao;
+import br.cefet.vocealuga.model.dto.enums.StatusReserva;
+import br.cefet.vocealuga.model.dto.enums.TipoAssinatura;
+import br.cefet.vocealuga.model.dto.enums.TipoVistoria;
+import br.cefet.vocealuga.model.dto.finance.PreAutorizacaoCredito;
+import br.cefet.vocealuga.model.dto.fleet.Carro;
+import br.cefet.vocealuga.model.dto.operation.ChecklistVistoria;
+import br.cefet.vocealuga.model.dto.operation.DadosEntrega;
+import br.cefet.vocealuga.model.dto.operation.EntregaPendente;
+import br.cefet.vocealuga.model.dto.rental.AlocacaoReserva;
+import br.cefet.vocealuga.model.dto.rental.AssinaturaAutorizacaoLocacao;
+import br.cefet.vocealuga.model.dto.rental.Contrato;
+import br.cefet.vocealuga.model.dto.rental.Locacao;
+import br.cefet.vocealuga.model.dto.rental.Reserva;
+import br.cefet.vocealuga.model.dto.rental.VistoriaCarro;
+import br.cefet.vocealuga.model.shared.Parametros;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
+import br.cefet.vocealuga.model.shared.Sessao;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
@@ -91,7 +97,7 @@ public class EntregaModel extends ModeloBase {
                 pendentes.add(this.descrever(reserva));
             }
         }
-        pendentes.sort((a, b) -> a.retiradaPrevista().compareTo(b.retiradaPrevista()));
+        pendentes.sort((a, b) -> a.getRetiradaPrevista().compareTo(b.getRetiradaPrevista()));
         return pendentes;
     }
 
@@ -218,8 +224,8 @@ public class EntregaModel extends ModeloBase {
      */
     public Locacao realizarEntrega(DadosEntrega dados) {
         exigir(dados, "os dados da entrega");
-        Long cartaoId = exigir(dados.cartaoGarantidorId(), "o cartão garantidor");
-        Locacao locacao = this.prepararEntrega(dados.reservaId(), dados.locacaoId(), cartaoId);
+        Long cartaoId = exigir(dados.getCartaoGarantidorId(), "o cartão garantidor");
+        Locacao locacao = this.prepararEntrega(dados.getReservaId(), dados.getLocacaoId(), cartaoId);
         Carro carro = this.verificarCarroAlocado(locacao);
         Contrato contrato = this.daos.getContratoDAO().buscarPorLocacao(locacao.getId())
                 .orElseThrow(() -> new RegraNegocioException("Contrato da locação não encontrado."));
@@ -228,10 +234,10 @@ public class EntregaModel extends ModeloBase {
 
         Set<Long> autorizados = new LinkedHashSet<>();
         autorizados.add(contrato.getClientePrincipalId());
-        if (dados.motoristasAdicionaisIds() != null) {
-            dados.motoristasAdicionaisIds().stream().filter(Objects::nonNull).forEach(autorizados::add);
+        if (dados.getMotoristasAdicionaisIds() != null) {
+            dados.getMotoristasAdicionaisIds().stream().filter(Objects::nonNull).forEach(autorizados::add);
         }
-        Long responsavelId = exigir(dados.motoristaResponsavelId(), "o motorista responsável pela retirada");
+        Long responsavelId = exigir(dados.getMotoristaResponsavelId(), "o motorista responsável pela retirada");
         if (!autorizados.contains(responsavelId)) {
             throw new RegraNegocioException("Entrega bloqueada: o motorista responsável não está autorizado na locação.");
         }
@@ -253,11 +259,11 @@ public class EntregaModel extends ModeloBase {
         }
         PreAutorizacaoCredito preAutorizacao = this.solicitarPreAutorizacao(contrato, cartao);
 
-        if (!dados.motoristaApto()) {
+        if (!dados.isMotoristaApto()) {
             this.liberarCredito(preAutorizacao, null);
             throw new RegraNegocioException("Entrega bloqueada por incapacidade do motorista responsável (RN26).");
         }
-        ChecklistVistoria checklist = exigir(dados.vistoria(), "a vistoria pré-entrega");
+        ChecklistVistoria checklist = exigir(dados.getVistoria(), "a vistoria pré-entrega");
         VistoriaCarro vistoria = new VistoriaCarro();
         vistoria.setLocacaoId(locacao.getId());
         vistoria.setCarroId(carro.getId());
@@ -265,7 +271,7 @@ public class EntregaModel extends ModeloBase {
         vistoria.setTipo(TipoVistoria.PRE_ENTREGA);
         vistoria.setRealizadaEm(this.agora());
         vistoria.setCondicoes(checklist.descrever()
-                + (dados.observacoes() == null || dados.observacoes().isBlank() ? "" : " Observações: " + dados.observacoes().trim()));
+                + (dados.getObservacoes() == null || dados.getObservacoes().isBlank() ? "" : " Observações: " + dados.getObservacoes().trim()));
         vistoria.setAprovada(checklist.aprovada());
         if (!checklist.aprovada()) {
             this.liberarCredito(preAutorizacao, vistoria);

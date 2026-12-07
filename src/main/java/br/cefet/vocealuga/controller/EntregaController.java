@@ -1,14 +1,14 @@
 package br.cefet.vocealuga.controller;
 
-import br.cefet.vocealuga.model.ChecklistVistoria;
-import br.cefet.vocealuga.model.DadosEntrega;
 import br.cefet.vocealuga.model.EntregaModel;
-import br.cefet.vocealuga.model.EntregaPendente;
 import br.cefet.vocealuga.model.Modelos;
 import br.cefet.vocealuga.model.NaoComparecimentoModel;
-import br.cefet.vocealuga.model.entity.CartaoCredito;
-import br.cefet.vocealuga.model.entity.Cliente;
-import br.cefet.vocealuga.model.entity.Locacao;
+import br.cefet.vocealuga.model.dto.customer.CartaoCredito;
+import br.cefet.vocealuga.model.dto.customer.Cliente;
+import br.cefet.vocealuga.model.dto.operation.ChecklistVistoria;
+import br.cefet.vocealuga.model.dto.operation.DadosEntrega;
+import br.cefet.vocealuga.model.dto.operation.EntregaPendente;
+import br.cefet.vocealuga.model.dto.rental.Locacao;
 import br.cefet.vocealuga.model.observer.Observador;
 import br.cefet.vocealuga.model.observer.Observavel;
 import java.util.ArrayList;
@@ -111,10 +111,10 @@ public class EntregaController extends ControladorTela implements Observador {
     @FXML
     private void initialize() {
         coluna(colunaOrigem, EntregaPendente::origem);
-        coluna(colunaCliente, EntregaPendente::cliente);
-        coluna(colunaCarro, EntregaPendente::carro);
-        coluna(colunaRetirada, e -> formatar(e.retiradaPrevista()));
-        coluna(colunaValor, e -> moeda(e.valorEstimado()));
+        coluna(colunaCliente, EntregaPendente::getCliente);
+        coluna(colunaCarro, EntregaPendente::getCarro);
+        coluna(colunaRetirada, e -> formatar(e.getRetiradaPrevista()));
+        coluna(colunaValor, e -> moeda(e.getValorEstimado()));
         tabelaPendentes.getSelectionModel().selectedItemProperty().addListener((obs, antes, item) -> {
             if (!recarregando) {
                 selecionar(item);
@@ -178,10 +178,10 @@ public class EntregaController extends ControladorTela implements Observador {
      * @return {@code true} se ambas se referem à mesma reserva ou à mesma locação
      */
     private static boolean mesmaEntrega(EntregaPendente item, EntregaPendente anterior) {
-        if (anterior.reservaId() != null) {
-            return Objects.equals(item.reservaId(), anterior.reservaId());
+        if (anterior.getReservaId() != null) {
+            return Objects.equals(item.getReservaId(), anterior.getReservaId());
         }
-        return Objects.equals(item.locacaoId(), anterior.locacaoId());
+        return Objects.equals(item.getLocacaoId(), anterior.getLocacaoId());
     }
 
     /**
@@ -228,8 +228,8 @@ public class EntregaController extends ControladorTela implements Observador {
             Cliente responsavel = this.campoResponsavel.getValue();
             CartaoCredito cartao = this.campoCartao.getValue();
             entregue[0] = this.model.realizarEntrega(new DadosEntrega(
-                    this.selecionada.reservaId(),
-                    this.selecionada.locacaoId(),
+                    this.selecionada.getReservaId(),
+                    this.selecionada.getLocacaoId(),
                     this.listaAdicionais.getItems().stream().map(Cliente::getId).toList(),
                     responsavel == null ? null : responsavel.getId(),
                     cartao == null ? null : cartao.getId(),
@@ -251,15 +251,15 @@ public class EntregaController extends ControladorTela implements Observador {
      */
     @FXML
     private void registrarNaoComparecimento() {
-        if (this.selecionada == null || this.selecionada.reservaId() == null) {
+        if (this.selecionada == null || this.selecionada.getReservaId() == null) {
             this.avisar("Selecione uma reserva alocada.");
             return;
         }
-        if (!this.confirmar("Registrar o não comparecimento do cliente da reserva #" + this.selecionada.reservaId() + "?")) {
+        if (!this.confirmar("Registrar o não comparecimento do cliente da reserva #" + this.selecionada.getReservaId() + "?")) {
             return;
         }
         String[] resultado = new String[1];
-        if (this.executar(() -> resultado[0] = this.naoComparecimento.registrarNaoComparecimento(this.selecionada.reservaId()))) {
+        if (this.executar(() -> resultado[0] = this.naoComparecimento.registrarNaoComparecimento(this.selecionada.getReservaId()))) {
             this.informar(resultado[0]);
             this.selecionar(null);
         }
@@ -280,11 +280,11 @@ public class EntregaController extends ControladorTela implements Observador {
             caixa.setSelected(false);
         }
         this.campoObservacoes.clear();
-        this.rotuloCliente.setText(item == null ? "-" : item.cliente());
-        this.rotuloCarro.setText(item == null ? "-" : item.carro());
-        this.rotuloValor.setText(item == null || item.valorEstimado() == null ? "-" : moeda(item.valorEstimado()));
-        if (item != null && item.clienteId() != null) {
-            this.executar(() -> this.principal = this.model.buscarCliente(item.clienteId()));
+        this.rotuloCliente.setText(item == null ? "-" : item.getCliente());
+        this.rotuloCarro.setText(item == null ? "-" : item.getCarro());
+        this.rotuloValor.setText(item == null || item.getValorEstimado() == null ? "-" : moeda(item.getValorEstimado()));
+        if (item != null && item.getClienteId() != null) {
+            this.executar(() -> this.principal = this.model.buscarCliente(item.getClienteId()));
         }
         this.atualizarMotoristas();
     }

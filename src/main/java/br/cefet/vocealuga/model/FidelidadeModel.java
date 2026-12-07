@@ -1,23 +1,29 @@
 package br.cefet.vocealuga.model;
 
-import br.cefet.vocealuga.model.entity.Cliente;
-import br.cefet.vocealuga.model.entity.ClienteFidelidade;
-import br.cefet.vocealuga.model.entity.GrupoCarro;
-import br.cefet.vocealuga.model.entity.Locacao;
-import br.cefet.vocealuga.model.entity.MovimentoPontos;
-import br.cefet.vocealuga.model.entity.NotaFiscal;
-import br.cefet.vocealuga.model.entity.NotaFiscalItem;
-import br.cefet.vocealuga.model.entity.Pagamento;
-import br.cefet.vocealuga.model.entity.ProgramaFidelidade;
-import br.cefet.vocealuga.model.entity.Reserva;
-import br.cefet.vocealuga.model.entity.enums.StatusClienteFidelidade;
-import br.cefet.vocealuga.model.entity.enums.StatusLocacao;
-import br.cefet.vocealuga.model.entity.enums.StatusNotaFiscal;
-import br.cefet.vocealuga.model.entity.enums.StatusPagamento;
-import br.cefet.vocealuga.model.entity.enums.StatusReserva;
-import br.cefet.vocealuga.model.entity.enums.TipoItemNotaFiscal;
-import br.cefet.vocealuga.model.entity.enums.TipoMovimentoPontos;
-import br.cefet.vocealuga.model.factory.DAOFactory;
+import br.cefet.vocealuga.model.data.factory.DAOFactory;
+import br.cefet.vocealuga.model.dto.customer.Cliente;
+import br.cefet.vocealuga.model.dto.enums.StatusClienteFidelidade;
+import br.cefet.vocealuga.model.dto.enums.StatusLocacao;
+import br.cefet.vocealuga.model.dto.enums.StatusNotaFiscal;
+import br.cefet.vocealuga.model.dto.enums.StatusPagamento;
+import br.cefet.vocealuga.model.dto.enums.StatusReserva;
+import br.cefet.vocealuga.model.dto.enums.TipoItemNotaFiscal;
+import br.cefet.vocealuga.model.dto.enums.TipoMovimentoPontos;
+import br.cefet.vocealuga.model.dto.finance.ClienteFidelidade;
+import br.cefet.vocealuga.model.dto.finance.MovimentoPontos;
+import br.cefet.vocealuga.model.dto.finance.NotaFiscal;
+import br.cefet.vocealuga.model.dto.finance.NotaFiscalItem;
+import br.cefet.vocealuga.model.dto.finance.Pagamento;
+import br.cefet.vocealuga.model.dto.finance.ProgramaFidelidade;
+import br.cefet.vocealuga.model.dto.fleet.GrupoCarro;
+import br.cefet.vocealuga.model.dto.operation.AnaliseEntradaFidelidade;
+import br.cefet.vocealuga.model.dto.operation.ParticipanteFidelidade;
+import br.cefet.vocealuga.model.dto.operation.RelatorioRotina;
+import br.cefet.vocealuga.model.dto.rental.Locacao;
+import br.cefet.vocealuga.model.dto.rental.Reserva;
+import br.cefet.vocealuga.model.shared.Parametros;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
+import br.cefet.vocealuga.model.shared.Sessao;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -196,7 +202,7 @@ public class FidelidadeModel extends ModeloBase {
             this.daos.getClienteDAO().buscarPorId(participacao.getClienteId()).ifPresent(cliente ->
                     participantes.add(new ParticipanteFidelidade(participacao, cliente, this.saldoValido(participacao))));
         }
-        participantes.sort(Comparator.comparing(p -> p.cliente().getNome()));
+        participantes.sort(Comparator.comparing(p -> p.getCliente().getNome()));
         return participantes;
     }
 

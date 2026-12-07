@@ -3,12 +3,12 @@ package br.cefet.vocealuga.controller;
 import br.cefet.vocealuga.model.DevolucaoModel;
 import br.cefet.vocealuga.model.Modelos;
 import br.cefet.vocealuga.model.PagamentoModel;
-import br.cefet.vocealuga.model.ResultadoPagamento;
-import br.cefet.vocealuga.model.SituacaoFinanceira;
-import br.cefet.vocealuga.model.entity.CartaoCredito;
-import br.cefet.vocealuga.model.entity.NotaFiscalItem;
-import br.cefet.vocealuga.model.entity.Pagamento;
-import br.cefet.vocealuga.model.entity.enums.FormaPagamento;
+import br.cefet.vocealuga.model.dto.customer.CartaoCredito;
+import br.cefet.vocealuga.model.dto.enums.FormaPagamento;
+import br.cefet.vocealuga.model.dto.finance.NotaFiscalItem;
+import br.cefet.vocealuga.model.dto.finance.Pagamento;
+import br.cefet.vocealuga.model.dto.operation.ResultadoPagamento;
+import br.cefet.vocealuga.model.dto.operation.SituacaoFinanceira;
 import br.cefet.vocealuga.model.observer.Observador;
 import br.cefet.vocealuga.model.observer.Observavel;
 import javafx.collections.FXCollections;
@@ -99,13 +99,13 @@ public class FinanceiroController extends ControladorTela implements Observador 
      */
     @FXML
     private void initialize() {
-        coluna(this.colunaLocacao, s -> String.valueOf(s.locacao().getId()));
-        coluna(this.colunaNota, s -> s.nota().getNumero() == null ? "" : s.nota().getNumero());
-        coluna(this.colunaCliente, SituacaoFinanceira::cliente);
-        coluna(this.colunaTotal, s -> moeda(s.total()));
-        coluna(this.colunaPago, s -> moeda(s.pago()));
-        coluna(this.colunaPontos, s -> moeda(s.pontos()));
-        coluna(this.colunaSaldo, s -> moeda(s.saldo()));
+        coluna(this.colunaLocacao, s -> String.valueOf(s.getLocacao().getId()));
+        coluna(this.colunaNota, s -> s.getNota().getNumero() == null ? "" : s.getNota().getNumero());
+        coluna(this.colunaCliente, SituacaoFinanceira::getCliente);
+        coluna(this.colunaTotal, s -> moeda(s.getTotal()));
+        coluna(this.colunaPago, s -> moeda(s.getPago()));
+        coluna(this.colunaPontos, s -> moeda(s.getPontos()));
+        coluna(this.colunaSaldo, s -> moeda(s.getSaldo()));
         coluna(this.colunaItemTipo, i -> i.getTipo().toString());
         coluna(this.colunaItemDescricao, NotaFiscalItem::getDescricao);
         coluna(this.colunaItemValor, i -> moeda(i.getValor()));
@@ -140,11 +140,11 @@ public class FinanceiroController extends ControladorTela implements Observador 
      */
     @Override
     public void atualizar(Observavel origem) {
-        Long locacaoId = this.selecionada == null ? null : this.selecionada.locacao().getId();
+        Long locacaoId = this.selecionada == null ? null : this.selecionada.getLocacao().getId();
         this.carregar();
         if (locacaoId != null) {
             this.tabelaNotas.getItems().stream()
-                    .filter(s -> s.locacao().getId().equals(locacaoId))
+                    .filter(s -> s.getLocacao().getId().equals(locacaoId))
                     .findFirst()
                     .ifPresent(s -> this.tabelaNotas.getSelectionModel().select(s));
         }
@@ -162,11 +162,11 @@ public class FinanceiroController extends ControladorTela implements Observador 
             FormaPagamento forma = this.campoForma.getValue();
             Long cartaoId = forma == FormaPagamento.CARTAO_CREDITO && this.campoCartao.getValue() != null
                     ? this.campoCartao.getValue().getId() : null;
-            ResultadoPagamento resultado = this.model.registrarPagamento(this.selecionada.locacao().getId(), forma, cartaoId,
+            ResultadoPagamento resultado = this.model.registrarPagamento(this.selecionada.getLocacao().getId(), forma, cartaoId,
                     this.lerValor(this.campoValor, "valor do pagamento"));
-            this.informar(resultado.locacaoEncerrada()
+            this.informar(resultado.isLocacaoEncerrada()
                     ? "Pagamento confirmado. Locação quitada e encerrada."
-                    : "Pagamento confirmado. Saldo restante: " + moeda(resultado.saldoRestante()) + ".");
+                    : "Pagamento confirmado. Saldo restante: " + moeda(resultado.getSaldoRestante()) + ".");
         });
     }
 
@@ -178,7 +178,7 @@ public class FinanceiroController extends ControladorTela implements Observador 
         if (!this.exigirSelecao()) {
             return;
         }
-        if (this.executar(() -> this.model.encerrarLocacaoQuitada(this.selecionada.locacao().getId()))) {
+        if (this.executar(() -> this.model.encerrarLocacaoQuitada(this.selecionada.getLocacao().getId()))) {
             this.informar("Locação encerrada.");
         }
     }
@@ -191,7 +191,7 @@ public class FinanceiroController extends ControladorTela implements Observador 
         if (!this.exigirSelecao()) {
             return;
         }
-        if (this.executar(() -> this.model.registrarProblemaPagamento(this.selecionada.locacao().getId(), this.campoProblema.getText()))) {
+        if (this.executar(() -> this.model.registrarProblemaPagamento(this.selecionada.getLocacao().getId(), this.campoProblema.getText()))) {
             this.campoProblema.clear();
             this.informar("Problema de pagamento registrado no histórico do cliente.");
         }
@@ -219,13 +219,13 @@ public class FinanceiroController extends ControladorTela implements Observador 
             this.campoValor.clear();
             return;
         }
-        this.rotuloSelecionada.setText("Locação " + situacao.locacao().getId() + " - " + situacao.cliente()
-                + " - saldo " + moeda(situacao.saldo()));
-        this.campoValor.setText(situacao.saldo().toPlainString());
+        this.rotuloSelecionada.setText("Locação " + situacao.getLocacao().getId() + " - " + situacao.getCliente()
+                + " - saldo " + moeda(situacao.getSaldo()));
+        this.campoValor.setText(situacao.getSaldo().toPlainString());
         this.executar(() -> {
-            this.tabelaItens.setItems(FXCollections.observableArrayList(this.model.listarItens(situacao.nota().getId())));
-            this.tabelaPagamentos.setItems(FXCollections.observableArrayList(this.model.listarPagamentos(situacao.nota().getId())));
-            this.campoCartao.setItems(FXCollections.observableArrayList(this.model.listarCartoesParaPagamento(situacao.locacao().getId())));
+            this.tabelaItens.setItems(FXCollections.observableArrayList(this.model.listarItens(situacao.getNota().getId())));
+            this.tabelaPagamentos.setItems(FXCollections.observableArrayList(this.model.listarPagamentos(situacao.getNota().getId())));
+            this.campoCartao.setItems(FXCollections.observableArrayList(this.model.listarCartoesParaPagamento(situacao.getLocacao().getId())));
         });
     }
 

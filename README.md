@@ -41,6 +41,14 @@ docker compose down -v
 docker compose up -d
 ```
 
+Backup do banco (RNF05), com o contêiner no ar (gera `backups/voce_aluga_AAAAMMDD_HHMMSS.sql`):
+
+```powershell
+.\database\backup.ps1
+```
+
+Em Linux/macOS use `./database/backup.sh`. O cabeçalho de cada script explica como agendar e como restaurar.
+
 A conexão é configurada em `src/main/resources/br/cefet/vocealuga/database.properties`
 (porta 3307) e pode ser sobrescrita com `-Ddb.url=... -Ddb.usuario=... -Ddb.senha=...`.
 
@@ -77,8 +85,8 @@ docs/                        arquitetura, plano e resultados de testes, ajustes 
 
 ## Documentação
 
-- [Arquitetura MVC](docs/arquitetura/mvc.puml), [colaboração MVC](docs/arquitetura/mvc-sequencia.puml) e [diagrama de pacotes](docs/arquitetura/pacotes.puml)
-- [Plano de testes](docs/testes/PLANO_DE_TESTES.md) e [resultados](docs/testes/RESULTADOS_DOS_TESTES.md)
+- [Arquitetura MVC](docs/diagrams/mvc/mvc.puml), [colaboração MVC](docs/diagrams/sequence/mvc-sequencia.puml) e [diagrama de pacotes](docs/diagrams/package/pacotes.puml)
+- [Plano de testes](docs/tests/PLANO_DE_TESTES.md) e [resultados](docs/tests/RESULTADOS_DOS_TESTES.md)
 - [Ajustes pendentes na documentação](docs/AJUSTES_DOCUMENTACAO.md)
 
 ## Equipe

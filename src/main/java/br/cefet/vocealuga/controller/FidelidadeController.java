@@ -1,14 +1,14 @@
 package br.cefet.vocealuga.controller;
 
-import br.cefet.vocealuga.model.AnaliseEntradaFidelidade;
 import br.cefet.vocealuga.model.ClienteModel;
 import br.cefet.vocealuga.model.FidelidadeModel;
 import br.cefet.vocealuga.model.Modelos;
-import br.cefet.vocealuga.model.ParticipanteFidelidade;
-import br.cefet.vocealuga.model.entity.Cliente;
-import br.cefet.vocealuga.model.entity.Locacao;
-import br.cefet.vocealuga.model.entity.MovimentoPontos;
-import br.cefet.vocealuga.model.entity.Reserva;
+import br.cefet.vocealuga.model.dto.customer.Cliente;
+import br.cefet.vocealuga.model.dto.finance.MovimentoPontos;
+import br.cefet.vocealuga.model.dto.operation.AnaliseEntradaFidelidade;
+import br.cefet.vocealuga.model.dto.operation.ParticipanteFidelidade;
+import br.cefet.vocealuga.model.dto.rental.Locacao;
+import br.cefet.vocealuga.model.dto.rental.Reserva;
 import br.cefet.vocealuga.model.observer.Observador;
 import br.cefet.vocealuga.model.observer.Observavel;
 import java.math.BigDecimal;
@@ -92,9 +92,9 @@ public class FidelidadeController extends ControladorTela implements Observador 
      */
     @FXML
     private void initialize() {
-        coluna(this.colunaParticipante, p -> p.cliente().getNome());
-        coluna(this.colunaSaldo, p -> String.valueOf(p.saldo()));
-        coluna(this.colunaDesde, p -> formatar(p.participacao().getQualificadoEm()));
+        coluna(this.colunaParticipante, p -> p.getCliente().getNome());
+        coluna(this.colunaSaldo, p -> String.valueOf(p.getSaldo()));
+        coluna(this.colunaDesde, p -> formatar(p.getParticipacao().getQualificadoEm()));
         coluna(this.colunaClienteNome, Cliente::getNome);
         coluna(this.colunaClienteCpf, c -> c.getCpf() == null ? "" : c.getCpf());
         coluna(this.colunaData, m -> formatar(m.getOcorridoEm()));
@@ -108,7 +108,7 @@ public class FidelidadeController extends ControladorTela implements Observador 
         this.campoLocacao.setConverter(conversor(l -> String.format("#%d  devolvida em %s", l.getId(), formatar(l.getDevolucaoReal()))));
         this.tabelaParticipantes.getSelectionModel().selectedItemProperty().addListener((obs, antes, p) -> {
             if (p != null) {
-                this.selecionar(p.cliente());
+                this.selecionar(p.getCliente());
             }
         });
         this.tabelaClientes.getSelectionModel().selectedItemProperty().addListener((obs, antes, c) -> {
@@ -158,13 +158,13 @@ public class FidelidadeController extends ControladorTela implements Observador 
         }
         this.executar(() -> {
             AnaliseEntradaFidelidade analise = this.model.analisarEntrada(this.selecionado.getId());
-            if (analise.participa()) {
+            if (analise.isParticipa()) {
                 this.informar("O cliente já está registrado no programa de fidelidade.");
             } else if (analise.atendeCriterio()) {
-                this.informar("O cliente possui " + analise.locacoesPagas() + " locações pagas no último ano e pode entrar no programa.");
+                this.informar("O cliente possui " + analise.getLocacoesPagas() + " locações pagas no último ano e pode entrar no programa.");
             } else {
-                this.avisar("O cliente não atende ao critério de entrada: " + analise.locacoesPagas() + " de "
-                        + analise.locacoesExigidas() + " locações pagas no último ano.");
+                this.avisar("O cliente não atende ao critério de entrada: " + analise.getLocacoesPagas() + " de "
+                        + analise.getLocacoesExigidas() + " locações pagas no último ano.");
             }
         });
     }

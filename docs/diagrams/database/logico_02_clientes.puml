@@ -1,0 +1,126 @@
+@startuml
+title Modelo Lógico — Clientes
+hide circle
+skinparam monochrome true
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam roundCorner 8
+skinparam nodesep 60
+skinparam ranksep 50
+skinparam ArrowFontSize 10
+
+left to right direction
+
+entity "cliente" as cliente {
+  id <<PK>>
+  --
+  nome
+  cpf
+  data_nascimento
+  email
+  telefone
+}
+
+entity "habilitacao" as habilitacao {
+  id <<PK>>
+  cliente_id <<FK>>
+  --
+  numero
+  categoria
+  data_primeira_habilitacao
+  data_validade
+  pais_emissor
+}
+
+entity "cartao_credito" as cartao_credito {
+  id <<PK>>
+  cliente_id <<FK>>
+  --
+  token_referencia
+  ultimos_quatro
+  bandeira
+  validade_mes
+  validade_ano
+}
+
+entity "seguro_motorista" as seguro_motorista {
+  id <<PK>>
+  cliente_id <<FK>>
+  --
+  seguradora
+  numero_apolice
+  paises_cobertos
+  data_validade
+}
+
+entity "lista_negra" as lista_negra {
+  id <<PK>>
+  cliente_id <<FK>>
+  --
+  motivo
+  data_inclusao
+  data_remocao
+}
+
+entity "ocorrencia_cliente" as ocorrencia_cliente {
+  id <<PK>>
+  cliente_id <<FK>>
+  locacao_id <<FK>>
+  --
+  tipo
+  descricao
+  data_hora
+}
+
+entity "locacao" as locacao {
+  id <<PK>>
+  ..
+}
+
+entity "reserva" as reserva {
+  id <<PK>>
+  ..
+}
+
+entity "contrato" as contrato {
+  id <<PK>>
+  ..
+}
+
+entity "assinatura_autorizacao_locacao" as assinatura_autorizacao_locacao {
+  id <<PK>>
+  ..
+}
+
+entity "pre_autorizacao_credito" as pre_autorizacao_credito {
+  id <<PK>>
+  ..
+}
+
+entity "cliente_fidelidade" as cliente_fidelidade {
+  id <<PK>>
+  ..
+}
+
+entity "pagamento" as pagamento {
+  id <<PK>>
+  ..
+}
+
+cliente ||--o{ habilitacao
+cliente ||--o{ cartao_credito
+cliente ||--o{ seguro_motorista
+cliente ||--o{ lista_negra
+cliente ||--o{ ocorrencia_cliente
+locacao |o--o{ ocorrencia_cliente
+cliente ||--o{ reserva
+cliente ||--o{ contrato : motorista principal
+cartao_credito ||--o{ contrato : cartão garantidor
+cliente ||--o{ assinatura_autorizacao_locacao
+cartao_credito ||--o{ pre_autorizacao_credito
+cliente ||--o{ cliente_fidelidade
+cliente ||--o{ pagamento
+cartao_credito |o--o{ pagamento
+@enduml

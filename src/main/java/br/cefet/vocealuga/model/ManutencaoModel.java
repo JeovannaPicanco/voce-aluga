@@ -1,15 +1,20 @@
 package br.cefet.vocealuga.model;
 
-import br.cefet.vocealuga.model.entity.Carro;
-import br.cefet.vocealuga.model.entity.CompraCarro;
-import br.cefet.vocealuga.model.entity.EstacaoServico;
-import br.cefet.vocealuga.model.entity.Manutencao;
-import br.cefet.vocealuga.model.entity.ModeloCarro;
-import br.cefet.vocealuga.model.entity.enums.OrigemCarro;
-import br.cefet.vocealuga.model.entity.enums.StatusCarro;
-import br.cefet.vocealuga.model.entity.enums.StatusManutencao;
-import br.cefet.vocealuga.model.entity.enums.TipoManutencao;
-import br.cefet.vocealuga.model.factory.DAOFactory;
+import br.cefet.vocealuga.model.data.factory.DAOFactory;
+import br.cefet.vocealuga.model.dto.enums.OrigemCarro;
+import br.cefet.vocealuga.model.dto.enums.StatusCarro;
+import br.cefet.vocealuga.model.dto.enums.StatusManutencao;
+import br.cefet.vocealuga.model.dto.enums.TipoManutencao;
+import br.cefet.vocealuga.model.dto.fleet.Carro;
+import br.cefet.vocealuga.model.dto.fleet.CompraCarro;
+import br.cefet.vocealuga.model.dto.fleet.EstacaoServico;
+import br.cefet.vocealuga.model.dto.fleet.Manutencao;
+import br.cefet.vocealuga.model.dto.fleet.ModeloCarro;
+import br.cefet.vocealuga.model.dto.operation.RelatorioRotina;
+import br.cefet.vocealuga.model.dto.operation.SituacaoRevisaoCarro;
+import br.cefet.vocealuga.model.shared.Parametros;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
+import br.cefet.vocealuga.model.shared.Sessao;
 import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -238,8 +243,8 @@ public class ManutencaoModel extends ModeloBase {
         for (Carro carro : this.listarCarrosAtivos()) {
             List<Manutencao> manutencoes = this.daos.getManutencaoDAO().listarPorCarro(carro.getId());
             SituacaoRevisaoCarro situacao = this.calcularSituacao(carro, manutencoes, intervaloMeses, intervaloKm);
-            boolean vencida = situacao.kmRestantes() <= 0
-                    || (situacao.diasRestantes() != null && situacao.diasRestantes() <= 0);
+            boolean vencida = situacao.getKmRestantes() <= 0
+                    || (situacao.getDiasRestantes() != null && situacao.getDiasRestantes() <= 0);
             Optional<Manutencao> revisaoPendente = pendente(manutencoes, TipoManutencao.REVISAO);
             if (vencida && revisaoPendente.isPresent()) {
                 relatorio.adicionar("Carro " + carro + ": revisão periódica já agendada para "
@@ -250,7 +255,7 @@ public class ManutencaoModel extends ModeloBase {
                             + "% por falta de carros do grupo na filial; limite de "
                             + this.limiteTolerado(situacao, intervaloKm, tolerancia) + ".");
                 } else {
-                    relatorio.adicionar(this.agendarRevisaoAutomatica(carro, situacao.proximoKm()));
+                    relatorio.adicionar(this.agendarRevisaoAutomatica(carro, situacao.getProximoKm()));
                     alterou = true;
                 }
             }
@@ -418,8 +423,8 @@ public class ManutencaoModel extends ModeloBase {
      * @return {@code true} se ainda é possível adiar a revisão
      */
     private boolean dentroDaTolerancia(SituacaoRevisaoCarro situacao, int intervaloKm, int tolerancia) {
-        boolean kmDentro = -situacao.kmRestantes() <= (long) intervaloKm * tolerancia / 100;
-        if (situacao.proximaData() == null) {
+        boolean kmDentro = -situacao.getKmRestantes() <= (long) intervaloKm * tolerancia / 100;
+        if (situacao.getProximaData() == null) {
             return kmDentro;
         }
         return kmDentro && !this.hoje().isAfter(this.dataLimiteTolerada(situacao, tolerancia));
@@ -433,8 +438,8 @@ public class ManutencaoModel extends ModeloBase {
      * @return última data em que a revisão ainda pode ser adiada
      */
     private LocalDate dataLimiteTolerada(SituacaoRevisaoCarro situacao, int tolerancia) {
-        long diasIntervalo = ChronoUnit.DAYS.between(situacao.dataReferencia(), situacao.proximaData());
-        return situacao.proximaData().plusDays(diasIntervalo * tolerancia / 100);
+        long diasIntervalo = ChronoUnit.DAYS.between(situacao.getDataReferencia(), situacao.getProximaData());
+        return situacao.getProximaData().plusDays(diasIntervalo * tolerancia / 100);
     }
 
     /**
@@ -446,8 +451,8 @@ public class ManutencaoModel extends ModeloBase {
      * @return descrição do limite de adiamento, em data e quilometragem
      */
     private String limiteTolerado(SituacaoRevisaoCarro situacao, int intervaloKm, int tolerancia) {
-        int kmLimite = situacao.proximoKm() + intervaloKm * tolerancia / 100;
-        if (situacao.proximaData() == null) {
+        int kmLimite = situacao.getProximoKm() + intervaloKm * tolerancia / 100;
+        if (situacao.getProximaData() == null) {
             return kmLimite + " km";
         }
         return this.dataLimiteTolerada(situacao, tolerancia).format(DATA) + " ou " + kmLimite + " km";

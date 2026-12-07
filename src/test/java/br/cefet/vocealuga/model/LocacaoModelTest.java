@@ -11,18 +11,21 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import br.cefet.vocealuga.model.entity.Carro;
-import br.cefet.vocealuga.model.entity.CartaoCredito;
-import br.cefet.vocealuga.model.entity.Cliente;
-import br.cefet.vocealuga.model.entity.Contrato;
-import br.cefet.vocealuga.model.entity.Filial;
-import br.cefet.vocealuga.model.entity.GrupoCarro;
-import br.cefet.vocealuga.model.entity.Habilitacao;
-import br.cefet.vocealuga.model.entity.ListaNegra;
-import br.cefet.vocealuga.model.entity.Locacao;
-import br.cefet.vocealuga.model.entity.ModeloCarro;
-import br.cefet.vocealuga.model.entity.enums.StatusContrato;
-import br.cefet.vocealuga.model.entity.enums.StatusLocacao;
+import br.cefet.vocealuga.model.dto.admin.Filial;
+import br.cefet.vocealuga.model.dto.customer.CartaoCredito;
+import br.cefet.vocealuga.model.dto.customer.Cliente;
+import br.cefet.vocealuga.model.dto.customer.Habilitacao;
+import br.cefet.vocealuga.model.dto.customer.ListaNegra;
+import br.cefet.vocealuga.model.dto.enums.StatusContrato;
+import br.cefet.vocealuga.model.dto.enums.StatusLocacao;
+import br.cefet.vocealuga.model.dto.fleet.Carro;
+import br.cefet.vocealuga.model.dto.fleet.GrupoCarro;
+import br.cefet.vocealuga.model.dto.fleet.ModeloCarro;
+import br.cefet.vocealuga.model.dto.operation.CarroDisponivel;
+import br.cefet.vocealuga.model.dto.operation.DadosLocacaoImediata;
+import br.cefet.vocealuga.model.dto.rental.Contrato;
+import br.cefet.vocealuga.model.dto.rental.Locacao;
+import br.cefet.vocealuga.model.shared.RegraNegocioException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -115,7 +118,7 @@ class LocacaoModelTest {
      * @return dados válidos de locação imediata do cliente 10 no grupo 1
      */
     private DadosLocacaoImediata dados() {
-        return new DadosLocacaoImediata(10L, null, null, 1L, DEVOLUCAO, 5L);
+        return new DadosLocacaoImediata(10L, null, 1L, DEVOLUCAO, 5L);
     }
 
     /**
@@ -178,7 +181,7 @@ class LocacaoModelTest {
     @Test
     @DisplayName("CT-LOC-04: recusa cliente não cadastrado")
     void recusaClienteNaoCadastrado() {
-        DadosLocacaoImediata dados = new DadosLocacaoImediata(99L, null, null, 1L, DEVOLUCAO, 5L);
+        DadosLocacaoImediata dados = new DadosLocacaoImediata(99L, null, 1L, DEVOLUCAO, 5L);
 
         RegraNegocioException erro = assertThrows(RegraNegocioException.class, () -> model.registrarLocacaoImediata(dados));
 
@@ -233,7 +236,7 @@ class LocacaoModelTest {
     @Test
     @DisplayName("CT-LOC-08: recusa devolução prevista anterior ao momento da retirada")
     void recusaPeriodoInvalido() {
-        DadosLocacaoImediata dados = new DadosLocacaoImediata(10L, null, null, 1L, Cenario.AGORA.minusHours(1), 5L);
+        DadosLocacaoImediata dados = new DadosLocacaoImediata(10L, null, 1L, Cenario.AGORA.minusHours(1), 5L);
 
         RegraNegocioException erro = assertThrows(RegraNegocioException.class, () -> model.registrarLocacaoImediata(dados));
 
@@ -289,7 +292,7 @@ class LocacaoModelTest {
         alheio.setId(6L);
         alheio.setClienteId(20L);
         when(cenario.cartaoCreditoDAO.buscarPorId(6L)).thenReturn(Optional.of(alheio));
-        DadosLocacaoImediata dados = new DadosLocacaoImediata(10L, null, null, 1L, DEVOLUCAO, 6L);
+        DadosLocacaoImediata dados = new DadosLocacaoImediata(10L, null, 1L, DEVOLUCAO, 6L);
 
         RegraNegocioException erro = assertThrows(RegraNegocioException.class, () -> model.registrarLocacaoImediata(dados));
 
@@ -312,26 +315,20 @@ class LocacaoModelTest {
         List<CarroDisponivel> livres = model.simularDisponibilidade(null, 1L, DEVOLUCAO);
 
         assertEquals(2, livres.size());
-        assertEquals(2L, livres.get(0).carro().getId());
-        assertEquals("Onix", livres.get(0).modelo());
+        assertEquals(2L, livres.get(0).getCarro().getId());
+        assertEquals("Onix", livres.get(0).getModelo());
     }
 
     /**
-     * Usa a filial de devolução informada quando diferente da retirada.
+     * A filial de devolução prevista é a filial de retirada; o cliente escolhe onde devolver só na devolução.
      */
     @Test
-    @DisplayName("CT-LOC-14: usa a filial de devolução informada quando diferente da retirada")
-    void usaFilialDeDevolucaoInformada() {
-        Filial outra = new Filial();
-        outra.setId(2L);
-        outra.setNome("Aeroporto");
-        outra.setPais("Brasil");
-        outra.setAtiva(true);
-        when(cenario.filialDAO.buscarPorId(2L)).thenReturn(Optional.of(outra));
+    @DisplayName("CT-LOC-14: a filial de devolução prevista é a filial de retirada")
+    void devolucaoPrevistaNaFilialDeRetirada() {
         when(cenario.carroDAO.listarLivres(1L, 1L, Cenario.AGORA, DEVOLUCAO)).thenReturn(List.of(carro(1L, 100)));
 
-        Locacao locacao = model.registrarLocacaoImediata(new DadosLocacaoImediata(10L, 1L, 2L, 1L, DEVOLUCAO, 5L));
+        Locacao locacao = model.registrarLocacaoImediata(new DadosLocacaoImediata(10L, 1L, 1L, DEVOLUCAO, 5L));
 
-        assertEquals(2L, locacao.getFilialDevolucaoPrevistaId());
+        assertEquals(1L, locacao.getFilialDevolucaoPrevistaId());
     }
 }

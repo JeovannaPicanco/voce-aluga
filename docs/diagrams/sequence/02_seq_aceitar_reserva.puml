@@ -1,0 +1,63 @@
+@startuml
+title Diagrama de Sequência — 3.2 Aceitar Reserva
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam responseMessageBelowArrow true
+autonumber
+hide footbox
+
+actor "Agente de locação" as agente
+boundary "reserva.fxml\n(View)" as view
+control "ReservaController" as ctrl
+entity "ReservaModel" as model
+participant "ClienteDAO\nListaNegraDAO\nLocacaoDAO" as daosc
+participant "FilialGrupoCotaDAO\nReservaDAO\nLocacaoDAO" as daosf
+participant "ReservaDAO" as dao
+database "MySQL" as bd
+
+== Registro ==
+agente -> view : informa cliente, filial, período,\ngrupo/modelo e clica em "Registrar"
+view -> ctrl : registrar() (onAction)
+ctrl -> model : registrar(dados)
+activate model
+model -> daosc : buscarPorId(cliente)\nbuscarAtivaPorCliente(cliente)\nexisteLocacaoDoClienteNoPeriodo(...)
+daosc -> bd : SELECT
+daosc --> model : resultados
+model -> model : validarPeriodo(retirada, devolução)\ndefinirGrupo(grupo, modelo)
+model -> daosf : consultarCapacidade(filial, grupo, dia):\nbuscar cota, contar reservas e locações
+daosf -> bd : SELECT
+daosf --> model : CapacidadeFilial
+alt cliente sem cadastro, na lista negra, com outro carro,\nperíodo inválido ou capacidade esgotada
+  model --> ctrl : RegraNegocioException (reserva rejeitada)
+  ctrl -> view : avisar(motivo)
+else regras atendidas
+  model -> dao : inserir(reserva PENDENTE) [transação]
+  dao -> bd : INSERT reserva
+  model -> model : auditar(REGISTRO_RESERVA)\nnotificarObservadores()
+  model -> ctrl : atualizar(model)
+  model --> ctrl : reserva
+  ctrl -> view : informar("Reserva registrada e pendente de aprovação")
+end
+deactivate model
+
+== Aprovação ==
+agente -> view : seleciona a reserva e clica em "Aprovar"
+view -> ctrl : aprovar() (onAction)
+ctrl -> model : aprovar(reservaId)
+activate model
+model -> dao : buscarPorId(reservaId)
+model -> daosc : buscarAtivaPorCliente(cliente)
+alt reserva não pendente ou cliente na lista negra
+  model --> ctrl : RegraNegocioException
+  ctrl -> view : avisar(motivo)
+else
+  model -> dao : atualizar(reserva CONFIRMADA) [transação]
+  dao -> bd : UPDATE reserva
+  model -> model : auditar(APROVACAO_RESERVA)\nnotificarObservadores()
+  model -> ctrl : atualizar(model)
+  ctrl -> view : atualiza a tabela de reservas
+end
+deactivate model
+@enduml

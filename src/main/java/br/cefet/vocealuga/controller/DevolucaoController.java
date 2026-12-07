@@ -1,12 +1,12 @@
 package br.cefet.vocealuga.controller;
 
-import br.cefet.vocealuga.model.DadosDevolucao;
 import br.cefet.vocealuga.model.DevolucaoModel;
-import br.cefet.vocealuga.model.ItemCobranca;
-import br.cefet.vocealuga.model.LocacaoEmCurso;
 import br.cefet.vocealuga.model.Modelos;
-import br.cefet.vocealuga.model.ResumoDevolucao;
-import br.cefet.vocealuga.model.entity.Filial;
+import br.cefet.vocealuga.model.dto.admin.Filial;
+import br.cefet.vocealuga.model.dto.operation.DadosDevolucao;
+import br.cefet.vocealuga.model.dto.operation.ItemCobranca;
+import br.cefet.vocealuga.model.dto.operation.LocacaoEmCurso;
+import br.cefet.vocealuga.model.dto.operation.ResumoDevolucao;
 import br.cefet.vocealuga.model.observer.Observador;
 import br.cefet.vocealuga.model.observer.Observavel;
 import java.math.BigDecimal;
@@ -107,14 +107,14 @@ public class DevolucaoController extends ControladorTela implements Observador {
      */
     @FXML
     private void initialize() {
-        coluna(this.colunaLocacao, l -> String.valueOf(l.locacao().getId()));
-        coluna(this.colunaCliente, LocacaoEmCurso::cliente);
-        coluna(this.colunaCarro, LocacaoEmCurso::carro);
-        coluna(this.colunaPrevista, l -> formatar(l.locacao().getDevolucaoPrevista()));
-        coluna(this.colunaSituacao, l -> l.atrasada() ? "Atrasada (" + l.horasAtraso() + " h)" : "No prazo");
-        coluna(this.colunaItemTipo, i -> i.tipo().toString());
-        coluna(this.colunaItemDescricao, ItemCobranca::descricao);
-        coluna(this.colunaItemValor, i -> moeda(i.valor()));
+        coluna(this.colunaLocacao, l -> String.valueOf(l.getLocacao().getId()));
+        coluna(this.colunaCliente, LocacaoEmCurso::getCliente);
+        coluna(this.colunaCarro, LocacaoEmCurso::getCarro);
+        coluna(this.colunaPrevista, l -> formatar(l.getLocacao().getDevolucaoPrevista()));
+        coluna(this.colunaSituacao, l -> l.atrasada() ? "Atrasada (" + l.getHorasAtraso() + " h)" : "No prazo");
+        coluna(this.colunaItemTipo, i -> i.getTipo().toString());
+        coluna(this.colunaItemDescricao, ItemCobranca::getDescricao);
+        coluna(this.colunaItemValor, i -> moeda(i.getValor()));
         this.campoResponsavel.disableProperty().bind(this.campoDano.selectedProperty().not());
         this.campoValorDano.disableProperty().bind(this.campoResponsavel.selectedProperty().not().or(this.campoDano.selectedProperty().not()));
         this.campoValorCombustivel.disableProperty().bind(this.campoTanqueCheio.selectedProperty());
@@ -162,7 +162,7 @@ public class DevolucaoController extends ControladorTela implements Observador {
         if (!this.exigirSelecao()) {
             return;
         }
-        if (!this.confirmar("Confirmar a devolução da locação " + this.selecionada.locacao().getId() + " e emitir a nota fiscal?")) {
+        if (!this.confirmar("Confirmar a devolução da locação " + this.selecionada.getLocacao().getId() + " e emitir a nota fiscal?")) {
             return;
         }
         this.executar(() -> {
@@ -170,8 +170,8 @@ public class DevolucaoController extends ControladorTela implements Observador {
             this.exibir(resumo);
             this.botaoPagamento.setDisable(false);
             StringBuilder mensagem = new StringBuilder("Devolução registrada. Nota fiscal ")
-                    .append(resumo.numeroNota()).append(" emitida no valor de ").append(moeda(resumo.total())).append('.');
-            resumo.avisos().forEach(aviso -> mensagem.append("\n- ").append(aviso));
+                    .append(resumo.getNumeroNota()).append(" emitida no valor de ").append(moeda(resumo.getTotal())).append('.');
+            resumo.getAvisos().forEach(aviso -> mensagem.append("\n- ").append(aviso));
             this.informar(mensagem.toString());
         });
     }
@@ -199,11 +199,11 @@ public class DevolucaoController extends ControladorTela implements Observador {
     private void selecionar(LocacaoEmCurso locacao) {
         this.selecionada = locacao;
         this.rotuloSelecionada.setText(locacao == null ? "Selecione uma locação"
-                : "Locação " + locacao.locacao().getId() + " - " + locacao.cliente() + " - " + locacao.carro());
+                : "Locação " + locacao.getLocacao().getId() + " - " + locacao.getCliente() + " - " + locacao.getCarro());
         LocalDateTime agora = LocalDateTime.now();
         campoData.setValue(agora.toLocalDate());
         campoHora.setText(agora.format(FORMATO_HORA));
-        campoKm.setText(locacao == null || locacao.locacao().getKmSaida() == null ? "" : String.valueOf(locacao.locacao().getKmSaida()));
+        campoKm.setText(locacao == null || locacao.getLocacao().getKmSaida() == null ? "" : String.valueOf(locacao.getLocacao().getKmSaida()));
         campoFilial.getItems().stream()
                 .filter(f -> locacao != null && f.getId().equals(filialSessao))
                 .findFirst()
@@ -227,7 +227,7 @@ public class DevolucaoController extends ControladorTela implements Observador {
      */
     private DadosDevolucao lerDados() {
         return new DadosDevolucao(
-                this.selecionada.locacao().getId(),
+                this.selecionada.getLocacao().getId(),
                 this.campoFilial.getValue() == null ? null : this.campoFilial.getValue().getId(),
                 this.lerDataHora(this.campoData, this.campoHora, "retorno"),
                 this.lerInteiro(this.campoKm, "quilometragem de retorno"),
@@ -260,8 +260,8 @@ public class DevolucaoController extends ControladorTela implements Observador {
      * @param resumo resultado do cálculo
      */
     private void exibir(ResumoDevolucao resumo) {
-        this.tabelaItens.setItems(FXCollections.observableArrayList(resumo.itens()));
-        this.rotuloTotal.setText("Total: " + moeda(resumo.total()));
+        this.tabelaItens.setItems(FXCollections.observableArrayList(resumo.getItens()));
+        this.rotuloTotal.setText("Total: " + moeda(resumo.getTotal()));
     }
 
     /**

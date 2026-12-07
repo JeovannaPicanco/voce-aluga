@@ -1,0 +1,47 @@
+@startuml
+title Diagrama de Atividade - Controle de Cota de Frota da Filial
+
+start
+
+partition "Sistema" {
+  :Consultar estoque de carros por grupo na filial;
+  :Consultar cota definida para o grupo;
+  :Calcular diferença entre estoque atual e cota;
+}
+
+if (Estoque está mais de 10% acima da cota?) then (Sim)
+
+  partition "Gerente da filial" {
+    :Definir redução por transferência ou venda;
+  }
+
+  partition "Sistema" {
+    :Registrar transferência ou venda;
+    :Atualizar estoque do grupo para menos de 10% acima da cota;
+  }
+
+else (Não)
+
+  if (Estoque está mais de 10% abaixo da cota?) then (Sim)
+
+    partition "Gerente da filial" {
+      :Definir aumento por transferência ou compra;
+    }
+
+    partition "Sistema" {
+      :Registrar transferência ou compra;
+      :Atualizar estoque do grupo para dentro da margem de 10% da cota;
+    }
+
+  else (Não)
+
+    partition "Sistema" {
+      :Manter estoque sem ajuste;
+    }
+
+  endif
+
+endif
+
+stop
+@enduml

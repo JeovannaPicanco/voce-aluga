@@ -1,0 +1,37 @@
+@startuml
+title Diagrama de Atividade - Programa de Fidelidade: Entrada e Acúmulo de Pontos
+
+start
+
+partition "Agente de locação" {
+  :Solicitar análise de entrada no programa de fidelidade;
+}
+
+partition "Sistema" {
+  :Consultar locações pagas do cliente no último ano;
+
+  if (Cliente possui pelo menos 4 locações pagas no último ano?) then (Sim)
+    :Registrar cliente no programa de fidelidade;
+  else (Não)
+    :Informar que cliente não atende ao critério de entrada;
+  endif
+
+  :Identificar locação paga concluída;
+
+  if (Cliente participa do programa de fidelidade?) then (Sim)
+    if (Locação foi gratuita?) then (Sim)
+      :Não gerar pontos;
+    else (Não)
+      :Gerar pontos pela locação paga;
+      :Adicionar pontos ao saldo do cliente;
+      :Registrar data de obtenção dos pontos;
+    endif
+  else (Não)
+    :Não acumular pontos no programa;
+  endif
+
+  :Expirar pontos com mais de 3 anos;
+}
+
+stop
+@enduml

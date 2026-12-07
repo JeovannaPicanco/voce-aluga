@@ -1,0 +1,35 @@
+@startuml
+title Colaboração MVC - Registrar reserva
+
+actor "Agente de locação" as agente
+boundary "reserva.fxml\n(View)" as view
+control "ReservaController\n(Controller)" as ctrl
+entity "ReservaModel\n(Model)" as model
+participant "ReservaDAO\n(Model / DAO)" as dao
+database "MySQL" as banco
+
+agente -> view : preenche e clica\n"Registrar reserva"
+view -> ctrl : registrar (onAction)
+ctrl -> ctrl : monta Reserva\n(TransferObject)
+ctrl -> model : registrar(reserva)
+activate model
+model -> dao : verificações (cliente,\nlista negra, capacidade...)
+dao -> banco : SELECT
+banco --> dao : ResultSet
+dao --> model : TransferObjects
+alt regra violada
+  model --> ctrl : RegraNegocioException
+  ctrl -> view : avisar(mensagem)
+else regras atendidas
+  model -> dao : inserir(reserva)
+  dao -> banco : INSERT
+  model -> model : notificarObservadores()
+  model -> ctrl : atualizar(origem)
+  ctrl -> model : listar reservas (getData)
+  model --> ctrl : reservas
+  ctrl -> view : atualiza tabela
+  model --> ctrl : reserva registrada
+  ctrl -> view : informar(sucesso)
+end
+deactivate model
+@enduml

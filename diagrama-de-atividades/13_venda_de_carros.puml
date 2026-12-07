@@ -1,0 +1,24 @@
+@startuml
+title Diagrama de Atividade - Venda de Carros
+
+start
+
+partition "Gerente da filial" {
+  :Solicitar análise de venda de carro;
+}
+
+partition "Sistema" {
+  :Consultar idade do carro;
+  :Consultar quilometragem do carro;
+
+  if (Carro atingiu 1 ano ou 40 mil km?) then (Sim)
+    :Registrar venda do carro;
+    :Remover carro da frota ativa;
+    :Atualizar estoque da filial;
+  else (Não)
+    :Informar que o carro não atende ao critério de venda;
+  endif
+}
+
+stop
+@enduml

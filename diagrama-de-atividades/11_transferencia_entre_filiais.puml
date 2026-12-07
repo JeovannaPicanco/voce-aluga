@@ -1,0 +1,38 @@
+@startuml
+title Diagrama de Atividade - Transferência de Carros entre Filiais
+
+start
+
+partition "Gerente da filial solicitante" {
+  :Identificar necessidade de carro para atender demanda;
+  :Solicitar consulta a outras filiais;
+}
+
+partition "Sistema" {
+  :Consultar carros disponíveis em outras filiais;
+  :Verificar grupo ou modelo necessário;
+  :Verificar se há tempo para preparar o carro antes da saída esperada;
+  :Verificar conflitos com locação, manutenção ou transferência futura;
+}
+
+if (Carro transferível encontrado?) then (Sim)
+
+  partition "Gerente da filial solicitante" {
+    :Confirmar transferência com filial de origem;
+  }
+
+  partition "Sistema" {
+    :Registrar transferência acertada;
+    :Registrar retirada do carro na filial de origem;
+    :Transferir propriedade para filial recebedora na ocasião da retirada;
+    :Atualizar localização e disponibilidade do carro;
+  }
+
+else (Não)
+  partition "Sistema" {
+    :Informar impossibilidade de transferência;
+  }
+endif
+
+stop
+@enduml

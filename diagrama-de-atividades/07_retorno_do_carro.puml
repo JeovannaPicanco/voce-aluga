@@ -1,0 +1,88 @@
+@startuml
+title Diagrama de Atividade - Retorno do Carro
+
+start
+
+partition "Cliente" {
+  :Retornar carro a uma filial;
+}
+
+partition "Agente de locação" {
+  :Acessar locação ativa;
+}
+
+partition "Sistema" {
+  :Verificar locação ativa;
+}
+
+if (Locação ativa encontrada?) then (Sim)
+
+  partition "Agente de locação" {
+    :Registrar data, hora e filial de retorno;
+    :Registrar quilometragem de retorno;
+  }
+
+  partition "Sistema" {
+    if (Carro retornou antes da data prevista?) then (Sim)
+      :Recalcular valor usando tarifa apropriada ao período efetivo;
+    endif
+
+    if (Carro retornou com atraso?) then (Sim)
+      if (Atraso é de até 6 horas?) then (Sim)
+        :Calcular tarifa horária de atraso;
+      else (Não)
+        :Calcular cobrança de um dia inteiro;
+      endif
+    endif
+
+    if (Filial de retorno é diferente da combinada na locação?) then (Sim)
+      :Registrar taxa de retorno fora de ponto;
+    endif
+
+    if (Filial de retorno é diferente da filial locadora?) then (Sim)
+      :Transferir propriedade do carro para a filial de retorno;
+    endif
+  }
+
+  partition "Agente de locação" {
+    :Verificar desgaste e danos do carro;
+  }
+
+  partition "Sistema" {
+    if (Há desgaste ou dano com necessidade de reparo?) then (Sim)
+      :Registrar reparo a ser escalonado;
+      if (Cliente é responsável pelo dano?) then (Sim)
+        :Notificar cartão de crédito do cliente sobre cobrança pendente;
+      endif
+      :Marcar carro como indisponível para locação até reparo;
+    else (Não)
+      :Manter carro disponível, se não houver outro impedimento;
+    endif
+
+    :Calcular impostos locais no local de destino;
+    :Calcular valor final da locação;
+  }
+
+  partition "Cliente" {
+    :Escolher pagamento em dinheiro ou outro cartão de crédito;
+  }
+
+  partition "Sistema" {
+    :Registrar pagamento;
+    if (Pagamento realizado?) then (Sim)
+      :Encerrar locação;
+      :Atualizar disponibilidade do carro;
+    else (Não)
+      :Registrar problema de pagamento no histórico do cliente;
+      :Manter pendência financeira da locação;
+    endif
+  }
+
+else (Não)
+  partition "Sistema" {
+    :Informar inexistência de locação ativa;
+  }
+endif
+
+stop
+@enduml

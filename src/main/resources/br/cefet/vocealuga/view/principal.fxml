@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="br.cefet.vocealuga.controller.PrincipalController">
+    <left>
+        <ScrollPane fitToWidth="true" styleClass="menu-rolagem">
+            <VBox styleClass="menu" spacing="4">
+                <padding><Insets top="16" right="12" bottom="16" left="12"/></padding>
+                <Label text="Você Aluga" styleClass="titulo-menu"/>
+                <Label fx:id="rotuloUsuario" styleClass="usuario-menu" wrapText="true"/>
+                <Separator/>
+                <Label text="Atendimento" styleClass="secao-menu"/>
+                <Button text="Clientes" onAction="#abrirClientes" styleClass="item-menu"/>
+                <Button text="Reservas" onAction="#abrirReservas" styleClass="item-menu"/>
+                <Button text="Locação imediata" onAction="#abrirLocacaoImediata" styleClass="item-menu"/>
+                <Button text="Entrega do carro" onAction="#abrirEntrega" styleClass="item-menu"/>
+                <Button text="Devolução do carro" onAction="#abrirDevolucao" styleClass="item-menu"/>
+                <Button text="Atrasos e extensões" onAction="#abrirExtensao" styleClass="item-menu"/>
+                <Label text="Operação" styleClass="secao-menu"/>
+                <Button text="Manutenção" onAction="#abrirManutencao" styleClass="item-menu"/>
+                <Button text="Financeiro" onAction="#abrirFinanceiro" styleClass="item-menu"/>
+                <Button text="Fidelidade" onAction="#abrirFidelidade" styleClass="item-menu"/>
+                <VBox fx:id="menuGerente" spacing="4">
+                    <Label text="Gerência" styleClass="secao-menu"/>
+                    <Button text="Lista negra" onAction="#abrirListaNegra" styleClass="item-menu"/>
+                    <Button text="Frota" onAction="#abrirFrota" styleClass="item-menu"/>
+                    <Button text="Rotinas" onAction="#abrirRotinas" styleClass="item-menu"/>
+                    <Button text="Cadastros" onAction="#abrirCadastros" styleClass="item-menu"/>
+                </VBox>
+                <Region VBox.vgrow="ALWAYS"/>
+                <Separator/>
+                <Button text="Sair" onAction="#sair" styleClass="item-menu"/>
+            </VBox>
+        </ScrollPane>
+    </left>
+    <center>
+        <VBox alignment="CENTER" styleClass="conteudo">
+            <Label text="Selecione uma opção no menu." styleClass="subtitulo"/>
+        </VBox>
+    </center>
+</BorderPane>

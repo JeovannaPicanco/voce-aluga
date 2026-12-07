@@ -1,0 +1,106 @@
+.root {
+    -fx-font-family: "System";
+    -fx-font-size: 13px;
+    -fx-background-color: #f4f6f8;
+}
+
+.tela-login {
+    -fx-background-color: #ffffff;
+}
+
+.titulo-login {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f4e79;
+}
+
+.subtitulo {
+    -fx-text-fill: #5f6b76;
+}
+
+.menu-rolagem, .menu-rolagem > .viewport {
+    -fx-background-color: #1f4e79;
+}
+
+.menu {
+    -fx-background-color: #1f4e79;
+    -fx-pref-width: 210px;
+}
+
+.titulo-menu {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ffffff;
+}
+
+.usuario-menu {
+    -fx-text-fill: #c9d8e8;
+    -fx-padding: 4 0 8 0;
+}
+
+.secao-menu {
+    -fx-text-fill: #9fb8d1;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 12 0 2 0;
+}
+
+.item-menu {
+    -fx-background-color: transparent;
+    -fx-text-fill: #ffffff;
+    -fx-alignment: center-left;
+    -fx-max-width: infinity;
+    -fx-cursor: hand;
+}
+
+.item-menu:hover {
+    -fx-background-color: #2d6aa3;
+}
+
+.conteudo {
+    -fx-padding: 16;
+}
+
+.titulo-tela {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f4e79;
+}
+
+.titulo-secao {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #33414e;
+}
+
+.painel {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 6;
+    -fx-border-color: #dde3e9;
+    -fx-border-radius: 6;
+    -fx-padding: 12;
+}
+
+.botao-primario {
+    -fx-background-color: #1f4e79;
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: bold;
+}
+
+.botao-primario:hover {
+    -fx-background-color: #2d6aa3;
+}
+
+.botao-perigo {
+    -fx-background-color: #b23b3b;
+    -fx-text-fill: #ffffff;
+}
+
+.texto-relatorio {
+    -fx-font-family: "Monospaced";
+}
+
+.destaque {
+    -fx-font-weight: bold;
+    -fx-text-fill: #1f4e79;
+}

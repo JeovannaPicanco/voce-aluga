@@ -1,0 +1,97 @@
+package br.cefet.vocealuga.model.entity;
+
+import java.util.Objects;
+
+/**
+ * Modelo de veículo pertencente a exatamente um grupo.
+ * <p>
+ * TransferObject correspondente à tabela {@code modelo_carro}.
+ */
+public class ModeloCarro {
+
+    /** Identificador da linha. */
+    private Long id;
+    /** Grupo do modelo. */
+    private Long grupoCarroId;
+    /** Marca e modelo. */
+    private String nome;
+    /** Indica se o modelo consta da lista autorizada para compra. */
+    private Boolean compraAutorizada;
+
+    /**
+     * @return identificador da linha
+     */
+    public Long getId() {
+        return id;
+    }
+
+    /**
+     * @param id identificador da linha
+     */
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    /**
+     * @return grupo do modelo
+     */
+    public Long getGrupoCarroId() {
+        return grupoCarroId;
+    }
+
+    /**
+     * @param grupoCarroId grupo do modelo
+     */
+    public void setGrupoCarroId(Long grupoCarroId) {
+        this.grupoCarroId = grupoCarroId;
+    }
+
+    /**
+     * @return marca e modelo
+     */
+    public String getNome() {
+        return nome;
+    }
+
+    /**
+     * @param nome marca e modelo
+     */
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+
+    /**
+     * @return indica se o modelo consta da lista autorizada para compra
+     */
+    public Boolean getCompraAutorizada() {
+        return compraAutorizada;
+    }
+
+    /**
+     * @param compraAutorizada indica se o modelo consta da lista autorizada para compra
+     */
+    public void setCompraAutorizada(Boolean compraAutorizada) {
+        this.compraAutorizada = compraAutorizada;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof ModeloCarro outro)) {
+            return false;
+        }
+        return Objects.equals(id, outro.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+
+    @Override
+    public String toString() {
+        return nome;
+    }
+}

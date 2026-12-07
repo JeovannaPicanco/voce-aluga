@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="br.cefet.vocealuga.controller.ClienteController"
+      spacing="12" styleClass="conteudo">
+    <Label text="Clientes" styleClass="titulo-tela"/>
+    <HBox spacing="12" VBox.vgrow="ALWAYS">
+        <VBox spacing="8" prefWidth="420" styleClass="painel">
+            <HBox spacing="8">
+                <TextField fx:id="campoPesquisa" promptText="Nome ou CPF" onAction="#pesquisar" HBox.hgrow="ALWAYS"/>
+                <Button text="Pesquisar" onAction="#pesquisar"/>
+                <Button text="Novo" onAction="#novo" styleClass="botao-primario"/>
+            </HBox>
+            <TableView fx:id="tabelaClientes" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colunaNome" text="Nome" prefWidth="200"/>
+                    <TableColumn fx:id="colunaCpf" text="CPF" prefWidth="100"/>
+                    <TableColumn fx:id="colunaNascimento" text="Nascimento" prefWidth="90"/>
+                </columns>
+            </TableView>
+        </VBox>
+        <VBox spacing="8" HBox.hgrow="ALWAYS" styleClass="painel">
+            <Label fx:id="rotuloSelecionado" styleClass="titulo-secao"/>
+            <TabPane fx:id="abas" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+                <Tab text="Dados">
+                    <GridPane hgap="8" vgap="8">
+                        <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="130"/>
+                            <ColumnConstraints hgrow="ALWAYS"/>
+                        </columnConstraints>
+                        <Label text="Nome *" GridPane.rowIndex="0"/>
+                        <TextField fx:id="campoNome" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                        <Label text="CPF" GridPane.rowIndex="1"/>
+                        <TextField fx:id="campoCpf" promptText="Somente números" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                        <Label text="Nascimento *" GridPane.rowIndex="2"/>
+                        <DatePicker fx:id="campoNascimento" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                        <Label text="E-mail" GridPane.rowIndex="3"/>
+                        <TextField fx:id="campoEmail" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                        <Label text="Telefone" GridPane.rowIndex="4"/>
+                        <TextField fx:id="campoTelefone" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                        <Button text="Salvar" onAction="#salvar" styleClass="botao-primario" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                    </GridPane>
+                </Tab>
+                <Tab text="Habilitações">
+                    <VBox spacing="8">
+                        <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+                        <TableView fx:id="tabelaHabilitacoes" prefHeight="180">
+                            <columns>
+                                <TableColumn fx:id="colunaHabNumero" text="Número" prefWidth="140"/>
+                                <TableColumn fx:id="colunaHabPais" text="País" prefWidth="100"/>
+                                <TableColumn fx:id="colunaHabPrimeira" text="1ª habilitação" prefWidth="110"/>
+                                <TableColumn fx:id="colunaHabValidade" text="Validade" prefWidth="100"/>
+                            </columns>
+                        </TableView>
+                        <HBox spacing="8">
+                            <TextField fx:id="campoHabNumero" promptText="Número"/>
+                            <TextField fx:id="campoHabCategoria" promptText="Categoria" prefWidth="80"/>
+                            <TextField fx:id="campoHabPais" promptText="País emissor" text="Brasil"/>
+                        </HBox>
+                        <HBox spacing="8">
+                            <DatePicker fx:id="campoHabPrimeira" promptText="1ª habilitação"/>
+                            <DatePicker fx:id="campoHabValidade" promptText="Validade"/>
+                            <Button text="Adicionar" onAction="#adicionarHabilitacao" styleClass="botao-primario"/>
+                        </HBox>
+                    </VBox>
+                </Tab>
+                <Tab text="Cartões">
+                    <VBox spacing="8">
+                        <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+                        <TableView fx:id="tabelaCartoes" prefHeight="180">
+                            <columns>
+                                <TableColumn fx:id="colunaCartao" text="Cartão" prefWidth="200"/>
+                                <TableColumn fx:id="colunaCartaoValidade" text="Validade" prefWidth="100"/>
+                            </columns>
+                        </TableView>
+                        <Label text="O sistema guarda apenas o token do provedor e os quatro últimos dígitos." styleClass="subtitulo"/>
+                        <HBox spacing="8">
+                            <TextField fx:id="campoCartaoToken" promptText="Token do provedor" HBox.hgrow="ALWAYS"/>
+                            <TextField fx:id="campoCartaoFinal" promptText="Final" prefWidth="70"/>
+                            <TextField fx:id="campoCartaoBandeira" promptText="Bandeira" prefWidth="100"/>
+                        </HBox>
+                        <HBox spacing="8">
+                            <TextField fx:id="campoCartaoMes" promptText="Mês" prefWidth="60"/>
+                            <TextField fx:id="campoCartaoAno" promptText="Ano" prefWidth="80"/>
+                            <Button text="Adicionar" onAction="#adicionarCartao" styleClass="botao-primario"/>
+                        </HBox>
+                    </VBox>
+                </Tab>
+                <Tab text="Seguros">
+                    <VBox spacing="8">
+                        <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+                        <TableView fx:id="tabelaSeguros" prefHeight="180">
+                            <columns>
+                                <TableColumn fx:id="colunaSeguradora" text="Seguradora" prefWidth="150"/>
+                                <TableColumn fx:id="colunaApolice" text="Apólice" prefWidth="120"/>
+                                <TableColumn fx:id="colunaPaises" text="Países" prefWidth="150"/>
+                                <TableColumn fx:id="colunaSeguroValidade" text="Validade" prefWidth="100"/>
+                            </columns>
+                        </TableView>
+                        <HBox spacing="8">
+                            <TextField fx:id="campoSeguradora" promptText="Seguradora"/>
+                            <TextField fx:id="campoApolice" promptText="Nº da apólice"/>
+                            <TextField fx:id="campoPaises" promptText="Países cobertos" text="Brasil"/>
+                        </HBox>
+                        <HBox spacing="8">
+                            <DatePicker fx:id="campoSeguroValidade" promptText="Validade"/>
+                            <Button text="Adicionar" onAction="#adicionarSeguro" styleClass="botao-primario"/>
+                        </HBox>
+                    </VBox>
+                </Tab>
+                <Tab text="Ocorrências">
+                    <VBox spacing="8">
+                        <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+                        <Label text="Registrar acidente, problema de pagamento ou outra ocorrência no histórico."/>
+                        <HBox spacing="8">
+                            <ComboBox fx:id="campoOcorrenciaTipo" promptText="Tipo"/>
+                            <TextField fx:id="campoOcorrenciaLocacao" promptText="Nº da locação (opcional)"/>
+                        </HBox>
+                        <TextArea fx:id="campoOcorrenciaDescricao" promptText="Descrição" prefRowCount="4" wrapText="true"/>
+                        <Button text="Registrar ocorrência" onAction="#registrarOcorrencia" styleClass="botao-primario"/>
+                    </VBox>
+                </Tab>
+                <Tab text="Histórico">
+                    <TextArea fx:id="textoHistorico" editable="false" wrapText="true" styleClass="texto-relatorio"/>
+                </Tab>
+            </TabPane>
+        </VBox>
+    </HBox>
+</VBox>

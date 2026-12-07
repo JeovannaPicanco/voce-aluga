@@ -1,0 +1,110 @@
+@startuml
+title Modelagem Arquitetural MVC - Você Aluga
+
+skinparam shadowing false
+allowmixing
+skinparam classAttributeIconSize 0
+left to right direction
+
+package "View" <<Rectangle>> {
+  class "reserva.fxml" as ReservaView <<FXML>>
+  class "devolucao.fxml" as DevolucaoView <<FXML>>
+  class "... demais telas" as OutrasViews <<FXML>>
+}
+
+package "Controller" <<Rectangle>> {
+  abstract class ControladorTela {
+    # executar(acao) : boolean
+    # informar(mensagem)
+    # avisar(mensagem)
+    + aoSair()
+  }
+  class Navegador {
+    + abrirLogin()
+    + abrirPrincipal()
+    + exibir(fxml)
+  }
+  class ReservaController
+  class DevolucaoController
+  ControladorTela <|-- ReservaController
+  ControladorTela <|-- DevolucaoController
+}
+
+package "Model" <<Rectangle>> {
+  package observer {
+    abstract class Observavel {
+      + adicionarObservador(o)
+      + removerObservador(o)
+      # notificarObservadores()
+    }
+    interface Observador {
+      + atualizar(origem)
+    }
+  }
+  abstract class ModeloBase {
+    # daos : DAOFactory
+    # relogio : Clock
+    # sessao : Sessao
+    # emTransacao(operacao)
+    # auditar(...)
+    # exigirGerente(operacao)
+  }
+  class Modelos
+  class ReservaModel {
+    + registrar(reserva)
+    + aprovar(reservaId)
+    + consultarCapacidade(...)
+  }
+  class DevolucaoModel {
+    + registrarDevolucao(dados)
+  }
+  class CalculoTarifaModel
+  package entity {
+    class Reserva <<TransferObject>>
+    class Locacao <<TransferObject>>
+  }
+  package dao {
+    interface ReservaDAO {
+      + inserir(r) : Long
+      + buscarPorId(id)
+      + atualizar(r)
+      + excluir(id)
+    }
+    interface Transacao
+    package mysql {
+      class ReservaDAOMySQL
+      abstract class DAOMySQL
+    }
+  }
+  package factory {
+    abstract class DAOFactory
+    class MySQLDAOFactory
+    class ConnectionFactory
+  }
+  Observavel <|-- ModeloBase
+  ModeloBase <|-- ReservaModel
+  ModeloBase <|-- DevolucaoModel
+  ModeloBase <|-- CalculoTarifaModel
+  DevolucaoModel --> CalculoTarifaModel
+  Modelos o-- ReservaModel
+  Modelos o-- DevolucaoModel
+  ModeloBase --> DAOFactory
+  DAOFactory <|-- MySQLDAOFactory
+  MySQLDAOFactory ..> ReservaDAOMySQL : cria
+  ReservaDAO <|.. ReservaDAOMySQL
+  DAOMySQL <|-- ReservaDAOMySQL
+  DAOMySQL ..> ConnectionFactory : obtém conexão
+  ReservaDAO ..> Reserva : cria/recebe
+  ReservaModel ..> ReservaDAO
+}
+
+database MySQL
+
+ReservaView ..> ReservaController : envia estímulos\n(onAction)
+ReservaController --> ReservaModel : altera estado
+ReservaController ..|> Observador
+ReservaModel ..> Observador : notifica alteração
+ReservaController ..> ReservaView : atualiza / seleciona a visão
+Navegador ..> ReservaView : carrega FXML
+ConnectionFactory ..> MySQL : JDBC
+@enduml

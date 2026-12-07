@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="br.cefet.vocealuga.controller.ExtensaoController"
+      spacing="12" styleClass="conteudo">
+    <Label text="Extensão e atraso" styleClass="titulo-tela"/>
+    <HBox spacing="12" VBox.vgrow="ALWAYS">
+        <VBox spacing="8" prefWidth="560" styleClass="painel">
+            <HBox spacing="12">
+                <Label text="Locações em andamento" styleClass="titulo-secao"/>
+                <CheckBox fx:id="campoSomenteAtrasadas" text="Somente atrasadas" onAction="#filtrar"/>
+            </HBox>
+            <TableView fx:id="tabelaLocacoes" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colunaLocacao" text="Nº" prefWidth="50"/>
+                    <TableColumn fx:id="colunaCliente" text="Cliente" prefWidth="160"/>
+                    <TableColumn fx:id="colunaCarro" text="Carro" prefWidth="90"/>
+                    <TableColumn fx:id="colunaPrevista" text="Devolução prevista" prefWidth="130"/>
+                    <TableColumn fx:id="colunaAtraso" text="Atraso" prefWidth="100"/>
+                </columns>
+            </TableView>
+        </VBox>
+        <VBox spacing="8" styleClass="painel" HBox.hgrow="ALWAYS">
+            <Label fx:id="rotuloSelecionada" styleClass="titulo-secao"/>
+            <Label text="Pedido de extensão por telefone" styleClass="titulo-secao"/>
+            <Label text="Recusado se o carro tiver manutenção programada ou outra reserva no período." styleClass="subtitulo"/>
+            <HBox spacing="8">
+                <DatePicker fx:id="campoNovaData" promptText="Nova devolução"/>
+                <TextField fx:id="campoNovaHora" promptText="HH:mm" prefWidth="70"/>
+                <Button text="Registrar pedido" onAction="#solicitarExtensao" styleClass="botao-primario"/>
+            </HBox>
+            <Label text="Contato com o cliente" styleClass="titulo-secao"/>
+            <TextArea fx:id="campoContato" promptText="Resumo do contato" prefRowCount="3" wrapText="true"/>
+            <HBox spacing="8">
+                <Button text="Registrar contato" onAction="#registrarContato"/>
+                <Button fx:id="botaoAcionamento" text="Registrar acionamento de seguradora e polícia"
+                        onAction="#registrarAcionamento" styleClass="botao-perigo"/>
+            </HBox>
+            <Label text="Pedidos de extensão da locação" styleClass="titulo-secao"/>
+            <TableView fx:id="tabelaSolicitacoes" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colunaSolData" text="Pedido em" prefWidth="120"/>
+                    <TableColumn fx:id="colunaSolAnterior" text="Prazo anterior" prefWidth="120"/>
+                    <TableColumn fx:id="colunaSolPedida" text="Prazo pedido" prefWidth="120"/>
+                    <TableColumn fx:id="colunaSolStatus" text="Situação" prefWidth="90"/>
+                    <TableColumn fx:id="colunaSolMotivo" text="Motivo da recusa" prefWidth="260"/>
+                </columns>
+            </TableView>
+        </VBox>
+    </HBox>
+</VBox>

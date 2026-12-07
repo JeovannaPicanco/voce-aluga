@@ -1,0 +1,55 @@
+@startuml
+title Diagrama de Atividade - Aceitação de Reserva
+
+start
+
+partition "Agente de locação" {
+  :Receber pedido de reserva;
+  :Informar cliente, filial locadora, período da locação e modelo ou grupo desejado;
+}
+
+partition "Sistema" {
+  :Verificar cadastro do cliente;
+  if (Cliente cadastrado?) then (Sim)
+
+    :Verificar lista negra;
+    if (Cliente consta na lista negra?) then (Sim)
+      :Rejeitar pedido de reserva;
+    else (Não)
+
+      :Verificar se cliente já está de posse de outro carro no período;
+      if (Cliente já possui carro alugado no período?) then (Sim)
+        :Rejeitar pedido de reserva;
+      else (Não)
+
+        :Validar período da locação;
+        if (Período válido?) then (Sim)
+
+          if (Modelo ou grupo foi informado?) then (Sim)
+            :Manter modelo ou grupo solicitado;
+          else (Não)
+            :Definir grupo A como padrão;
+          endif
+
+          :Consultar capacidade da filial locadora no dia da locação;
+          if (Capacidade da filial disponível?) then (Sim)
+            :Registrar reserva aceita;
+            :Marcar reserva como pendente de alocação;
+            :Confirmar aceitação da reserva;
+          else (Não)
+            :Rejeitar reserva por capacidade excedida;
+          endif
+
+        else (Não)
+          :Rejeitar pedido por período inválido;
+        endif
+      endif
+    endif
+
+  else (Não)
+    :Informar necessidade de cadastro prévio do cliente;
+  endif
+}
+
+stop
+@enduml

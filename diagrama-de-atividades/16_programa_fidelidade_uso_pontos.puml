@@ -1,0 +1,43 @@
+@startuml
+title Diagrama de Atividade - Programa de Fidelidade: Uso de Pontos
+
+start
+
+partition "Cliente" {
+  :Solicitar uso de pontos em uma locação;
+}
+
+partition "Sistema" {
+  :Verificar participação do cliente no programa de fidelidade;
+  :Verificar saldo de pontos válidos;
+
+  if (Cliente possui pontos válidos?) then (Sim)
+
+    :Verificar se a locação será gratuita por pontos;
+
+    if (Locação será gratuita?) then (Sim)
+      :Verificar antecedência da reserva;
+
+      if (Reserva feita com pelo menos 14 dias de antecedência?) then (Sim)
+        :Aplicar pontos ao custo básico da locação;
+        :Calcular extras, seguro, combustível e impostos separadamente;
+        :Exigir pagamento dos valores extras em dinheiro ou cartão;
+        :Registrar uso dos pontos;
+      else (Não)
+        :Recusar locação gratuita por falta de antecedência;
+      endif
+
+    else (Não)
+      :Aplicar pontos ao custo básico da locação;
+      :Calcular extras, seguro, combustível e impostos separadamente;
+      :Exigir pagamento dos valores extras em dinheiro ou cartão;
+      :Registrar uso dos pontos;
+    endif
+
+  else (Não)
+    :Recusar uso por ausência de pontos válidos;
+  endif
+}
+
+stop
+@enduml

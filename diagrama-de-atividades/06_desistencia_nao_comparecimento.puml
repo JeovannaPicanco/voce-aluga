@@ -1,0 +1,44 @@
+@startuml
+title Diagrama de Atividade - Desistência ou Não Comparecimento na Retirada
+
+start
+
+partition "Sistema" {
+  :Monitorar horário especificado para coleta do carro;
+}
+
+if (Locatário não apareceu após 90 minutos?) then (Sim)
+
+  partition "Sistema" {
+    :Verificar se a locação foi garantida por cartão de crédito;
+  }
+
+  if (Locação garantida por cartão de crédito?) then (Sim)
+
+    if (Carro não foi recolhido até o final do dia?) then (Sim)
+      partition "Sistema" {
+        :Cobrar um dia de aluguel do locatário;
+        :Liberar carro para uso no próximo dia;
+        :Registrar ocorrência de não retirada;
+      }
+    else (Não)
+      partition "Sistema" {
+        :Manter carro reservado até o final do dia;
+      }
+    endif
+
+  else (Não)
+    partition "Sistema" {
+      :Liberar carro para locação imediata;
+      :Registrar ocorrência de não comparecimento;
+    }
+  endif
+
+else (Não)
+  partition "Sistema" {
+    :Manter reserva aguardando retirada;
+  }
+endif
+
+stop
+@enduml

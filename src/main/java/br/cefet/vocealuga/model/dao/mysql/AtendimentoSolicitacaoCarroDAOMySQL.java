@@ -1,0 +1,57 @@
+package br.cefet.vocealuga.model.dao.mysql;
+
+import br.cefet.vocealuga.model.dao.AtendimentoSolicitacaoCarroDAO;
+import br.cefet.vocealuga.model.entity.AtendimentoSolicitacaoCarro;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Implementação JDBC de {@link AtendimentoSolicitacaoCarroDAO} para MySQL.
+ */
+public class AtendimentoSolicitacaoCarroDAOMySQL extends DAOMySQL implements AtendimentoSolicitacaoCarroDAO {
+
+    /** Consulta base com todas as colunas da tabela. */
+    private static final String SELECT = "SELECT solicitacao_carro_id, transferencia_carro_id FROM atendimento_solicitacao_carro";
+
+    @Override
+    public void inserir(AtendimentoSolicitacaoCarro atendimentoSolicitacaoCarro) {
+        executar("INSERT INTO atendimento_solicitacao_carro (solicitacao_carro_id, transferencia_carro_id) VALUES (?, ?)",
+                atendimentoSolicitacaoCarro.getSolicitacaoCarroId(), atendimentoSolicitacaoCarro.getTransferenciaCarroId());
+    }
+
+    @Override
+    public Optional<AtendimentoSolicitacaoCarro> buscar(Long solicitacaoCarroId, Long transferenciaCarroId) {
+        return consultarUm(SELECT + " WHERE solicitacao_carro_id = ? AND transferencia_carro_id = ?", this::mapear, solicitacaoCarroId, transferenciaCarroId);
+    }
+
+    @Override
+    public List<AtendimentoSolicitacaoCarro> listarTodos() {
+        return consultar(SELECT, this::mapear);
+    }
+
+    @Override
+    public List<AtendimentoSolicitacaoCarro> listarPorSolicitacaoCarroId(Long solicitacaoCarroId) {
+        return consultar(SELECT + " WHERE solicitacao_carro_id = ?", this::mapear, solicitacaoCarroId);
+    }
+
+    @Override
+    public void excluir(Long solicitacaoCarroId, Long transferenciaCarroId) {
+        executar("DELETE FROM atendimento_solicitacao_carro WHERE solicitacao_carro_id = ? AND transferencia_carro_id = ?", solicitacaoCarroId, transferenciaCarroId);
+    }
+
+    /**
+     * Converte a linha corrente do resultado em um {@link AtendimentoSolicitacaoCarro}.
+     *
+     * @param rs resultado posicionado na linha
+     * @return objeto preenchido
+     * @throws SQLException se uma coluna não puder ser lida
+     */
+    AtendimentoSolicitacaoCarro mapear(ResultSet rs) throws SQLException {
+        AtendimentoSolicitacaoCarro atendimentoSolicitacaoCarro = new AtendimentoSolicitacaoCarro();
+        atendimentoSolicitacaoCarro.setSolicitacaoCarroId(lerLong(rs, "solicitacao_carro_id"));
+        atendimentoSolicitacaoCarro.setTransferenciaCarroId(lerLong(rs, "transferencia_carro_id"));
+        return atendimentoSolicitacaoCarro;
+    }
+}

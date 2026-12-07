@@ -1,0 +1,49 @@
+@startuml
+title Diagrama de Atividade - Agendamento de Serviço de Manutenção
+
+start
+
+partition "Agente de locação" {
+  :Solicitar agendamento de manutenção;
+  :Informar carro, estação de serviço e data ou período;
+}
+
+partition "Sistema" {
+  :Consultar carro informado;
+
+  if (Carro existe?) then (Sim)
+
+    :Consultar disponibilidade da estação de serviço no dia;
+
+    if (Estação disponível no dia?) then (Sim)
+
+      :Consultar manutenções já agendadas para o carro no mesmo dia;
+
+      if (Carro sem outra manutenção no mesmo dia?) then (Sim)
+
+        :Registrar manutenção;
+        :Bloquear carro durante todos os dias do serviço;
+        :Atualizar disponibilidade do carro;
+        :Confirmar agendamento;
+
+      else (Não)
+
+        :Recusar agendamento por conflito de manutenção do carro;
+
+      endif
+
+    else (Não)
+
+      :Recusar agendamento por indisponibilidade da estação;
+
+    endif
+
+  else (Não)
+
+    :Recusar agendamento por carro inexistente;
+
+  endif
+}
+
+stop
+@enduml

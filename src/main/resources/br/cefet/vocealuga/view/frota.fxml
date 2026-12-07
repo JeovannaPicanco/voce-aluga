@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="br.cefet.vocealuga.controller.FrotaController"
+      spacing="12" styleClass="conteudo">
+    <Label text="Frota" styleClass="titulo-tela"/>
+    <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS" styleClass="painel">
+        <Tab text="Carros">
+            <VBox spacing="8">
+                <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+                <HBox spacing="8">
+                    <ComboBox fx:id="filtroFilial" promptText="Filial"/>
+                    <ComboBox fx:id="filtroGrupo" promptText="Grupo"/>
+                    <ComboBox fx:id="filtroStatus" promptText="Situação"/>
+                    <Button text="Pesquisar" onAction="#pesquisar" styleClass="botao-primario"/>
+                    <Button text="Limpar" onAction="#limparFiltros"/>
+                </HBox>
+                <TableView fx:id="tabelaCarros" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colunaPlaca" text="Placa" prefWidth="90"/>
+                        <TableColumn fx:id="colunaModelo" text="Modelo" prefWidth="160"/>
+                        <TableColumn fx:id="colunaGrupo" text="Grupo" prefWidth="60"/>
+                        <TableColumn fx:id="colunaKm" text="Km" prefWidth="80"/>
+                        <TableColumn fx:id="colunaStatus" text="Situação" prefWidth="120"/>
+                        <TableColumn fx:id="colunaProprietaria" text="Filial proprietária" prefWidth="150"/>
+                        <TableColumn fx:id="colunaPresenca" text="Filial de presença" prefWidth="150"/>
+                    </columns>
+                </TableView>
+                <HBox spacing="8">
+                    <Button text="Tornar disponível" onAction="#tornarDisponivel"/>
+                    <Button text="Tornar indisponível" onAction="#tornarIndisponivel"/>
+                    <Button text="Analisar venda" onAction="#analisarVenda"/>
+                </HBox>
+            </VBox>
+        </Tab>
+        <Tab text="Transferências">
+            <VBox spacing="8">
+                <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+                <Label text="Solicitações de carros" styleClass="titulo-secao"/>
+                <HBox spacing="8">
+                    <ComboBox fx:id="campoSolicitacaoGrupo" promptText="Grupo"/>
+                    <TextField fx:id="campoSolicitacaoQuantidade" promptText="Quantidade" prefWidth="90"/>
+                    <TextField fx:id="campoSolicitacaoJustificativa" promptText="Justificativa" HBox.hgrow="ALWAYS"/>
+                    <Button text="Solicitar" onAction="#solicitar" styleClass="botao-primario"/>
+                    <Button text="Cancelar solicitação" onAction="#cancelarSolicitacao" styleClass="botao-perigo"/>
+                </HBox>
+                <TableView fx:id="tabelaSolicitacoes" prefHeight="160">
+                    <columns>
+                        <TableColumn fx:id="colunaSolNumero" text="Nº" prefWidth="45"/>
+                        <TableColumn fx:id="colunaSolFilial" text="Filial" prefWidth="140"/>
+                        <TableColumn fx:id="colunaSolGrupo" text="Grupo" prefWidth="60"/>
+                        <TableColumn fx:id="colunaSolQuantidade" text="Qtd." prefWidth="50"/>
+                        <TableColumn fx:id="colunaSolStatus" text="Situação" prefWidth="90"/>
+                        <TableColumn fx:id="colunaSolData" text="Solicitada em" prefWidth="120"/>
+                        <TableColumn fx:id="colunaSolJustificativa" text="Justificativa" prefWidth="260"/>
+                    </columns>
+                </TableView>
+                <Label text="Carros transferíveis de outras filiais" styleClass="titulo-secao"/>
+                <HBox spacing="8">
+                    <ComboBox fx:id="campoTransfFilial" promptText="Filial solicitante"/>
+                    <ComboBox fx:id="campoTransfGrupo" promptText="Grupo"/>
+                    <DatePicker fx:id="campoTransfData" promptText="Retirada esperada" prefWidth="140"/>
+                    <TextField fx:id="campoTransfHora" promptText="HH:mm" prefWidth="70"/>
+                    <Button text="Buscar" onAction="#buscarTransferiveis" styleClass="botao-primario"/>
+                </HBox>
+                <TableView fx:id="tabelaTransferiveis" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colunaTransfPlaca" text="Placa" prefWidth="90"/>
+                        <TableColumn fx:id="colunaTransfModelo" text="Modelo" prefWidth="160"/>
+                        <TableColumn fx:id="colunaTransfKm" text="Km" prefWidth="80"/>
+                        <TableColumn fx:id="colunaTransfFilial" text="Filial de origem" prefWidth="150"/>
+                    </columns>
+                </TableView>
+                <HBox spacing="8">
+                    <Button text="Transferir para a filial solicitante" onAction="#transferir" styleClass="botao-primario"/>
+                    <Label text="A solicitação selecionada acima é associada à transferência." styleClass="subtitulo"/>
+                </HBox>
+            </VBox>
+        </Tab>
+        <Tab text="Compra">
+            <GridPane hgap="8" vgap="8">
+                <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+                <columnConstraints>
+                    <ColumnConstraints minWidth="130"/>
+                    <ColumnConstraints prefWidth="280"/>
+                </columnConstraints>
+                <Label text="Somente modelos da lista autorizada podem ser comprados (RN31)." styleClass="subtitulo"
+                       GridPane.rowIndex="0" GridPane.columnSpan="2"/>
+                <Label text="Filial *" GridPane.rowIndex="1"/>
+                <ComboBox fx:id="campoCompraFilial" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <Label text="Modelo *" GridPane.rowIndex="2"/>
+                <ComboBox fx:id="campoCompraModelo" maxWidth="Infinity" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                <Label text="Placa *" GridPane.rowIndex="3"/>
+                <TextField fx:id="campoCompraPlaca" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                <Label text="Chassi *" GridPane.rowIndex="4"/>
+                <TextField fx:id="campoCompraChassi" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                <Label text="Valor *" GridPane.rowIndex="5"/>
+                <TextField fx:id="campoCompraValor" promptText="0,00" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                <Label text="Data da compra" GridPane.rowIndex="6"/>
+                <DatePicker fx:id="campoCompraData" promptText="Hoje" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+                <Button text="Comprar" onAction="#comprar" styleClass="botao-primario" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+            </GridPane>
+        </Tab>
+        <Tab text="Venda">
+            <VBox spacing="8">
+                <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+                <Label text="Carros com 1 ano de uso ou 40 mil km (RN32)" styleClass="titulo-secao"/>
+                <TableView fx:id="tabelaVenda" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colunaVendaPlaca" text="Placa" prefWidth="90"/>
+                        <TableColumn fx:id="colunaVendaCompra" text="Comprado em" prefWidth="110"/>
+                        <TableColumn fx:id="colunaVendaMeses" text="Meses de uso" prefWidth="100"/>
+                        <TableColumn fx:id="colunaVendaKm" text="Km" prefWidth="80"/>
+                        <TableColumn fx:id="colunaVendaStatus" text="Situação" prefWidth="120"/>
+                    </columns>
+                </TableView>
+                <HBox spacing="8">
+                    <TextField fx:id="campoVendaValor" promptText="Valor da venda"/>
+                    <DatePicker fx:id="campoVendaData" promptText="Data (hoje)"/>
+                    <Button text="Vender" onAction="#vender" styleClass="botao-primario"/>
+                </HBox>
+            </VBox>
+        </Tab>
+        <Tab text="Cotas">
+            <VBox spacing="8">
+                <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+                <HBox spacing="8">
+                    <ComboBox fx:id="campoCotaFilial" promptText="Filial"/>
+                    <Button text="Analisar" onAction="#analisarCotas" styleClass="botao-primario"/>
+                </HBox>
+                <TableView fx:id="tabelaCotas" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colunaCotaGrupo" text="Grupo" prefWidth="180"/>
+                        <TableColumn fx:id="colunaCotaCota" text="Cota" prefWidth="60"/>
+                        <TableColumn fx:id="colunaCotaEstoque" text="Estoque" prefWidth="70"/>
+                        <TableColumn fx:id="colunaCotaAjuste" text="Ajuste" prefWidth="70"/>
+                        <TableColumn fx:id="colunaCotaRecomendacao" text="Recomendação" prefWidth="320"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </Tab>
+    </TabPane>
+</VBox>

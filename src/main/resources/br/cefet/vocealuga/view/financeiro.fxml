@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="br.cefet.vocealuga.controller.FinanceiroController"
+      spacing="12" styleClass="conteudo">
+    <Label text="Financeiro" styleClass="titulo-tela"/>
+    <VBox spacing="8" styleClass="painel" VBox.vgrow="ALWAYS">
+        <Label text="Notas de locações devolvidas aguardando pagamento" styleClass="titulo-secao"/>
+        <TableView fx:id="tabelaNotas" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colunaLocacao" text="Locação" prefWidth="70"/>
+                <TableColumn fx:id="colunaNota" text="Nota" prefWidth="130"/>
+                <TableColumn fx:id="colunaCliente" text="Cliente" prefWidth="200"/>
+                <TableColumn fx:id="colunaTotal" text="Total" prefWidth="110"/>
+                <TableColumn fx:id="colunaPago" text="Pago" prefWidth="110"/>
+                <TableColumn fx:id="colunaPontos" text="Pontos" prefWidth="110"/>
+                <TableColumn fx:id="colunaSaldo" text="Saldo" prefWidth="110"/>
+            </columns>
+        </TableView>
+    </VBox>
+    <HBox spacing="12" VBox.vgrow="ALWAYS">
+        <VBox spacing="8" styleClass="painel" HBox.hgrow="ALWAYS">
+            <Label fx:id="rotuloSelecionada" styleClass="titulo-secao"/>
+            <Label text="Itens da nota"/>
+            <TableView fx:id="tabelaItens" prefHeight="170">
+                <columns>
+                    <TableColumn fx:id="colunaItemTipo" text="Tipo" prefWidth="130"/>
+                    <TableColumn fx:id="colunaItemDescricao" text="Descrição" prefWidth="260"/>
+                    <TableColumn fx:id="colunaItemValor" text="Valor" prefWidth="100"/>
+                    <TableColumn fx:id="colunaItemPontos" text="Aceita pontos" prefWidth="100"/>
+                </columns>
+            </TableView>
+            <Label text="Pagamentos"/>
+            <TableView fx:id="tabelaPagamentos" prefHeight="130">
+                <columns>
+                    <TableColumn fx:id="colunaPagData" text="Data" prefWidth="130"/>
+                    <TableColumn fx:id="colunaPagForma" text="Forma" prefWidth="140"/>
+                    <TableColumn fx:id="colunaPagValor" text="Valor" prefWidth="100"/>
+                    <TableColumn fx:id="colunaPagStatus" text="Situação" prefWidth="110"/>
+                </columns>
+            </TableView>
+        </VBox>
+        <VBox spacing="8" prefWidth="380" styleClass="painel">
+            <Label text="Registrar pagamento" styleClass="titulo-secao"/>
+            <Label text="Dinheiro ou cartão de crédito diferente do cartão garantidor." styleClass="subtitulo"/>
+            <ComboBox fx:id="campoForma" promptText="Forma de pagamento" prefWidth="260"/>
+            <ComboBox fx:id="campoCartao" promptText="Cartão do cliente" prefWidth="260"/>
+            <TextField fx:id="campoValor" promptText="Valor"/>
+            <HBox spacing="8">
+                <Button text="Registrar pagamento" onAction="#registrarPagamento" styleClass="botao-primario"/>
+                <Button text="Encerrar locação quitada" onAction="#encerrarQuitada"/>
+            </HBox>
+            <Label text="Problema de pagamento" styleClass="titulo-secao"/>
+            <TextArea fx:id="campoProblema" promptText="Descrição do problema" prefRowCount="3" wrapText="true"/>
+            <Button text="Registrar problema" onAction="#registrarProblema"/>
+        </VBox>
+    </HBox>
+</VBox>

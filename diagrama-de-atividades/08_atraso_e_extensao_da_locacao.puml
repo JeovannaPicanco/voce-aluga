@@ -1,0 +1,64 @@
+@startuml
+title Diagrama de Atividade - Atraso e Extensão da Locação
+
+start
+
+partition "Sistema" {
+  :Monitorar locações com devolução prevista;
+}
+
+if (Cliente solicita extensão por telefone?) then (Sim)
+
+  partition "Agente de locação" {
+    :Registrar solicitação de extensão;
+  }
+
+  partition "Sistema" {
+    :Verificar se carro está programado para manutenção no período solicitado;
+    if (Existe manutenção programada?) then (Sim)
+      :Negar extensão;
+      :Manter data prevista de devolução;
+    else (Não)
+      :Permitir extensão;
+      :Atualizar data prevista de devolução;
+    endif
+  }
+
+else (Não)
+
+  partition "Sistema" {
+    :Verificar se carro foi retornado até o final do dia previsto;
+  }
+
+  if (Carro retornado até o final do dia?) then (Sim)
+    partition "Sistema" {
+      :Nenhuma ação adicional de atraso prolongado;
+    }
+  else (Não)
+    partition "Agente de locação" {
+      :Contatar cliente;
+    }
+    partition "Sistema" {
+      :Registrar contato com cliente;
+      :Verificar tempo total de atraso;
+    }
+
+    if (Atraso atingiu 3 dias?) then (Sim)
+      partition "Gerente da filial" {
+        :Acionar companhia de seguros;
+        :Acionar polícia;
+      }
+      partition "Sistema" {
+        :Registrar acionamentos realizados;
+      }
+    else (Não)
+      partition "Sistema" {
+        :Manter acompanhamento do atraso;
+      }
+    endif
+  endif
+
+endif
+
+stop
+@enduml

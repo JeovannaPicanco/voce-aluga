@@ -1,0 +1,48 @@
+@startuml
+title Diagrama de Atividade - Controle de Manutenção Periódica
+
+start
+
+partition "Sistema" {
+  :Consultar carros da frota ativa;
+}
+
+while (Existe carro para verificar?) is (Sim)
+
+  partition "Sistema" {
+    :Verificar data da última revisão;
+    :Verificar quilometragem desde a última revisão;
+
+    if (Atingiu 3 meses ou 10 mil km?) then (Sim)
+      :Identificar necessidade de revisão periódica;
+
+      if (Existe falta de carros para atender necessidades de aluguel?) then (Sim)
+        if (Atraso está dentro de 10% do tempo ou quilometragem?) then (Sim)
+          :Retardar manutenção periódica;
+          :Manter carro disponível com controle de limite;
+        else (Não)
+          :Bloquear carro para manutenção;
+        endif
+      else (Não)
+        :Bloquear carro para manutenção;
+      endif
+
+    else (Não)
+      :Manter controle normal de manutenção;
+    endif
+
+    if (Carro necessita conserto?) then (Sim)
+      :Bloquear carro para locação;
+    endif
+
+    :Selecionar próximo carro;
+  }
+
+endwhile (Não)
+
+partition "Sistema" {
+  :Encerrar verificação periódica;
+}
+
+stop
+@enduml

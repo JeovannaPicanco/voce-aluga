@@ -1,0 +1,42 @@
+@startuml
+title Diagrama de Atividade - Aluguel Imediato sem Reserva
+
+start
+
+partition "Agente de locação" {
+  :Receber solicitação de aluguel imediato;
+  :Informar cliente, filial, período e grupo requisitado;
+}
+
+partition "Sistema" {
+  :Verificar cadastro do cliente;
+  :Verificar lista negra;
+  :Verificar se cliente já está de posse de outro carro;
+  :Validar período da locação;
+
+  if (Cliente apto e período válido?) then (Sim)
+    :Consultar carros disponíveis do grupo requisitado;
+    :Eliminar carros com reserva antecipada antes ou na data de devolução;
+    :Eliminar carros com manutenção antes ou na data de devolução;
+
+    if (Existe carro disponível?) then (Sim)
+      if (Existe mais de um carro disponível do grupo?) then (Sim)
+        :Selecionar carro com menor quilometragem;
+      else (Não)
+        :Selecionar o único carro disponível;
+      endif
+
+      :Registrar locação imediata;
+      :Associar carro à locação;
+      :Encaminhar locação para entrega do carro;
+    else (Não)
+      :Informar indisponibilidade para aluguel imediato;
+    endif
+
+  else (Não)
+    :Não permitir aluguel imediato;
+  endif
+}
+
+stop
+@enduml

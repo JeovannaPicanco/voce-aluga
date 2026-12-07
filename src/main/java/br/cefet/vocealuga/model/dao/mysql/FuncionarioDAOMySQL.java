@@ -1,0 +1,82 @@
+package br.cefet.vocealuga.model.dao.mysql;
+
+import br.cefet.vocealuga.model.dao.FuncionarioDAO;
+import br.cefet.vocealuga.model.entity.Funcionario;
+import br.cefet.vocealuga.model.entity.enums.PapelFuncionario;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Implementação JDBC de {@link FuncionarioDAO} para MySQL.
+ */
+public class FuncionarioDAOMySQL extends DAOMySQL implements FuncionarioDAO {
+
+    /** Consulta base com todas as colunas da tabela. */
+    private static final String SELECT = "SELECT id, filial_id, nome, papel, ativo, login, senha_hash FROM funcionario";
+
+    @Override
+    public Long inserir(Funcionario funcionario) {
+        Long id = inserirRetornandoId("INSERT INTO funcionario (filial_id, nome, papel, ativo, login, senha_hash) VALUES (?, ?, ?, ?, ?, ?)",
+                funcionario.getFilialId(),
+                funcionario.getNome(),
+                funcionario.getPapel(),
+                funcionario.getAtivo(),
+                funcionario.getLogin(),
+                funcionario.getSenhaHash());
+        funcionario.setId(id);
+        return id;
+    }
+
+    @Override
+    public void atualizar(Funcionario funcionario) {
+        executar("UPDATE funcionario SET filial_id = ?, nome = ?, papel = ?, ativo = ?, login = ?, senha_hash = ? WHERE id = ?",
+                funcionario.getFilialId(),
+                funcionario.getNome(),
+                funcionario.getPapel(),
+                funcionario.getAtivo(),
+                funcionario.getLogin(),
+                funcionario.getSenhaHash(),
+                funcionario.getId());
+    }
+
+    @Override
+    public Optional<Funcionario> buscarPorId(Long id) {
+        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+    }
+
+    @Override
+    public List<Funcionario> listarTodos() {
+        return consultar(SELECT + " ORDER BY id", this::mapear);
+    }
+
+    @Override
+    public void excluir(Long id) {
+        executar("DELETE FROM funcionario WHERE id = ?", id);
+    }
+
+    @Override
+    public Optional<Funcionario> buscarPorLogin(String login) {
+        return consultarUm(SELECT + " WHERE login = ?", this::mapear, login);
+    }
+
+    /**
+     * Converte a linha corrente do resultado em um {@link Funcionario}.
+     *
+     * @param rs resultado posicionado na linha
+     * @return objeto preenchido
+     * @throws SQLException se uma coluna não puder ser lida
+     */
+    Funcionario mapear(ResultSet rs) throws SQLException {
+        Funcionario funcionario = new Funcionario();
+        funcionario.setId(lerLong(rs, "id"));
+        funcionario.setFilialId(lerLong(rs, "filial_id"));
+        funcionario.setNome(rs.getString("nome"));
+        funcionario.setPapel(lerEnum(rs, "papel", PapelFuncionario.class));
+        funcionario.setAtivo(lerBoolean(rs, "ativo"));
+        funcionario.setLogin(rs.getString("login"));
+        funcionario.setSenhaHash(rs.getString("senha_hash"));
+        return funcionario;
+    }
+}

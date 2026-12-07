@@ -1,0 +1,150 @@
+@startuml
+title Diagrama de Atividade - Entrega do Carro
+
+start
+
+partition "Cliente" {
+  :Comparecer à filial para retirada do carro;
+  :Motoristas autorizados se apresentam para conferência;
+}
+
+partition "Agente de locação" {
+  :Acessar reserva ou locação;
+}
+
+partition "Sistema" {
+  :Verificar existência de carro alocado;
+}
+
+if (Existe carro alocado?) then (Sim)
+
+  partition "Sistema" {
+    :Consultar motoristas autorizados da locação;
+  }
+
+  partition "Agente de locação" {
+    :Identificar motorista responsável pela retirada;
+  }
+
+  partition "Sistema" {
+    :Verificar se o motorista responsável consta como motorista autorizado;
+  }
+
+  if (Motorista responsável é autorizado?) then (Sim)
+
+    partition "Sistema" {
+      :Verificar habilitação válida do motorista responsável;
+      :Verificar idade maior que 25 anos;
+      :Verificar licença válida há pelo menos um ano;
+      :Verificar apólice de seguro compatível quando aplicável;
+    }
+
+    if (Motorista responsável atende às exigências?) then (Sim)
+
+      partition "Sistema" {
+        :Verificar se motorista responsável possui outro carro alugado;
+      }
+
+      if (Motorista responsável possui outro carro alugado?) then (Sim)
+
+        partition "Sistema" {
+          :Bloquear entrega do carro;
+        }
+
+      else (Não)
+
+        partition "Agente de locação" {
+          :Informar cartão de crédito garantidor;
+        }
+
+        partition "Sistema" {
+          :Verificar se cartão pertence a um dos motoristas autorizados;
+        }
+
+        if (Cartão pertence a um motorista autorizado?) then (Sim)
+
+          partition "Sistema" {
+            :Registrar reserva de crédito equivalente ao valor da locação;
+          }
+
+          partition "Agente de locação" {
+            :Registrar assinatura do contrato pelo motorista responsável;
+            :Registrar formulários adicionais dos demais motoristas autorizados;
+            :Verificar se o motorista responsável aparenta estar alcoolizado ou drogado;
+            :Verificar aptidão física do motorista responsável para dirigir;
+          }
+
+          if (Motorista responsável está apto?) then (Sim)
+
+            partition "Agente de locação" {
+              :Verificar limpeza, tanque cheio, óleo, água e pneus;
+              :Verificar pneus, freios, luzes, escapamento e limpadores;
+            }
+
+            partition "Sistema" {
+              :Verificar conformidade legal mecânica e ambiental quando aplicável;
+            }
+
+            if (Carro preparado, seguro e legalmente conforme?) then (Sim)
+
+              partition "Sistema" {
+                :Liberar carro;
+                :Alterar locação para ativa;
+              }
+
+              partition "Cliente" {
+                :Receber carro;
+              }
+
+            else (Não)
+
+              partition "Sistema" {
+                :Bloquear entrega até preparação, reparo ou regularização;
+              }
+
+            endif
+
+          else (Não)
+
+            partition "Sistema" {
+              :Bloquear entrega por incapacidade do motorista responsável;
+            }
+
+          endif
+
+        else (Não)
+
+          partition "Sistema" {
+            :Rejeitar cartão garantidor;
+            :Bloquear entrega;
+          }
+
+        endif
+      endif
+
+    else (Não)
+
+      partition "Sistema" {
+        :Bloquear entrega por não atendimento às exigências do motorista responsável;
+      }
+
+    endif
+
+  else (Não)
+
+    partition "Sistema" {
+      :Bloquear entrega porque o motorista responsável não está autorizado na locação;
+    }
+
+  endif
+
+else (Não)
+
+  partition "Sistema" {
+    :Informar ausência de carro alocado;
+  }
+
+endif
+
+stop
+@enduml

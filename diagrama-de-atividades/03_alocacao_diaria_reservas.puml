@@ -1,0 +1,150 @@
+@startuml
+title Diagrama de Atividade - Alocação Diária de Carros para Reservas
+
+start
+
+partition "Sistema" {
+  :Iniciar rotina ao final do dia;
+  :Consultar reservas aceitas para o dia seguinte;
+  :Selecionar próxima reserva pendente;
+}
+
+while (Existe reserva pendente?) is (Sim)
+
+  partition "Sistema" {
+    :Identificar filial, período, grupo e modelo solicitado;
+    :Consultar carros fisicamente presentes em filiais;
+    :Eliminar carros com locação conflitante;
+    :Eliminar carros cuja data de manutenção futura seja anterior ou igual ao fim da locação;
+    :Eliminar carros cuja transferência futura seja anterior ou igual ao fim da locação;
+
+    if (Modelo específico foi solicitado?) then (Sim)
+      :Verificar carro disponível do modelo solicitado;
+      if (Modelo solicitado disponível?) then (Sim)
+        :Selecionar carro do modelo solicitado;
+      else (Não)
+        :Verificar carro disponível do mesmo grupo;
+        if (Carro do mesmo grupo disponível?) then (Sim)
+          :Selecionar carro do grupo solicitado;
+        else (Não)
+          :Não há carro disponível no modelo solicitado;
+        endif
+      endif
+    else (Não)
+      :Verificar carro disponível do grupo solicitado;
+      if (Carro do grupo disponível?) then (Sim)
+        :Selecionar qualquer carro disponível do grupo solicitado;
+      else (Não)
+        :Não há carro disponível no grupo solicitado;
+      endif
+    endif
+  }
+
+  if (Foi encontrado carro do modelo ou grupo solicitado?) then (Sim)
+    partition "Sistema" {
+      :Associar carro à reserva;
+      :Atualizar reserva como alocada;
+    }
+  else (Não)
+
+    partition "Sistema" {
+      :Calcular parcela do grupo reservada para locações imediatas do dia seguinte;
+      :Calcular capacidade restante disponível para upgrades;
+    }
+
+    if (Existe capacidade para upgrade?) then (Sim)
+      partition "Sistema" {
+        :Verificar carros de grupo superior disponíveis;
+        if (Há disputa por upgrade gratuito?) then (Sim)
+          :Priorizar clientes do programa de fidelidade;
+        endif
+        :Selecionar carro de grupo superior;
+        :Aplicar tarifa do grupo originalmente reservado;
+        :Associar carro à reserva;
+        :Atualizar reserva como alocada por upgrade;
+      }
+    else (Não)
+
+      if (Pode usar carro reservado para locação imediata?) then (Sim)
+        partition "Sistema" {
+          :Selecionar carro da capacidade reservada para locação imediata;
+          :Associar carro à reserva;
+          :Atualizar reserva como alocada por exceção;
+        }
+      else (Não)
+
+        if (Upgrade em cascata é possível?) then (Sim)
+          partition "Sistema" {
+            :Realocar reserva de grupo superior para carro ainda superior;
+            :Liberar carro intermediário;
+            :Associar carro liberado à reserva atual;
+            :Atualizar reservas afetadas;
+          }
+        else (Não)
+
+          if (Downgrade é permitido e existe carro inferior disponível?) then (Sim)
+            partition "Sistema" {
+              :Selecionar carro de grupo inferior;
+              :Associar carro à reserva;
+              :Atualizar reserva como alocada por downgrade;
+            }
+          else (Não)
+
+            if (Existe carro de outra filial com tempo para preparo?) then (Sim)
+              partition "Gerente da filial" {
+                :Solicitar transferência de carro;
+              }
+              partition "Sistema" {
+                :Registrar transferência acordada;
+                :Associar carro transferido à reserva;
+                :Atualizar reserva como alocada com carro de outra filial;
+              }
+            else (Não)
+
+              if (Carro escalado para manutenção pode ser usado dentro do limite de 10%?) then (Sim)
+                partition "Sistema" {
+                  :Selecionar carro escalado para manutenção;
+                  :Associar carro à reserva;
+                  :Atualizar reserva como alocada por exceção de manutenção;
+                }
+              else (Não)
+
+                partition "Gerente da filial" {
+                  :Escolher regra extrema;
+                }
+
+                if (Retirada será adiada?) then (Sim)
+                  partition "Sistema" {
+                    :Registrar adiamento da retirada;
+                    :Manter reserva sem carro até retorno e preparo;
+                  }
+                else (Não)
+                  partition "Gerente da filial" {
+                    :Autorizar aluguel de carro de concorrente;
+                  }
+                  partition "Sistema" {
+                    :Registrar atendimento por carro de concorrente;
+                    :Atualizar reserva como atendida por veículo externo;
+                  }
+                endif
+
+              endif
+            endif
+          endif
+        endif
+      endif
+    endif
+  endif
+
+  partition "Sistema" {
+    :Selecionar próxima reserva pendente;
+  }
+
+endwhile (Não)
+
+partition "Sistema" {
+  :Encerrar rotina diária de alocação;
+}
+
+stop
+@enduml

@@ -1,0 +1,24 @@
+@startuml
+title Diagrama de Atividade - Compra de Carros
+
+start
+
+partition "Gerente da filial" {
+  :Solicitar compra de carro;
+  :Informar modelo ou grupo desejado;
+}
+
+partition "Sistema" {
+  :Consultar lista de carros autorizados para compra;
+
+  if (Carro está na lista autorizada?) then (Sim)
+    :Registrar compra do carro;
+    :Adicionar carro à frota da filial;
+    :Atualizar estoque do grupo na filial;
+  else (Não)
+    :Recusar compra por carro não autorizado;
+  endif
+}
+
+stop
+@enduml

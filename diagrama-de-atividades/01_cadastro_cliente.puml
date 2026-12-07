@@ -1,0 +1,28 @@
+@startuml
+title Diagrama de Atividade - Cadastro de Cliente
+
+start
+
+partition "Agente de locação" {
+  :Solicitar cadastro de cliente;
+  :Informar dados do cliente;
+}
+
+partition "Sistema" {
+  :Validar dados informados;
+  if (Dados obrigatórios e identificadores válidos?) then (Sim)
+    :Verificar existência de cliente com os mesmos identificadores;
+    if (Cliente já cadastrado?) then (Sim)
+      :Informar duplicidade;
+      :Não registrar novo cliente;
+    else (Não)
+      :Registrar cliente;
+      :Disponibilizar cliente para reservas e locações;
+    endif
+  else (Não)
+    :Informar inconsistências nos dados;
+  endif
+}
+
+stop
+@enduml

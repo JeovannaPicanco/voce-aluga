@@ -21,7 +21,7 @@
       spacing="12" styleClass="conteudo">
     <Label text="Reservas" styleClass="titulo-tela"/>
     <HBox spacing="12" VBox.vgrow="ALWAYS">
-        <VBox spacing="8" prefWidth="430" styleClass="painel">
+        <VBox spacing="8" prefWidth="380" minWidth="360" styleClass="painel">
             <Label text="Nova reserva" styleClass="titulo-secao"/>
             <GridPane hgap="8" vgap="8">
                 <padding><Insets top="4" right="4" bottom="4" left="4"/></padding>
@@ -33,23 +33,21 @@
                 <ComboBox fx:id="campoCliente" promptText="Cliente cadastrado" maxWidth="Infinity" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
                 <Label text="Filial de retirada *" GridPane.rowIndex="1"/>
                 <ComboBox fx:id="campoFilialRetirada" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-                <Label text="Filial de devolução *" GridPane.rowIndex="2"/>
-                <ComboBox fx:id="campoFilialDevolucao" maxWidth="Infinity" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
-                <Label text="Grupo" GridPane.rowIndex="3"/>
-                <ComboBox fx:id="campoGrupo" promptText="Padrão: grupo A" maxWidth="Infinity" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
-                <Label text="Modelo" GridPane.rowIndex="4"/>
-                <ComboBox fx:id="campoModelo" promptText="Opcional" maxWidth="Infinity" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
-                <Label text="Retirada *" GridPane.rowIndex="5"/>
-                <HBox spacing="8" GridPane.rowIndex="5" GridPane.columnIndex="1">
+                <Label text="Grupo" GridPane.rowIndex="2"/>
+                <ComboBox fx:id="campoGrupo" promptText="Padrão: grupo A" maxWidth="Infinity" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                <Label text="Modelo" GridPane.rowIndex="3"/>
+                <ComboBox fx:id="campoModelo" promptText="Opcional" maxWidth="Infinity" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                <Label text="Retirada *" GridPane.rowIndex="4"/>
+                <HBox spacing="8" GridPane.rowIndex="4" GridPane.columnIndex="1">
                     <DatePicker fx:id="campoDataRetirada" prefWidth="140"/>
                     <TextField fx:id="campoHoraRetirada" promptText="HH:mm" prefWidth="70"/>
                 </HBox>
-                <Label text="Devolução *" GridPane.rowIndex="6"/>
-                <HBox spacing="8" GridPane.rowIndex="6" GridPane.columnIndex="1">
+                <Label text="Devolução *" GridPane.rowIndex="5"/>
+                <HBox spacing="8" GridPane.rowIndex="5" GridPane.columnIndex="1">
                     <DatePicker fx:id="campoDataDevolucao" prefWidth="140"/>
                     <TextField fx:id="campoHoraDevolucao" promptText="HH:mm" prefWidth="70"/>
                 </HBox>
-                <CheckBox fx:id="campoGarantida" text="Garantida por cartão" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+                <CheckBox fx:id="campoGarantida" text="Garantida por cartão" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
             </GridPane>
             <FlowPane hgap="8" vgap="8">
                 <Button text="Consultar capacidade" onAction="#consultarCapacidade" minWidth="-Infinity"/>
@@ -65,15 +63,17 @@
                 <Button text="Todas" onAction="#mostrarTodas"/>
             </HBox>
             <TableView fx:id="tabelaReservas" VBox.vgrow="ALWAYS">
+
+                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                 <columns>
-                    <TableColumn fx:id="colunaNumero" text="Nº" prefWidth="45"/>
+                    <TableColumn fx:id="colunaNumero" text="Nº" prefWidth="35" minWidth="35"/>
                     <TableColumn fx:id="colunaCliente" text="Cliente" prefWidth="170"/>
-                    <TableColumn fx:id="colunaFilial" text="Retirada em" prefWidth="120"/>
-                    <TableColumn fx:id="colunaGrupo" text="Grupo" prefWidth="55"/>
-                    <TableColumn fx:id="colunaRetirada" text="Retirada" prefWidth="115"/>
-                    <TableColumn fx:id="colunaDevolucao" text="Devolução" prefWidth="115"/>
-                    <TableColumn fx:id="colunaGarantida" text="Garantida" prefWidth="70"/>
-                    <TableColumn fx:id="colunaStatus" text="Situação" prefWidth="100"/>
+                    <TableColumn fx:id="colunaFilial" text="Filial" prefWidth="95"/>
+                    <TableColumn fx:id="colunaGrupo" text="Grupo" prefWidth="50" minWidth="50"/>
+                    <TableColumn fx:id="colunaRetirada" text="Retirada" prefWidth="120" minWidth="120"/>
+                    <TableColumn fx:id="colunaDevolucao" text="Devolução" prefWidth="120" minWidth="120"/>
+                    <TableColumn fx:id="colunaGarantida" text="Garantia" prefWidth="65" minWidth="65"/>
+                    <TableColumn fx:id="colunaStatus" text="Situação" prefWidth="100" minWidth="95"/>
                 </columns>
             </TableView>
             <HBox spacing="8">

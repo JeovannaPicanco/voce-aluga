@@ -33,6 +33,8 @@ public class DevolucaoController extends ControladorTela implements Observador {
     private final DevolucaoModel model;
     /** Seletor de visões, usado para ir ao pagamento. */
     private final Navegador navegador;
+    /** Filial do agente, sugerida como filial de retorno. */
+    private final Long filialSessao;
 
     @FXML private TableView<LocacaoEmCurso> tabelaLocacoes;
     @FXML private TableColumn<LocacaoEmCurso, String> colunaLocacao;
@@ -71,6 +73,7 @@ public class DevolucaoController extends ControladorTela implements Observador {
     public DevolucaoController(Modelos modelos, Navegador navegador) {
         this.model = modelos.getDevolucao();
         this.navegador = navegador;
+        this.filialSessao = modelos.getSessao().getFilialId();
     }
 
     /**
@@ -176,7 +179,7 @@ public class DevolucaoController extends ControladorTela implements Observador {
         campoHora.setText(agora.format(FORMATO_HORA));
         campoKm.setText(locacao == null || locacao.locacao().getKmSaida() == null ? "" : String.valueOf(locacao.locacao().getKmSaida()));
         campoFilial.getItems().stream()
-                .filter(f -> locacao != null && f.getId().equals(locacao.locacao().getFilialDevolucaoPrevistaId()))
+                .filter(f -> locacao != null && f.getId().equals(filialSessao))
                 .findFirst()
                 .ifPresentOrElse(f -> campoFilial.setValue(f), () -> campoFilial.setValue(null));
         campoCondicoes.clear();

@@ -6,11 +6,14 @@ import br.cefet.vocealuga.model.entity.Cliente;
 import br.cefet.vocealuga.model.entity.Filial;
 import br.cefet.vocealuga.model.entity.GrupoCarro;
 import br.cefet.vocealuga.model.entity.ModeloCarro;
+import br.cefet.vocealuga.model.entity.PreAutorizacaoCredito;
 import br.cefet.vocealuga.model.entity.Reserva;
 import br.cefet.vocealuga.model.entity.enums.OrigemCarro;
 import br.cefet.vocealuga.model.entity.enums.StatusAlocacao;
 import br.cefet.vocealuga.model.entity.enums.StatusCarro;
+import br.cefet.vocealuga.model.entity.enums.StatusContrato;
 import br.cefet.vocealuga.model.entity.enums.StatusLocacao;
+import br.cefet.vocealuga.model.entity.enums.StatusPreAutorizacao;
 import br.cefet.vocealuga.model.entity.enums.StatusReserva;
 import br.cefet.vocealuga.model.factory.DAOFactory;
 import java.time.Clock;
@@ -52,8 +55,12 @@ public class ReservaModel extends ModeloBase {
      * capacidade da filial de retirada no dia (RF38). A reserva aceita fica
      * pendente de aprovação e alocação. Reservas futuras em períodos distintos do
      * mesmo cliente são permitidas.
+     * <p>
+     * O cliente escolhe onde devolver o carro somente na devolução; a reserva guarda a
+     * filial de retirada como referência de devolução, usada para a taxa de retorno
+     * fora de ponto (RN28).
      *
-     * @param dados cliente, filiais, período, grupo e/ou modelo e garantia por cartão
+     * @param dados cliente, filial de retirada, período, grupo e/ou modelo e garantia por cartão
      * @return reserva registrada, com identificador
      */
     public Reserva registrar(Reserva dados) {
@@ -71,7 +78,6 @@ public class ReservaModel extends ModeloBase {
         }
         validarPeriodo(retirada, devolucao);
         buscarFilialAtiva(exigir(dados.getFilialRetiradaId(), "a filial de retirada"));
-        buscarFilialAtiva(exigir(dados.getFilialDevolucaoPrevistaId(), "a filial de devolução prevista"));
         GrupoCarro grupo = definirGrupo(dados.getGrupoCarroId(), dados.getModeloCarroId());
         CapacidadeFilial capacidade = consultarCapacidade(dados.getFilialRetiradaId(), grupo.getId(), retirada.toLocalDate());
         if (!capacidade.temVaga()) {
@@ -81,7 +87,7 @@ public class ReservaModel extends ModeloBase {
         Reserva reserva = new Reserva();
         reserva.setClienteId(clienteId);
         reserva.setFilialRetiradaId(dados.getFilialRetiradaId());
-        reserva.setFilialDevolucaoPrevistaId(dados.getFilialDevolucaoPrevistaId());
+        reserva.setFilialDevolucaoPrevistaId(dados.getFilialRetiradaId());
         reserva.setGrupoCarroId(grupo.getId());
         reserva.setModeloCarroId(dados.getModeloCarroId());
         reserva.setRetiradaPrevista(retirada);
@@ -166,7 +172,8 @@ public class ReservaModel extends ModeloBase {
      * <p>
      * Se a reserva já estava alocada, a alocação ativa é cancelada e o carro volta a
      * ficar disponível, a menos que esteja comprometido com outra reserva. Uma
-     * locação programada ligada à reserva (carro de concorrente) também é cancelada.
+     * locação programada ligada à reserva também é cancelada, junto com seu contrato
+     * ainda não assinado.
      *
      * @param reservaId reserva a cancelar
      * @param motivo    justificativa, opcional
@@ -337,6 +344,29 @@ public class ReservaModel extends ModeloBase {
                 .ifPresent(locacao -> {
                     locacao.setStatus(StatusLocacao.CANCELADA);
                     daos.getLocacaoDAO().atualizar(locacao);
+                    cancelarContrato(locacao.getId());
+                });
+    }
+
+    /**
+     * Cancela o contrato ainda não assinado de uma locação cancelada e libera na
+     * operadora o crédito que já tiver sido reservado no cartão garantidor.
+     *
+     * @param locacaoId locação cancelada
+     */
+    private void cancelarContrato(Long locacaoId) {
+        daos.getContratoDAO().buscarPorLocacao(locacaoId)
+                .filter(contrato -> contrato.getStatus() == StatusContrato.PENDENTE)
+                .ifPresent(contrato -> {
+                    for (PreAutorizacaoCredito pre : daos.getPreAutorizacaoCreditoDAO().listarPorContrato(contrato.getId())) {
+                        if (pre.getStatus() == StatusPreAutorizacao.AUTORIZADA) {
+                            daos.getOperadoraCartaoDAO().cancelarPreAutorizacao(pre.getCodigoReferencia());
+                            pre.setStatus(StatusPreAutorizacao.CANCELADA);
+                            daos.getPreAutorizacaoCreditoDAO().atualizar(pre);
+                        }
+                    }
+                    contrato.setStatus(StatusContrato.CANCELADO);
+                    daos.getContratoDAO().atualizar(contrato);
                 });
     }
 

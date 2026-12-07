@@ -15,15 +15,21 @@ import br.cefet.vocealuga.model.entity.AlocacaoReserva;
 import br.cefet.vocealuga.model.entity.Auditoria;
 import br.cefet.vocealuga.model.entity.Carro;
 import br.cefet.vocealuga.model.entity.Cliente;
+import br.cefet.vocealuga.model.entity.Contrato;
 import br.cefet.vocealuga.model.entity.Filial;
 import br.cefet.vocealuga.model.entity.FilialGrupoCota;
 import br.cefet.vocealuga.model.entity.GrupoCarro;
 import br.cefet.vocealuga.model.entity.ListaNegra;
+import br.cefet.vocealuga.model.entity.Locacao;
 import br.cefet.vocealuga.model.entity.ModeloCarro;
+import br.cefet.vocealuga.model.entity.PreAutorizacaoCredito;
 import br.cefet.vocealuga.model.entity.Reserva;
 import br.cefet.vocealuga.model.entity.enums.OrigemCarro;
 import br.cefet.vocealuga.model.entity.enums.StatusAlocacao;
 import br.cefet.vocealuga.model.entity.enums.StatusCarro;
+import br.cefet.vocealuga.model.entity.enums.StatusContrato;
+import br.cefet.vocealuga.model.entity.enums.StatusLocacao;
+import br.cefet.vocealuga.model.entity.enums.StatusPreAutorizacao;
 import br.cefet.vocealuga.model.entity.enums.StatusReserva;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -115,7 +121,6 @@ class ReservaModelTest {
         Reserva reserva = new Reserva();
         reserva.setClienteId(10L);
         reserva.setFilialRetiradaId(1L);
-        reserva.setFilialDevolucaoPrevistaId(1L);
         reserva.setRetiradaPrevista(RETIRADA);
         reserva.setDevolucaoPrevista(DEVOLUCAO);
         reserva.setGarantidaCartao(true);
@@ -481,5 +486,44 @@ class ReservaModelTest {
         assertThrows(RegraNegocioException.class, () -> model.cancelar(50L, null));
 
         verify(cenario.reservaDAO, never()).atualizar(any());
+    }
+
+    /**
+     * A reserva não pede filial de devolução: guarda a de retirada como referência, e o cliente escolhe onde devolver na devolução.
+     */
+    @Test
+    @DisplayName("CT-RES-22: a reserva guarda a filial de retirada como referência de devolução")
+    void devolucaoPrevistaNaFilialDeRetirada() {
+        Reserva reserva = model.registrar(pedido());
+
+        assertEquals(1L, reserva.getFilialDevolucaoPrevistaId());
+    }
+
+    /**
+     * Cancelar reserva com entrega já preparada cancela a locação, o contrato pendente e libera o crédito no cartão.
+     */
+    @Test
+    @DisplayName("CT-RES-23: cancelar reserva com entrega preparada cancela locação, contrato e pré-autorização")
+    void cancelamentoCancelaContratoPendente() {
+        reservaGravada(StatusReserva.ALOCADA);
+        Locacao locacao = new Locacao();
+        locacao.setId(70L);
+        locacao.setStatus(StatusLocacao.PROGRAMADA);
+        Contrato contrato = new Contrato();
+        contrato.setId(80L);
+        contrato.setStatus(StatusContrato.PENDENTE);
+        PreAutorizacaoCredito pre = new PreAutorizacaoCredito();
+        pre.setStatus(StatusPreAutorizacao.AUTORIZADA);
+        pre.setCodigoReferencia("PRE-1");
+        when(cenario.locacaoDAO.buscarPorReserva(50L)).thenReturn(Optional.of(locacao));
+        when(cenario.contratoDAO.buscarPorLocacao(70L)).thenReturn(Optional.of(contrato));
+        when(cenario.preAutorizacaoCreditoDAO.listarPorContrato(80L)).thenReturn(List.of(pre));
+
+        model.cancelar(50L, "Desistência");
+
+        assertEquals(StatusLocacao.CANCELADA, locacao.getStatus());
+        assertEquals(StatusContrato.CANCELADO, contrato.getStatus());
+        assertEquals(StatusPreAutorizacao.CANCELADA, pre.getStatus());
+        verify(cenario.operadoraCartaoDAO).cancelarPreAutorizacao("PRE-1");
     }
 }

@@ -104,3 +104,19 @@
     -fx-font-weight: bold;
     -fx-text-fill: #1f4e79;
 }
+
+.cartao-rotina {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 6;
+    -fx-border-color: #dde3e9;
+    -fx-border-radius: 6;
+    -fx-padding: 12;
+}
+
+.descricao-rotina {
+    -fx-text-fill: #5f6b76;
+}
+
+.rolagem-transparente, .rolagem-transparente > .viewport {
+    -fx-background-color: transparent;
+}

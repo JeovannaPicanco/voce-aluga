@@ -214,7 +214,8 @@ public class DevolucaoModel extends ModeloBase {
      * <p>
      * Devolução antecipada recalcula as diárias pelo período efetivo (RN37);
      * devolução atrasada cobra as diárias previstas e a multa de atraso (RN12).
-     * Somam-se a taxa de retorno fora de ponto (RN28), o dano de responsabilidade
+     * Somam-se a taxa de retorno fora de ponto quando o carro volta a uma filial
+     * diferente da retirada (RN28), o dano de responsabilidade
      * do cliente (RN36), o combustível e, por fim, o imposto.
      *
      * @param locacao locação devolvida
@@ -236,8 +237,8 @@ public class DevolucaoModel extends ModeloBase {
         if (multa.signum() > 0) {
             itens.add(new ItemCobranca(TipoItemNotaFiscal.ATRASO, "Atraso na devolução", multa, false));
         }
-        if (!Objects.equals(dados.filialRetornoId(), locacao.getFilialDevolucaoPrevistaId())) {
-            itens.add(new ItemCobranca(TipoItemNotaFiscal.RETORNO_FORA_PONTO, "Devolução fora da filial combinada",
+        if (!Objects.equals(dados.filialRetornoId(), locacao.getFilialRetiradaId())) {
+            itens.add(new ItemCobranca(TipoItemNotaFiscal.RETORNO_FORA_PONTO, "Devolução em filial diferente da retirada",
                     calculoTarifa.taxaRetornoForaDePonto(), false));
         }
         if (!dados.tanqueCheio()) {

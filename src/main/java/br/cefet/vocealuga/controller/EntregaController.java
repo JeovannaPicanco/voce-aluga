@@ -65,6 +65,10 @@ public class EntregaController extends ControladorTela implements Observador {
     private EntregaPendente selecionada;
     /** Motorista principal da entrega selecionada. */
     private Cliente principal;
+    /** Clientes cadastrados, candidatos a motorista adicional. */
+    private List<Cliente> clientes = List.of();
+    /** Indica que a lista está sendo recarregada, para não reiniciar o formulário em preenchimento. */
+    private boolean recarregando;
 
     /**
      * @param modelos   Models da aplicação
@@ -85,10 +89,14 @@ public class EntregaController extends ControladorTela implements Observador {
         coluna(colunaCarro, EntregaPendente::carro);
         coluna(colunaRetirada, e -> formatar(e.retiradaPrevista()));
         coluna(colunaValor, e -> moeda(e.valorEstimado()));
-        tabelaPendentes.getSelectionModel().selectedItemProperty().addListener((obs, antes, item) -> selecionar(item));
+        tabelaPendentes.getSelectionModel().selectedItemProperty().addListener((obs, antes, item) -> {
+            if (!recarregando) {
+                selecionar(item);
+            }
+        });
         model.adicionarObservador(this);
         naoComparecimento.adicionarObservador(this);
-        executar(() -> campoAdicional.setItems(FXCollections.observableArrayList(model.listarClientes())));
+        executar(() -> clientes = model.listarClientes());
         carregarPendentes();
         selecionar(null);
     }
@@ -113,11 +121,41 @@ public class EntregaController extends ControladorTela implements Observador {
     }
 
     /**
-     * Recarrega a lista de entregas pendentes.
+     * Recarrega a lista de entregas pendentes mantendo a entrega em atendimento
+     * selecionada e o formulário preenchido, inclusive após uma tentativa recusada.
      */
     @FXML
     private void carregarPendentes() {
-        executar(() -> tabelaPendentes.setItems(FXCollections.observableArrayList(model.listarEntregasPendentes())));
+        EntregaPendente anterior = selecionada;
+        recarregando = true;
+        try {
+            executar(() -> tabelaPendentes.setItems(FXCollections.observableArrayList(model.listarEntregasPendentes())));
+            EntregaPendente mesma = anterior == null ? null : tabelaPendentes.getItems().stream()
+                    .filter(item -> mesmaEntrega(item, anterior))
+                    .findFirst()
+                    .orElse(null);
+            if (mesma != null) {
+                tabelaPendentes.getSelectionModel().select(mesma);
+                selecionada = mesma;
+            }
+        } finally {
+            recarregando = false;
+        }
+        if (anterior != null && selecionada == anterior) {
+            selecionar(null);
+        }
+    }
+
+    /**
+     * @param item     entrega da lista recarregada
+     * @param anterior entrega que estava selecionada
+     * @return {@code true} se ambas se referem à mesma reserva ou à mesma locação
+     */
+    private static boolean mesmaEntrega(EntregaPendente item, EntregaPendente anterior) {
+        if (anterior.reservaId() != null) {
+            return Objects.equals(item.reservaId(), anterior.reservaId());
+        }
+        return Objects.equals(item.locacaoId(), anterior.locacaoId());
     }
 
     /**
@@ -227,9 +265,15 @@ public class EntregaController extends ControladorTela implements Observador {
 
     /**
      * Atualiza as opções de motorista responsável e de cartão garantidor a partir
-     * dos motoristas autorizados: o principal e os adicionais.
+     * dos motoristas autorizados (o principal e os adicionais) e deixa como
+     * candidatos a adicional apenas os clientes que ainda não estão autorizados.
      */
     private void atualizarMotoristas() {
+        campoAdicional.setValue(null);
+        campoAdicional.setItems(FXCollections.observableArrayList(clientes.stream()
+                .filter(c -> principal == null || !Objects.equals(c.getId(), principal.getId()))
+                .filter(c -> listaAdicionais.getItems().stream().noneMatch(a -> Objects.equals(a.getId(), c.getId())))
+                .toList()));
         List<Cliente> autorizados = new ArrayList<>();
         if (principal != null) {
             autorizados.add(principal);

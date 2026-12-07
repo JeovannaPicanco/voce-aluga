@@ -6,7 +6,6 @@ import br.cefet.vocealuga.model.LocacaoModel;
 import br.cefet.vocealuga.model.Modelos;
 import br.cefet.vocealuga.model.entity.CartaoCredito;
 import br.cefet.vocealuga.model.entity.Cliente;
-import br.cefet.vocealuga.model.entity.Filial;
 import br.cefet.vocealuga.model.entity.GrupoCarro;
 import br.cefet.vocealuga.model.entity.Locacao;
 import br.cefet.vocealuga.model.observer.Observador;
@@ -35,7 +34,6 @@ public class LocacaoImediataController extends ControladorTela implements Observ
     @FXML private ComboBox<GrupoCarro> campoGrupo;
     @FXML private DatePicker campoDevolucaoData;
     @FXML private TextField campoDevolucaoHora;
-    @FXML private ComboBox<Filial> campoFilialDevolucao;
     @FXML private ComboBox<CartaoCredito> campoCartao;
     @FXML private TableView<CarroDisponivel> tabelaCarros;
     @FXML private TableColumn<CarroDisponivel, String> colunaPlaca;
@@ -114,12 +112,11 @@ public class LocacaoImediataController extends ControladorTela implements Observ
         if (!executar(() -> {
             Cliente cliente = campoCliente.getValue();
             GrupoCarro grupo = campoGrupo.getValue();
-            Filial devolucao = campoFilialDevolucao.getValue();
             CartaoCredito cartao = campoCartao.getValue();
             registrada[0] = model.registrarLocacaoImediata(new DadosLocacaoImediata(
                     cliente == null ? null : cliente.getId(),
                     null,
-                    devolucao == null ? null : devolucao.getId(),
+                    null,
                     grupo == null ? null : grupo.getId(),
                     lerDataHora(campoDevolucaoData, campoDevolucaoHora, "devolução"),
                     cartao == null ? null : cartao.getId()));
@@ -136,18 +133,12 @@ public class LocacaoImediataController extends ControladorTela implements Observ
     }
 
     /**
-     * Carrega clientes, grupos e filiais nas listas de seleção.
+     * Carrega clientes e grupos nas listas de seleção.
      */
     private void carregarListas() {
         executar(() -> {
             campoCliente.setItems(FXCollections.observableArrayList(model.listarClientes()));
             campoGrupo.setItems(FXCollections.observableArrayList(model.listarGrupos()));
-            campoFilialDevolucao.setItems(FXCollections.observableArrayList(model.listarFiliais()));
-            Long filialAgente = model.filialDaSessao();
-            campoFilialDevolucao.getItems().stream()
-                    .filter(f -> Objects.equals(f.getId(), filialAgente))
-                    .findFirst()
-                    .ifPresent(campoFilialDevolucao::setValue);
         });
     }
 

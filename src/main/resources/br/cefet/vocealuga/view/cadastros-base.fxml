@@ -20,13 +20,15 @@
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="br.cefet.vocealuga.controller.CadastrosBaseController"
       spacing="12" styleClass="conteudo">
-    <Label text="Cadastros de apoio" styleClass="titulo-tela"/>
+    <Label text="Cadastro" styleClass="titulo-tela"/>
     <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS" styleClass="painel">
 
         <Tab text="Filiais">
             <HBox spacing="12">
                 <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
                 <TableView fx:id="tabelaFiliais" HBox.hgrow="ALWAYS">
+
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                     <columns>
                         <TableColumn fx:id="colunaFilialNome" text="Nome" prefWidth="180"/>
                         <TableColumn fx:id="colunaFilialCidade" text="Cidade" prefWidth="140"/>
@@ -59,6 +61,8 @@
             <HBox spacing="12">
                 <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
                 <TableView fx:id="tabelaFuncionarios" HBox.hgrow="ALWAYS">
+
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                     <columns>
                         <TableColumn fx:id="colunaFuncionarioNome" text="Nome" prefWidth="170"/>
                         <TableColumn fx:id="colunaFuncionarioLogin" text="Login" prefWidth="120"/>
@@ -96,6 +100,8 @@
             <HBox spacing="12">
                 <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
                 <TableView fx:id="tabelaGrupos" HBox.hgrow="ALWAYS">
+
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                     <columns>
                         <TableColumn fx:id="colunaGrupoCodigo" text="Código" prefWidth="70"/>
                         <TableColumn fx:id="colunaGrupoOrdem" text="Ordem" prefWidth="60"/>
@@ -132,6 +138,8 @@
             <HBox spacing="12">
                 <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
                 <TableView fx:id="tabelaModelos" HBox.hgrow="ALWAYS">
+
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                     <columns>
                         <TableColumn fx:id="colunaModeloNome" text="Modelo" prefWidth="200"/>
                         <TableColumn fx:id="colunaModeloGrupo" text="Grupo" prefWidth="80"/>
@@ -161,6 +169,8 @@
             <HBox spacing="12">
                 <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
                 <TableView fx:id="tabelaCotas" HBox.hgrow="ALWAYS">
+
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                     <columns>
                         <TableColumn fx:id="colunaCotaFilial" text="Filial" prefWidth="180"/>
                         <TableColumn fx:id="colunaCotaGrupo" text="Grupo" prefWidth="80"/>
@@ -190,6 +200,8 @@
             <HBox spacing="12">
                 <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
                 <TableView fx:id="tabelaEstacoes" HBox.hgrow="ALWAYS">
+
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                     <columns>
                         <TableColumn fx:id="colunaEstacaoNome" text="Nome" prefWidth="220"/>
                         <TableColumn fx:id="colunaEstacaoAtiva" text="Ativa" prefWidth="60"/>
@@ -225,6 +237,8 @@
             <HBox spacing="12">
                 <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
                 <TableView fx:id="tabelaLocadoras" HBox.hgrow="ALWAYS">
+
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                     <columns>
                         <TableColumn fx:id="colunaLocadoraNome" text="Nome" prefWidth="220"/>
                         <TableColumn fx:id="colunaLocadoraCnpj" text="CNPJ" prefWidth="140"/>
@@ -252,6 +266,8 @@
             <VBox spacing="8">
                 <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
                 <TableView fx:id="tabelaParametros" VBox.vgrow="ALWAYS">
+
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                     <columns>
                         <TableColumn fx:id="colunaParametroChave" text="Parâmetro" prefWidth="260"/>
                         <TableColumn fx:id="colunaParametroValor" text="Valor" prefWidth="100"/>

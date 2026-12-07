@@ -50,7 +50,6 @@ public class ReservaController extends ControladorTela implements Observador {
 
     @FXML private ComboBox<Cliente> campoCliente;
     @FXML private ComboBox<Filial> campoFilialRetirada;
-    @FXML private ComboBox<Filial> campoFilialDevolucao;
     @FXML private ComboBox<GrupoCarro> campoGrupo;
     @FXML private ComboBox<ModeloCarro> campoModelo;
     @FXML private DatePicker campoDataRetirada;
@@ -150,7 +149,6 @@ public class ReservaController extends ControladorTela implements Observador {
             grupos.forEach(g -> codigosGrupos.put(g.getId(), g.getCodigo()));
             campoCliente.setItems(FXCollections.observableArrayList(listaClientes));
             campoFilialRetirada.setItems(FXCollections.observableArrayList(filiais));
-            campoFilialDevolucao.setItems(FXCollections.observableArrayList(filiais));
             campoGrupo.setItems(FXCollections.observableArrayList(grupos));
             carregarModelos(null);
         });
@@ -197,7 +195,6 @@ public class ReservaController extends ControladorTela implements Observador {
         if (executar(() -> {
             dados.setClienteId(campoCliente.getValue() == null ? null : campoCliente.getValue().getId());
             dados.setFilialRetiradaId(campoFilialRetirada.getValue() == null ? null : campoFilialRetirada.getValue().getId());
-            dados.setFilialDevolucaoPrevistaId(campoFilialDevolucao.getValue() == null ? null : campoFilialDevolucao.getValue().getId());
             dados.setGrupoCarroId(campoGrupo.getValue() == null ? null : campoGrupo.getValue().getId());
             dados.setModeloCarroId(campoModelo.getValue() == null ? null : campoModelo.getValue().getId());
             LocalDateTime retirada = lerDataHora(campoDataRetirada, campoHoraRetirada, "retirada");
@@ -219,7 +216,6 @@ public class ReservaController extends ControladorTela implements Observador {
     private void limpar() {
         campoCliente.setValue(null);
         campoFilialRetirada.setValue(null);
-        campoFilialDevolucao.setValue(null);
         campoGrupo.setValue(null);
         campoModelo.setValue(null);
         campoDataRetirada.setValue(null);

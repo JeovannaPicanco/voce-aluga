@@ -16,6 +16,8 @@
     <VBox spacing="8" styleClass="painel" VBox.vgrow="ALWAYS">
         <Label text="Restrições ativas" styleClass="titulo-secao"/>
         <TableView fx:id="tabela" VBox.vgrow="ALWAYS">
+
+            <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
             <columns>
                 <TableColumn fx:id="colunaCliente" text="Cliente" prefWidth="220"/>
                 <TableColumn fx:id="colunaInclusao" text="Inclusão" prefWidth="130"/>

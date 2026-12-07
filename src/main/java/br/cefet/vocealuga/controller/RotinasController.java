@@ -9,14 +9,17 @@ import br.cefet.vocealuga.model.entity.Reserva;
 import br.cefet.vocealuga.model.observer.Observador;
 import br.cefet.vocealuga.model.observer.Observavel;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
 import java.util.function.Supplier;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 
 /**
@@ -34,7 +37,9 @@ public class RotinasController extends ControladorTela implements Observador {
     private final AlocacaoModel alocacao;
 
     @FXML private DatePicker campoDataAlocacao;
-    @FXML private TextArea textoRelatorio;
+    @FXML private Label rotuloResultado;
+    @FXML private ListView<String> listaResultado;
+    @FXML private Label rotuloSemCarro;
     @FXML private TableView<Reserva> tabelaSemCarro;
     @FXML private TableColumn<Reserva, String> colunaReserva;
     @FXML private TableColumn<Reserva, String> colunaCliente;
@@ -65,6 +70,9 @@ public class RotinasController extends ControladorTela implements Observador {
         coluna(colunaCliente, r -> modelos.getCliente().buscar(r.getClienteId()).getNome());
         coluna(colunaRetirada, r -> formatar(r.getRetiradaPrevista()));
         campoDataAlocacao.setValue(LocalDate.now().plusDays(1));
+        campoDataAlocacao.valueProperty().addListener((obs, antes, data) -> atualizar(alocacao));
+        listaResultado.setPlaceholder(new Label("Execute uma rotina para ver o resultado aqui."));
+        tabelaSemCarro.setPlaceholder(new Label("Nenhuma reserva sem carro para o dia escolhido."));
         tabelaSemCarro.getSelectionModel().selectedItemProperty().addListener((obs, antes, reserva) -> carregarModelos(reserva));
         executar(() -> campoLocadora.setItems(FXCollections.observableArrayList(alocacao.listarLocadorasExternas())));
         alocacao.adicionarObservador(this);
@@ -81,6 +89,9 @@ public class RotinasController extends ControladorTela implements Observador {
         LocalDate data = campoDataAlocacao.getValue();
         if (data != null) {
             executar(() -> tabelaSemCarro.setItems(FXCollections.observableArrayList(alocacao.listarReservasSemCarro(data))));
+            int quantidade = tabelaSemCarro.getItems().size();
+            rotuloSemCarro.setText("Reservas sem carro em " + formatar(data)
+                    + (quantidade == 0 ? "" : " (" + quantidade + " aguardando decisão)"));
         }
     }
 
@@ -165,12 +176,18 @@ public class RotinasController extends ControladorTela implements Observador {
     }
 
     /**
-     * Executa uma rotina e exibe o relatório produzido.
+     * Executa uma rotina e exibe o relatório produzido, uma linha por ação.
      *
      * @param rotina rotina a executar
      */
     private void rodar(Supplier<RelatorioRotina> rotina) {
-        executar(() -> textoRelatorio.setText(rotina.get().formatar()));
+        executar(() -> {
+            RelatorioRotina relatorio = rotina.get();
+            rotuloResultado.setText(relatorio.getTitulo() + " — executada às " + LocalTime.now().format(FORMATO_HORA));
+            listaResultado.setItems(FXCollections.observableArrayList(relatorio.getLinhas().isEmpty()
+                    ? List.of("Nenhuma ação necessária.")
+                    : relatorio.getLinhas()));
+        });
         atualizar(alocacao);
     }
 

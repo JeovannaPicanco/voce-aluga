@@ -156,6 +156,7 @@ public class ReservaController extends ControladorTela implements Observador {
                     .findFirst()
                     .ifPresent(r -> this.tabelaReservas.getSelectionModel().select(r));
         }
+        this.tabelaReservas.refresh();
     }
 
     /**
@@ -272,6 +273,7 @@ public class ReservaController extends ControladorTela implements Observador {
     private void aprovar() {
         Reserva reserva = this.selecionada();
         if (reserva != null && this.executar(() -> this.model.aprovar(reserva.getId()))) {
+            this.atualizar(this.model);
             this.informar("Reserva #" + reserva.getId() + " confirmada.");
         }
     }
@@ -287,6 +289,7 @@ public class ReservaController extends ControladorTela implements Observador {
         }
         this.perguntar("Rejeitar reserva", "Motivo da rejeição:").ifPresent(motivo -> {
             if (this.executar(() -> this.model.rejeitar(reserva.getId(), motivo))) {
+                this.atualizar(this.model);
                 this.informar("Reserva #" + reserva.getId() + " rejeitada.");
             }
         });
@@ -303,6 +306,7 @@ public class ReservaController extends ControladorTela implements Observador {
         }
         String motivo = this.perguntar("Cancelar reserva", "Motivo (opcional):").orElse(null);
         if (this.executar(() -> this.model.cancelar(reserva.getId(), motivo))) {
+            this.atualizar(this.model);
             this.informar("Reserva #" + reserva.getId() + " cancelada.");
         }
     }

@@ -89,6 +89,17 @@ docs/                        arquitetura, plano e resultados de testes, ajustes 
 - [Plano de testes](docs/tests/PLANO_DE_TESTES.md) e [resultados](docs/tests/RESULTADOS_DOS_TESTES.md)
 - [Ajustes pendentes na documentação](docs/AJUSTES_DOCUMENTACAO.md)
 
+### Visualizar o banco de dados
+
+A pasta [`docs/banco`](docs/banco) traz a documentação do banco em páginas web, sem precisar instalar
+MySQL, Docker ou DBeaver: basta baixar o repositório e abrir o arquivo `docs/banco/index.html` no navegador
+(duplo clique no arquivo).
+
+- **Tables:** lista das 38 tabelas; clique em uma tabela para ver colunas, tipos, chaves, índices e o diagrama
+  das tabelas relacionadas.
+- **Relationships:** diagrama de entidade-relacionamento completo.
+- **Dados:** registros dos dados de exemplo (`database/seed.sql`) de cada tabela.
+
 ## Equipe
 
 Anna Beatriz, Felipe Costa e Jeovanna Picanço — Prof. Sildenir Alves Ribeiro.

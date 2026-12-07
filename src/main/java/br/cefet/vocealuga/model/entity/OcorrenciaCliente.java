@@ -25,13 +25,17 @@ public class OcorrenciaCliente {
     private LocalDateTime dataHora;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -39,13 +43,17 @@ public class OcorrenciaCliente {
     }
 
     /**
+     * Obtém o valor de {@link #clienteId}.
+     *
      * @return cliente envolvido
      */
     public Long getClienteId() {
-        return clienteId;
+        return this.clienteId;
     }
 
     /**
+     * Define o valor de {@link #clienteId}.
+     *
      * @param clienteId cliente envolvido
      */
     public void setClienteId(Long clienteId) {
@@ -53,13 +61,17 @@ public class OcorrenciaCliente {
     }
 
     /**
+     * Obtém o valor de {@link #locacaoId}.
+     *
      * @return locação associada, quando houver
      */
     public Long getLocacaoId() {
-        return locacaoId;
+        return this.locacaoId;
     }
 
     /**
+     * Define o valor de {@link #locacaoId}.
+     *
      * @param locacaoId locação associada, quando houver
      */
     public void setLocacaoId(Long locacaoId) {
@@ -67,13 +79,17 @@ public class OcorrenciaCliente {
     }
 
     /**
+     * Obtém o valor de {@link #tipo}.
+     *
      * @return classe da ocorrência
      */
     public TipoOcorrencia getTipo() {
-        return tipo;
+        return this.tipo;
     }
 
     /**
+     * Define o valor de {@link #tipo}.
+     *
      * @param tipo classe da ocorrência
      */
     public void setTipo(TipoOcorrencia tipo) {
@@ -81,13 +97,17 @@ public class OcorrenciaCliente {
     }
 
     /**
+     * Obtém o valor de {@link #descricao}.
+     *
      * @return descrição do fato
      */
     public String getDescricao() {
-        return descricao;
+        return this.descricao;
     }
 
     /**
+     * Define o valor de {@link #descricao}.
+     *
      * @param descricao descrição do fato
      */
     public void setDescricao(String descricao) {
@@ -95,13 +115,17 @@ public class OcorrenciaCliente {
     }
 
     /**
+     * Obtém o valor de {@link #dataHora}.
+     *
      * @return momento da ocorrência
      */
     public LocalDateTime getDataHora() {
-        return dataHora;
+        return this.dataHora;
     }
 
     /**
+     * Define o valor de {@link #dataHora}.
+     *
      * @param dataHora momento da ocorrência
      */
     public void setDataHora(LocalDateTime dataHora) {
@@ -116,16 +140,16 @@ public class OcorrenciaCliente {
         if (!(o instanceof OcorrenciaCliente outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return "OcorrenciaCliente #" + id;
+        return "OcorrenciaCliente #" + this.id;
     }
 }

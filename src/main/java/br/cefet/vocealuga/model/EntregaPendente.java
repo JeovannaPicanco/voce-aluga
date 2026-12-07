@@ -14,19 +14,21 @@ import java.time.LocalDateTime;
  * @param carro              descrição do carro alocado, ou aviso de ausência
  * @param retiradaPrevista   horário combinado de retirada
  * @param devolucaoPrevista  horário previsto de devolução
- * @param valorEstimado      valor estimado da locação (RN25)
+ * @param valorEstimado      valor estimado da locação
  */
 public record EntregaPendente(Long reservaId, Long locacaoId, Long clienteId, String cliente, Long carroId,
                               String carro, LocalDateTime retiradaPrevista, LocalDateTime devolucaoPrevista,
                               BigDecimal valorEstimado) {
 
     /**
+     * Obtém identificação curta exibida na lista, como "Reserva #3" ou "Locação #7".
+     *
      * @return identificação curta exibida na lista, como "Reserva #3" ou "Locação #7"
      */
     public String origem() {
-        if (reservaId != null) {
-            return locacaoId == null ? "Reserva #" + reservaId : "Reserva #" + reservaId + " / Locação #" + locacaoId;
+        if (this.reservaId != null) {
+            return this.locacaoId == null ? "Reserva #" + this.reservaId : "Reserva #" + this.reservaId + " / Locação #" + this.locacaoId;
         }
-        return "Locação imediata #" + locacaoId;
+        return "Locação imediata #" + this.locacaoId;
     }
 }

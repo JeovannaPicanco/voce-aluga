@@ -10,7 +10,7 @@ import javafx.scene.layout.VBox;
 /**
  * Controlador da visão principal: menu lateral e área de conteúdo.
  * <p>
- * Os itens de menu exclusivos de gerente só aparecem para usuários com esse papel (RNF02).
+ * Os itens de menu exclusivos de gerente só aparecem para usuários com esse papel.
  */
 public class PrincipalController extends ControladorTela {
 
@@ -19,14 +19,18 @@ public class PrincipalController extends ControladorTela {
     /** Seletor de visões. */
     private final Navegador navegador;
 
+    /** Rótulo com o nome e o papel do usuário autenticado. */
     @FXML
     private Label rotuloUsuario;
+    /** Contêiner das opções de menu do gerente. */
     @FXML
     private VBox menuGerente;
 
     /**
-     * @param modelos   Models da aplicação
-     * @param navegador seletor de visões
+     * Cria o controlador com os Models e o seletor de visões informados.
+     *
+     * @param modelos   {@link #modelos}
+     * @param navegador {@link #navegador}
      */
     public PrincipalController(Modelos modelos, Navegador navegador) {
         this.modelos = modelos;
@@ -38,9 +42,9 @@ public class PrincipalController extends ControladorTela {
      */
     @FXML
     private void initialize() {
-        Sessao sessao = modelos.getSessao();
-        rotuloUsuario.setText(sessao.getUsuario().getNome() + "\n" + sessao.getUsuario().getPapel().getDescricao());
-        mostrar(menuGerente, sessao.isGerente());
+        Sessao sessao = this.modelos.getSessao();
+        this.rotuloUsuario.setText(sessao.getUsuario().getNome() + "\n" + sessao.getUsuario().getPapel().getDescricao());
+        mostrar(this.menuGerente, sessao.isGerente());
     }
 
     /**
@@ -59,7 +63,7 @@ public class PrincipalController extends ControladorTela {
      */
     @FXML
     private void abrirClientes() {
-        navegador.exibir("cliente.fxml");
+        this.navegador.exibir("cliente.fxml");
     }
 
     /**
@@ -67,7 +71,7 @@ public class PrincipalController extends ControladorTela {
      */
     @FXML
     private void abrirReservas() {
-        navegador.exibir("reserva.fxml");
+        this.navegador.exibir("reserva.fxml");
     }
 
     /**
@@ -75,7 +79,7 @@ public class PrincipalController extends ControladorTela {
      */
     @FXML
     private void abrirLocacaoImediata() {
-        navegador.exibir("locacao-imediata.fxml");
+        this.navegador.exibir("locacao-imediata.fxml");
     }
 
     /**
@@ -83,7 +87,7 @@ public class PrincipalController extends ControladorTela {
      */
     @FXML
     private void abrirEntrega() {
-        navegador.exibir("entrega.fxml");
+        this.navegador.exibir("entrega.fxml");
     }
 
     /**
@@ -91,7 +95,7 @@ public class PrincipalController extends ControladorTela {
      */
     @FXML
     private void abrirDevolucao() {
-        navegador.exibir("devolucao.fxml");
+        this.navegador.exibir("devolucao.fxml");
     }
 
     /**
@@ -99,7 +103,7 @@ public class PrincipalController extends ControladorTela {
      */
     @FXML
     private void abrirExtensao() {
-        navegador.exibir("extensao.fxml");
+        this.navegador.exibir("extensao.fxml");
     }
 
     /**
@@ -107,7 +111,7 @@ public class PrincipalController extends ControladorTela {
      */
     @FXML
     private void abrirManutencao() {
-        navegador.exibir("manutencao.fxml");
+        this.navegador.exibir("manutencao.fxml");
     }
 
     /**
@@ -115,7 +119,7 @@ public class PrincipalController extends ControladorTela {
      */
     @FXML
     private void abrirFinanceiro() {
-        navegador.exibir("financeiro.fxml");
+        this.navegador.exibir("financeiro.fxml");
     }
 
     /**
@@ -123,7 +127,7 @@ public class PrincipalController extends ControladorTela {
      */
     @FXML
     private void abrirFidelidade() {
-        navegador.exibir("fidelidade.fxml");
+        this.navegador.exibir("fidelidade.fxml");
     }
 
     /**
@@ -131,7 +135,7 @@ public class PrincipalController extends ControladorTela {
      */
     @FXML
     private void abrirListaNegra() {
-        navegador.exibir("lista-negra.fxml");
+        this.navegador.exibir("lista-negra.fxml");
     }
 
     /**
@@ -139,7 +143,7 @@ public class PrincipalController extends ControladorTela {
      */
     @FXML
     private void abrirFrota() {
-        navegador.exibir("frota.fxml");
+        this.navegador.exibir("frota.fxml");
     }
 
     /**
@@ -147,7 +151,7 @@ public class PrincipalController extends ControladorTela {
      */
     @FXML
     private void abrirRotinas() {
-        navegador.exibir("rotinas.fxml");
+        this.navegador.exibir("rotinas.fxml");
     }
 
     /**
@@ -155,7 +159,7 @@ public class PrincipalController extends ControladorTela {
      */
     @FXML
     private void abrirCadastros() {
-        navegador.exibir("cadastros-base.fxml");
+        this.navegador.exibir("cadastros-base.fxml");
     }
 
     /**
@@ -163,7 +167,7 @@ public class PrincipalController extends ControladorTela {
      */
     @FXML
     private void sair() {
-        modelos.getAutenticacao().sair();
-        navegador.abrirLogin();
+        this.modelos.getAutenticacao().sair();
+        this.navegador.abrirLogin();
     }
 }

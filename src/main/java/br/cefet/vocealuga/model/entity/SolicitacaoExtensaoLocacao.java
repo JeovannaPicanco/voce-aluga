@@ -29,13 +29,17 @@ public class SolicitacaoExtensaoLocacao {
     private String motivoRecusa;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -43,13 +47,17 @@ public class SolicitacaoExtensaoLocacao {
     }
 
     /**
+     * Obtém o valor de {@link #locacaoId}.
+     *
      * @return locação afetada
      */
     public Long getLocacaoId() {
-        return locacaoId;
+        return this.locacaoId;
     }
 
     /**
+     * Define o valor de {@link #locacaoId}.
+     *
      * @param locacaoId locação afetada
      */
     public void setLocacaoId(Long locacaoId) {
@@ -57,13 +65,17 @@ public class SolicitacaoExtensaoLocacao {
     }
 
     /**
+     * Obtém o valor de {@link #devolucaoAnterior}.
+     *
      * @return prazo vigente antes da decisão
      */
     public LocalDateTime getDevolucaoAnterior() {
-        return devolucaoAnterior;
+        return this.devolucaoAnterior;
     }
 
     /**
+     * Define o valor de {@link #devolucaoAnterior}.
+     *
      * @param devolucaoAnterior prazo vigente antes da decisão
      */
     public void setDevolucaoAnterior(LocalDateTime devolucaoAnterior) {
@@ -71,13 +83,17 @@ public class SolicitacaoExtensaoLocacao {
     }
 
     /**
+     * Obtém o valor de {@link #devolucaoSolicitada}.
+     *
      * @return novo prazo pedido
      */
     public LocalDateTime getDevolucaoSolicitada() {
-        return devolucaoSolicitada;
+        return this.devolucaoSolicitada;
     }
 
     /**
+     * Define o valor de {@link #devolucaoSolicitada}.
+     *
      * @param devolucaoSolicitada novo prazo pedido
      */
     public void setDevolucaoSolicitada(LocalDateTime devolucaoSolicitada) {
@@ -85,13 +101,17 @@ public class SolicitacaoExtensaoLocacao {
     }
 
     /**
+     * Obtém o valor de {@link #solicitadaEm}.
+     *
      * @return hora do contato
      */
     public LocalDateTime getSolicitadaEm() {
-        return solicitadaEm;
+        return this.solicitadaEm;
     }
 
     /**
+     * Define o valor de {@link #solicitadaEm}.
+     *
      * @param solicitadaEm hora do contato
      */
     public void setSolicitadaEm(LocalDateTime solicitadaEm) {
@@ -99,13 +119,17 @@ public class SolicitacaoExtensaoLocacao {
     }
 
     /**
+     * Obtém o valor de {@link #decididaEm}.
+     *
      * @return hora da decisão
      */
     public LocalDateTime getDecididaEm() {
-        return decididaEm;
+        return this.decididaEm;
     }
 
     /**
+     * Define o valor de {@link #decididaEm}.
+     *
      * @param decididaEm hora da decisão
      */
     public void setDecididaEm(LocalDateTime decididaEm) {
@@ -113,13 +137,17 @@ public class SolicitacaoExtensaoLocacao {
     }
 
     /**
+     * Obtém o valor de {@link #status}.
+     *
      * @return resultado
      */
     public StatusExtensao getStatus() {
-        return status;
+        return this.status;
     }
 
     /**
+     * Define o valor de {@link #status}.
+     *
      * @param status resultado
      */
     public void setStatus(StatusExtensao status) {
@@ -127,13 +155,17 @@ public class SolicitacaoExtensaoLocacao {
     }
 
     /**
+     * Obtém o valor de {@link #motivoRecusa}.
+     *
      * @return justificativa se recusada
      */
     public String getMotivoRecusa() {
-        return motivoRecusa;
+        return this.motivoRecusa;
     }
 
     /**
+     * Define o valor de {@link #motivoRecusa}.
+     *
      * @param motivoRecusa justificativa se recusada
      */
     public void setMotivoRecusa(String motivoRecusa) {
@@ -148,16 +180,16 @@ public class SolicitacaoExtensaoLocacao {
         if (!(o instanceof SolicitacaoExtensaoLocacao outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return "SolicitacaoExtensaoLocacao #" + id;
+        return "SolicitacaoExtensaoLocacao #" + this.id;
     }
 }

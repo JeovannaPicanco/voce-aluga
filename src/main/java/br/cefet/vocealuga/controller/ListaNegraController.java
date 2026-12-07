@@ -16,7 +16,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 
 /**
- * Controlador da visão da lista negra, exclusiva do gerente (RF26).
+ * Controlador da visão da lista negra, exclusiva do gerente.
  */
 public class ListaNegraController extends ControladorTela implements Observador {
 
@@ -25,14 +25,22 @@ public class ListaNegraController extends ControladorTela implements Observador 
     /** Nome dos clientes por identificador, para exibir na tabela. */
     private final Map<Long, String> nomes = new HashMap<>();
 
+    /** Tabela de restrições ativas. */
     @FXML private TableView<ListaNegra> tabela;
+    /** Coluna "Cliente" de {@link #tabela}. */
     @FXML private TableColumn<ListaNegra, String> colunaCliente;
+    /** Coluna "Inclusão" de {@link #tabela}. */
     @FXML private TableColumn<ListaNegra, String> colunaInclusao;
+    /** Coluna "Motivo" de {@link #tabela}. */
     @FXML private TableColumn<ListaNegra, String> colunaMotivo;
+    /** Seletor "Cliente". */
     @FXML private ComboBox<Cliente> campoCliente;
+    /** Área de texto "Motivo". */
     @FXML private TextArea campoMotivo;
 
     /**
+     * Cria o controlador com os Models e o seletor de visões informados.
+     *
      * @param modelos   Models da aplicação
      * @param navegador seletor de visões
      */
@@ -45,42 +53,42 @@ public class ListaNegraController extends ControladorTela implements Observador 
      */
     @FXML
     private void initialize() {
-        coluna(colunaCliente, item -> nomes.getOrDefault(item.getClienteId(), "#" + item.getClienteId()));
-        coluna(colunaInclusao, item -> formatar(item.getDataInclusao()));
-        coluna(colunaMotivo, ListaNegra::getMotivo);
-        model.adicionarObservador(this);
-        atualizar(model);
+        coluna(this.colunaCliente, item -> this.nomes.getOrDefault(item.getClienteId(), "#" + item.getClienteId()));
+        coluna(this.colunaInclusao, item -> formatar(item.getDataInclusao()));
+        coluna(this.colunaMotivo, ListaNegra::getMotivo);
+        this.model.adicionarObservador(this);
+        this.atualizar(this.model);
     }
 
     @Override
     public void aoSair() {
-        model.removerObservador(this);
+        this.model.removerObservador(this);
     }
 
     @Override
     public void atualizar(Observavel origem) {
-        executar(() -> {
-            nomes.clear();
-            var clientes = model.pesquisar("");
-            clientes.forEach(c -> nomes.put(c.getId(), c.getNome()));
-            campoCliente.setItems(FXCollections.observableArrayList(clientes));
-            tabela.setItems(FXCollections.observableArrayList(model.listarListaNegraAtiva()));
+        this.executar(() -> {
+            this.nomes.clear();
+            var clientes = this.model.pesquisar("");
+            clientes.forEach(c -> this.nomes.put(c.getId(), c.getNome()));
+            this.campoCliente.setItems(FXCollections.observableArrayList(clientes));
+            this.tabela.setItems(FXCollections.observableArrayList(this.model.listarListaNegraAtiva()));
         });
     }
 
     /**
-     * Inclui o cliente escolhido na lista negra (RF26).
+     * Inclui o cliente escolhido na lista negra.
      */
     @FXML
     private void incluir() {
-        Cliente cliente = campoCliente.getValue();
+        Cliente cliente = this.campoCliente.getValue();
         if (cliente == null) {
-            avisar("Selecione o cliente.");
+            this.avisar("Selecione o cliente.");
             return;
         }
-        if (executar(() -> model.incluirNaListaNegra(cliente.getId(), campoMotivo.getText()))) {
-            campoMotivo.clear();
-            informar("Cliente incluído na lista negra. Novas reservas e locações serão bloqueadas.");
+        if (this.executar(() -> this.model.incluirNaListaNegra(cliente.getId(), this.campoMotivo.getText()))) {
+            this.campoMotivo.clear();
+            this.informar("Cliente incluído na lista negra. Novas reservas e locações serão bloqueadas.");
         }
     }
 
@@ -89,13 +97,13 @@ public class ListaNegraController extends ControladorTela implements Observador 
      */
     @FXML
     private void remover() {
-        ListaNegra item = tabela.getSelectionModel().getSelectedItem();
+        ListaNegra item = this.tabela.getSelectionModel().getSelectedItem();
         if (item == null) {
-            avisar("Selecione um registro da lista.");
+            this.avisar("Selecione um registro da lista.");
             return;
         }
-        if (confirmar("Remover a restrição de " + nomes.get(item.getClienteId()) + "?")) {
-            executar(() -> model.removerDaListaNegra(item.getId()));
+        if (this.confirmar("Remover a restrição de " + this.nomes.get(item.getClienteId()) + "?")) {
+            this.executar(() -> this.model.removerDaListaNegra(item.getId()));
         }
     }
 }

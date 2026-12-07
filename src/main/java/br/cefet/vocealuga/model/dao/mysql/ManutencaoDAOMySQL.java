@@ -20,7 +20,7 @@ public class ManutencaoDAOMySQL extends DAOMySQL implements ManutencaoDAO {
 
     @Override
     public Long inserir(Manutencao manutencao) {
-        Long id = inserirRetornandoId("INSERT INTO manutencao (carro_id, estacao_servico_id, tipo, status, inicio_previsto, fim_previsto, inicio_real, fim_real, km_programado, km_execucao) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO manutencao (carro_id, estacao_servico_id, tipo, status, inicio_previsto, fim_previsto, inicio_real, fim_real, km_programado, km_execucao) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 manutencao.getCarroId(),
                 manutencao.getEstacaoServicoId(),
                 manutencao.getTipo(),
@@ -37,7 +37,7 @@ public class ManutencaoDAOMySQL extends DAOMySQL implements ManutencaoDAO {
 
     @Override
     public void atualizar(Manutencao manutencao) {
-        executar("UPDATE manutencao SET carro_id = ?, estacao_servico_id = ?, tipo = ?, status = ?, inicio_previsto = ?, fim_previsto = ?, inicio_real = ?, fim_real = ?, km_programado = ?, km_execucao = ? WHERE id = ?",
+        this.executar("UPDATE manutencao SET carro_id = ?, estacao_servico_id = ?, tipo = ?, status = ?, inicio_previsto = ?, fim_previsto = ?, inicio_real = ?, fim_real = ?, km_programado = ?, km_execucao = ? WHERE id = ?",
                 manutencao.getCarroId(),
                 manutencao.getEstacaoServicoId(),
                 manutencao.getTipo(),
@@ -53,45 +53,45 @@ public class ManutencaoDAOMySQL extends DAOMySQL implements ManutencaoDAO {
 
     @Override
     public Optional<Manutencao> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<Manutencao> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM manutencao WHERE id = ?", id);
+        this.executar("DELETE FROM manutencao WHERE id = ?", id);
     }
 
     @Override
     public boolean existeManutencaoAbertaDoCarroAte(Long carroId, LocalDateTime limite) {
-        return consultarNumero("SELECT COUNT(*) FROM manutencao WHERE carro_id = ?"
+        return this.consultarNumero("SELECT COUNT(*) FROM manutencao WHERE carro_id = ?"
                 + " AND status IN ('AGENDADA', 'EM_ANDAMENTO') AND inicio_previsto <= ?", carroId, limite) > 0;
     }
 
     @Override
     public List<Manutencao> listarPorCarro(Long carroId) {
-        return consultar(SELECT + " WHERE carro_id = ? ORDER BY inicio_previsto DESC, id DESC", this::mapear, carroId);
+        return this.consultar(SELECT + " WHERE carro_id = ? ORDER BY inicio_previsto DESC, id DESC", this::mapear, carroId);
     }
 
     @Override
     public List<Manutencao> listarPorStatus(StatusManutencao status) {
-        return consultar(SELECT + " WHERE (? IS NULL OR status = ?) ORDER BY inicio_previsto, id", this::mapear, status, status);
+        return this.consultar(SELECT + " WHERE (? IS NULL OR status = ?) ORDER BY inicio_previsto, id", this::mapear, status, status);
     }
 
     @Override
     public List<Manutencao> listarRevisoesAgendadasDoCarroNoPeriodo(Long carroId, LocalDateTime inicio, LocalDateTime fim) {
-        return consultar(SELECT + " WHERE carro_id = ? AND tipo = 'REVISAO' AND status = 'AGENDADA'"
+        return this.consultar(SELECT + " WHERE carro_id = ? AND tipo = 'REVISAO' AND status = 'AGENDADA'"
                 + " AND inicio_previsto <= ? AND fim_previsto >= ? ORDER BY inicio_previsto",
                 this::mapear, carroId, fim, inicio);
     }
 
     @Override
     public Optional<Manutencao> buscarUltimaRevisaoConcluida(Long carroId) {
-        return consultarUm(SELECT + " WHERE carro_id = ? AND tipo = 'REVISAO' AND status = 'CONCLUIDA'"
+        return this.consultarUm(SELECT + " WHERE carro_id = ? AND tipo = 'REVISAO' AND status = 'CONCLUIDA'"
                 + " ORDER BY COALESCE(fim_real, fim_previsto) DESC, id DESC LIMIT 1", this::mapear, carroId);
     }
 

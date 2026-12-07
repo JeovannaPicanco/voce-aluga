@@ -25,13 +25,17 @@ public class CartaoCredito {
     private Integer validadeAno;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -39,13 +43,17 @@ public class CartaoCredito {
     }
 
     /**
+     * Obtém o valor de {@link #clienteId}.
+     *
      * @return titular do cartão
      */
     public Long getClienteId() {
-        return clienteId;
+        return this.clienteId;
     }
 
     /**
+     * Define o valor de {@link #clienteId}.
+     *
      * @param clienteId titular do cartão
      */
     public void setClienteId(Long clienteId) {
@@ -53,13 +61,17 @@ public class CartaoCredito {
     }
 
     /**
+     * Obtém o valor de {@link #tokenReferencia}.
+     *
      * @return token do provedor; nunca o número integral do cartão
      */
     public String getTokenReferencia() {
-        return tokenReferencia;
+        return this.tokenReferencia;
     }
 
     /**
+     * Define o valor de {@link #tokenReferencia}.
+     *
      * @param tokenReferencia token do provedor; nunca o número integral do cartão
      */
     public void setTokenReferencia(String tokenReferencia) {
@@ -67,13 +79,17 @@ public class CartaoCredito {
     }
 
     /**
+     * Obtém o valor de {@link #ultimosQuatro}.
+     *
      * @return quatro dígitos para identificação
      */
     public String getUltimosQuatro() {
-        return ultimosQuatro;
+        return this.ultimosQuatro;
     }
 
     /**
+     * Define o valor de {@link #ultimosQuatro}.
+     *
      * @param ultimosQuatro quatro dígitos para identificação
      */
     public void setUltimosQuatro(String ultimosQuatro) {
@@ -81,13 +97,17 @@ public class CartaoCredito {
     }
 
     /**
+     * Obtém o valor de {@link #bandeira}.
+     *
      * @return bandeira
      */
     public String getBandeira() {
-        return bandeira;
+        return this.bandeira;
     }
 
     /**
+     * Define o valor de {@link #bandeira}.
+     *
      * @param bandeira bandeira
      */
     public void setBandeira(String bandeira) {
@@ -95,13 +115,17 @@ public class CartaoCredito {
     }
 
     /**
+     * Obtém o valor de {@link #validadeMes}.
+     *
      * @return mês de vencimento
      */
     public Integer getValidadeMes() {
-        return validadeMes;
+        return this.validadeMes;
     }
 
     /**
+     * Define o valor de {@link #validadeMes}.
+     *
      * @param validadeMes mês de vencimento
      */
     public void setValidadeMes(Integer validadeMes) {
@@ -109,13 +133,17 @@ public class CartaoCredito {
     }
 
     /**
+     * Obtém o valor de {@link #validadeAno}.
+     *
      * @return ano de vencimento
      */
     public Integer getValidadeAno() {
-        return validadeAno;
+        return this.validadeAno;
     }
 
     /**
+     * Define o valor de {@link #validadeAno}.
+     *
      * @param validadeAno ano de vencimento
      */
     public void setValidadeAno(Integer validadeAno) {
@@ -130,16 +158,16 @@ public class CartaoCredito {
         if (!(o instanceof CartaoCredito outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return (bandeira != null ? bandeira + " " : "") + "final " + ultimosQuatro;
+        return (this.bandeira != null ? this.bandeira + " " : "") + "final " + this.ultimosQuatro;
     }
 }

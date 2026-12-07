@@ -17,7 +17,7 @@ public class AuditoriaDAOMySQL extends DAOMySQL implements AuditoriaDAO {
 
     @Override
     public Long inserir(Auditoria auditoria) {
-        Long id = inserirRetornandoId("INSERT INTO auditoria (funcionario_id, operacao, entidade, entidade_id, detalhe, realizada_em) VALUES (?, ?, ?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO auditoria (funcionario_id, operacao, entidade, entidade_id, detalhe, realizada_em) VALUES (?, ?, ?, ?, ?, ?)",
                 auditoria.getFuncionarioId(),
                 auditoria.getOperacao(),
                 auditoria.getEntidade(),
@@ -30,7 +30,7 @@ public class AuditoriaDAOMySQL extends DAOMySQL implements AuditoriaDAO {
 
     @Override
     public void atualizar(Auditoria auditoria) {
-        executar("UPDATE auditoria SET funcionario_id = ?, operacao = ?, entidade = ?, entidade_id = ?, detalhe = ?, realizada_em = ? WHERE id = ?",
+        this.executar("UPDATE auditoria SET funcionario_id = ?, operacao = ?, entidade = ?, entidade_id = ?, detalhe = ?, realizada_em = ? WHERE id = ?",
                 auditoria.getFuncionarioId(),
                 auditoria.getOperacao(),
                 auditoria.getEntidade(),
@@ -42,17 +42,17 @@ public class AuditoriaDAOMySQL extends DAOMySQL implements AuditoriaDAO {
 
     @Override
     public Optional<Auditoria> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<Auditoria> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM auditoria WHERE id = ?", id);
+        this.executar("DELETE FROM auditoria WHERE id = ?", id);
     }
 
     /**

@@ -39,13 +39,17 @@ public class Locacao {
     private StatusLocacao status;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -53,13 +57,17 @@ public class Locacao {
     }
 
     /**
+     * Obtém o valor de {@link #reservaId}.
+     *
      * @return reserva de origem; nulo para aluguel imediato
      */
     public Long getReservaId() {
-        return reservaId;
+        return this.reservaId;
     }
 
     /**
+     * Define o valor de {@link #reservaId}.
+     *
      * @param reservaId reserva de origem; nulo para aluguel imediato
      */
     public void setReservaId(Long reservaId) {
@@ -67,13 +75,17 @@ public class Locacao {
     }
 
     /**
+     * Obtém o valor de {@link #carroId}.
+     *
      * @return veículo entregue
      */
     public Long getCarroId() {
-        return carroId;
+        return this.carroId;
     }
 
     /**
+     * Define o valor de {@link #carroId}.
+     *
      * @param carroId veículo entregue
      */
     public void setCarroId(Long carroId) {
@@ -81,13 +93,17 @@ public class Locacao {
     }
 
     /**
+     * Obtém o valor de {@link #filialRetiradaId}.
+     *
      * @return filial da entrega
      */
     public Long getFilialRetiradaId() {
-        return filialRetiradaId;
+        return this.filialRetiradaId;
     }
 
     /**
+     * Define o valor de {@link #filialRetiradaId}.
+     *
      * @param filialRetiradaId filial da entrega
      */
     public void setFilialRetiradaId(Long filialRetiradaId) {
@@ -95,13 +111,17 @@ public class Locacao {
     }
 
     /**
+     * Obtém o valor de {@link #filialDevolucaoPrevistaId}.
+     *
      * @return local combinado de retorno
      */
     public Long getFilialDevolucaoPrevistaId() {
-        return filialDevolucaoPrevistaId;
+        return this.filialDevolucaoPrevistaId;
     }
 
     /**
+     * Define o valor de {@link #filialDevolucaoPrevistaId}.
+     *
      * @param filialDevolucaoPrevistaId local combinado de retorno
      */
     public void setFilialDevolucaoPrevistaId(Long filialDevolucaoPrevistaId) {
@@ -109,13 +129,17 @@ public class Locacao {
     }
 
     /**
+     * Obtém o valor de {@link #filialDevolucaoRealId}.
+     *
      * @return local efetivo de retorno
      */
     public Long getFilialDevolucaoRealId() {
-        return filialDevolucaoRealId;
+        return this.filialDevolucaoRealId;
     }
 
     /**
+     * Define o valor de {@link #filialDevolucaoRealId}.
+     *
      * @param filialDevolucaoRealId local efetivo de retorno
      */
     public void setFilialDevolucaoRealId(Long filialDevolucaoRealId) {
@@ -123,13 +147,17 @@ public class Locacao {
     }
 
     /**
+     * Obtém o valor de {@link #retiradaPrevista}.
+     *
      * @return início previsto
      */
     public LocalDateTime getRetiradaPrevista() {
-        return retiradaPrevista;
+        return this.retiradaPrevista;
     }
 
     /**
+     * Define o valor de {@link #retiradaPrevista}.
+     *
      * @param retiradaPrevista início previsto
      */
     public void setRetiradaPrevista(LocalDateTime retiradaPrevista) {
@@ -137,13 +165,17 @@ public class Locacao {
     }
 
     /**
+     * Obtém o valor de {@link #retiradaReal}.
+     *
      * @return entrega efetiva
      */
     public LocalDateTime getRetiradaReal() {
-        return retiradaReal;
+        return this.retiradaReal;
     }
 
     /**
+     * Define o valor de {@link #retiradaReal}.
+     *
      * @param retiradaReal entrega efetiva
      */
     public void setRetiradaReal(LocalDateTime retiradaReal) {
@@ -151,13 +183,17 @@ public class Locacao {
     }
 
     /**
+     * Obtém o valor de {@link #devolucaoPrevista}.
+     *
      * @return fim previsto, atualizado após extensão aceita
      */
     public LocalDateTime getDevolucaoPrevista() {
-        return devolucaoPrevista;
+        return this.devolucaoPrevista;
     }
 
     /**
+     * Define o valor de {@link #devolucaoPrevista}.
+     *
      * @param devolucaoPrevista fim previsto, atualizado após extensão aceita
      */
     public void setDevolucaoPrevista(LocalDateTime devolucaoPrevista) {
@@ -165,13 +201,17 @@ public class Locacao {
     }
 
     /**
+     * Obtém o valor de {@link #devolucaoReal}.
+     *
      * @return retorno efetivo
      */
     public LocalDateTime getDevolucaoReal() {
-        return devolucaoReal;
+        return this.devolucaoReal;
     }
 
     /**
+     * Define o valor de {@link #devolucaoReal}.
+     *
      * @param devolucaoReal retorno efetivo
      */
     public void setDevolucaoReal(LocalDateTime devolucaoReal) {
@@ -179,13 +219,17 @@ public class Locacao {
     }
 
     /**
+     * Obtém o valor de {@link #kmSaida}.
+     *
      * @return leitura na entrega
      */
     public Integer getKmSaida() {
-        return kmSaida;
+        return this.kmSaida;
     }
 
     /**
+     * Define o valor de {@link #kmSaida}.
+     *
      * @param kmSaida leitura na entrega
      */
     public void setKmSaida(Integer kmSaida) {
@@ -193,13 +237,17 @@ public class Locacao {
     }
 
     /**
+     * Obtém o valor de {@link #kmRetorno}.
+     *
      * @return leitura na devolução
      */
     public Integer getKmRetorno() {
-        return kmRetorno;
+        return this.kmRetorno;
     }
 
     /**
+     * Define o valor de {@link #kmRetorno}.
+     *
      * @param kmRetorno leitura na devolução
      */
     public void setKmRetorno(Integer kmRetorno) {
@@ -207,13 +255,17 @@ public class Locacao {
     }
 
     /**
+     * Obtém o valor de {@link #status}.
+     *
      * @return estado operacional
      */
     public StatusLocacao getStatus() {
-        return status;
+        return this.status;
     }
 
     /**
+     * Define o valor de {@link #status}.
+     *
      * @param status estado operacional
      */
     public void setStatus(StatusLocacao status) {
@@ -228,16 +280,16 @@ public class Locacao {
         if (!(o instanceof Locacao outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return "Locacao #" + id;
+        return "Locacao #" + this.id;
     }
 }

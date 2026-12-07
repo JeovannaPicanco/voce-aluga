@@ -23,13 +23,17 @@ public class CompraCarro {
     private BigDecimal valor;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -37,13 +41,17 @@ public class CompraCarro {
     }
 
     /**
+     * Obtém o valor de {@link #carroId}.
+     *
      * @return carro comprado
      */
     public Long getCarroId() {
-        return carroId;
+        return this.carroId;
     }
 
     /**
+     * Define o valor de {@link #carroId}.
+     *
      * @param carroId carro comprado
      */
     public void setCarroId(Long carroId) {
@@ -51,13 +59,17 @@ public class CompraCarro {
     }
 
     /**
+     * Obtém o valor de {@link #transferenciaCarroId}.
+     *
      * @return evento de entrada por compra
      */
     public Long getTransferenciaCarroId() {
-        return transferenciaCarroId;
+        return this.transferenciaCarroId;
     }
 
     /**
+     * Define o valor de {@link #transferenciaCarroId}.
+     *
      * @param transferenciaCarroId evento de entrada por compra
      */
     public void setTransferenciaCarroId(Long transferenciaCarroId) {
@@ -65,13 +77,17 @@ public class CompraCarro {
     }
 
     /**
+     * Obtém o valor de {@link #compradoEm}.
+     *
      * @return data da aquisição
      */
     public LocalDate getCompradoEm() {
-        return compradoEm;
+        return this.compradoEm;
     }
 
     /**
+     * Define o valor de {@link #compradoEm}.
+     *
      * @param compradoEm data da aquisição
      */
     public void setCompradoEm(LocalDate compradoEm) {
@@ -79,13 +95,17 @@ public class CompraCarro {
     }
 
     /**
+     * Obtém o valor de {@link #valor}.
+     *
      * @return preço de aquisição
      */
     public BigDecimal getValor() {
-        return valor;
+        return this.valor;
     }
 
     /**
+     * Define o valor de {@link #valor}.
+     *
      * @param valor preço de aquisição
      */
     public void setValor(BigDecimal valor) {
@@ -100,16 +120,16 @@ public class CompraCarro {
         if (!(o instanceof CompraCarro outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return "CompraCarro #" + id;
+        return "CompraCarro #" + this.id;
     }
 }

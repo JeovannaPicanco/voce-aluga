@@ -24,9 +24,11 @@ public record SituacaoFinanceira(NotaFiscal nota,
                                  BigDecimal saldo) {
 
     /**
+     * Verifica se não há mais nada a pagar.
+     *
      * @return {@code true} se não há mais nada a pagar
      */
     public boolean quitada() {
-        return saldo.signum() <= 0;
+        return this.saldo.signum() <= 0;
     }
 }

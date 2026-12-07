@@ -66,7 +66,7 @@ public interface ReservaDAO {
 
     /**
      * Conta as reservas não canceladas (pendentes, confirmadas ou alocadas) de um grupo
-     * em uma filial de retirada cujo período se sobrepõe ao intervalo (RF38).
+     * em uma filial de retirada cujo período se sobrepõe ao intervalo.
      *
      * @param filialRetiradaId filial de retirada
      * @param grupoCarroId     grupo reservado

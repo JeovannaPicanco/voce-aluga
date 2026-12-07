@@ -20,7 +20,7 @@ public class CarroDAOMySQL extends DAOMySQL implements CarroDAO {
 
     @Override
     public Long inserir(Carro carro) {
-        Long id = inserirRetornandoId("INSERT INTO carro (modelo_carro_id, placa, chassi, origem, filial_proprietaria_id, filial_presenca_id, quilometragem_atual, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO carro (modelo_carro_id, placa, chassi, origem, filial_proprietaria_id, filial_presenca_id, quilometragem_atual, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 carro.getModeloCarroId(),
                 carro.getPlaca(),
                 carro.getChassi(),
@@ -35,7 +35,7 @@ public class CarroDAOMySQL extends DAOMySQL implements CarroDAO {
 
     @Override
     public void atualizar(Carro carro) {
-        executar("UPDATE carro SET modelo_carro_id = ?, placa = ?, chassi = ?, origem = ?, filial_proprietaria_id = ?, filial_presenca_id = ?, quilometragem_atual = ?, status = ? WHERE id = ?",
+        this.executar("UPDATE carro SET modelo_carro_id = ?, placa = ?, chassi = ?, origem = ?, filial_proprietaria_id = ?, filial_presenca_id = ?, quilometragem_atual = ?, status = ? WHERE id = ?",
                 carro.getModeloCarroId(),
                 carro.getPlaca(),
                 carro.getChassi(),
@@ -49,17 +49,17 @@ public class CarroDAOMySQL extends DAOMySQL implements CarroDAO {
 
     @Override
     public Optional<Carro> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<Carro> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM carro WHERE id = ?", id);
+        this.executar("DELETE FROM carro WHERE id = ?", id);
     }
 
     @Override
@@ -81,23 +81,23 @@ public class CarroDAOMySQL extends DAOMySQL implements CarroDAO {
                 + "     AND mt.status IN ('AGENDADA', 'EM_ANDAMENTO')"
                 + "     AND mt.inicio_previsto <= ? AND mt.fim_previsto >= ?)"
                 + " ORDER BY c.quilometragem_atual, c.id";
-        return consultar(sql, this::mapear, filialPresencaId, filialPresencaId, grupoCarroId, grupoCarroId,
+        return this.consultar(sql, this::mapear, filialPresencaId, filialPresencaId, grupoCarroId, grupoCarroId,
                 fim, inicio, fim, inicio, fim, inicio);
     }
 
     @Override
     public List<Carro> listarPorFilialPresenca(Long filialPresencaId) {
-        return consultar(SELECT + " WHERE filial_presenca_id = ? ORDER BY placa", this::mapear, filialPresencaId);
+        return this.consultar(SELECT + " WHERE filial_presenca_id = ? ORDER BY placa", this::mapear, filialPresencaId);
     }
 
     @Override
     public Optional<Carro> buscarPorPlaca(String placa) {
-        return consultarUm(SELECT + " WHERE placa = ?", this::mapear, placa);
+        return this.consultarUm(SELECT + " WHERE placa = ?", this::mapear, placa);
     }
 
     @Override
     public Optional<Carro> buscarPorChassi(String chassi) {
-        return consultarUm(SELECT + " WHERE chassi = ?", this::mapear, chassi);
+        return this.consultarUm(SELECT + " WHERE chassi = ?", this::mapear, chassi);
     }
 
     @Override
@@ -108,12 +108,12 @@ public class CarroDAOMySQL extends DAOMySQL implements CarroDAO {
                 + " + (SELECT COUNT(*) FROM alocacao_reserva a JOIN reserva r ON r.id = a.reserva_id"
                 + "     WHERE a.carro_id = ? AND a.status = 'ATIVA' AND r.status IN ('CONFIRMADA', 'ALOCADA')"
                 + "     AND r.retirada_prevista <= ? AND r.devolucao_prevista >= ?)";
-        return consultarNumero(sql, carroId, fim, inicio, carroId, fim, inicio) > 0;
+        return this.consultarNumero(sql, carroId, fim, inicio, carroId, fim, inicio) > 0;
     }
 
     @Override
     public boolean estaLivreIgnorandoReserva(Long carroId, Long reservaIgnoradaId, LocalDateTime inicio, LocalDateTime fim) {
-        return consultarNumero("SELECT COUNT(*) FROM carro c"
+        return this.consultarNumero("SELECT COUNT(*) FROM carro c"
                 + " WHERE c.id = ? AND c.origem = 'PROPRIO' AND c.status IN ('DISPONIVEL', 'RESERVADO')"
                 + " AND c.filial_presenca_id IS NOT NULL"
                 + " AND NOT EXISTS (SELECT 1 FROM alocacao_reserva a JOIN reserva r ON r.id = a.reserva_id"
@@ -148,7 +148,7 @@ public class CarroDAOMySQL extends DAOMySQL implements CarroDAO {
                 + "     AND mt.tipo = 'REVISAO' AND mt.status = 'AGENDADA'"
                 + "     AND mt.inicio_previsto <= ? AND mt.fim_previsto >= ?)"
                 + " ORDER BY c.quilometragem_atual, c.id";
-        return consultar(sql, this::mapear, filialPresencaId, grupoCarroId, fim, inicio, fim, inicio, fim, inicio, fim, inicio);
+        return this.consultar(sql, this::mapear, filialPresencaId, grupoCarroId, fim, inicio, fim, inicio, fim, inicio, fim, inicio);
     }
 
     /**

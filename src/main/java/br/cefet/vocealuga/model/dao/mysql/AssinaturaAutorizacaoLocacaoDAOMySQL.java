@@ -18,7 +18,7 @@ public class AssinaturaAutorizacaoLocacaoDAOMySQL extends DAOMySQL implements As
 
     @Override
     public Long inserir(AssinaturaAutorizacaoLocacao assinaturaAutorizacaoLocacao) {
-        Long id = inserirRetornandoId("INSERT INTO assinatura_autorizacao_locacao (locacao_id, cliente_id, assinado_em, tipo) VALUES (?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO assinatura_autorizacao_locacao (locacao_id, cliente_id, assinado_em, tipo) VALUES (?, ?, ?, ?)",
                 assinaturaAutorizacaoLocacao.getLocacaoId(),
                 assinaturaAutorizacaoLocacao.getClienteId(),
                 assinaturaAutorizacaoLocacao.getAssinadoEm(),
@@ -29,7 +29,7 @@ public class AssinaturaAutorizacaoLocacaoDAOMySQL extends DAOMySQL implements As
 
     @Override
     public void atualizar(AssinaturaAutorizacaoLocacao assinaturaAutorizacaoLocacao) {
-        executar("UPDATE assinatura_autorizacao_locacao SET locacao_id = ?, cliente_id = ?, assinado_em = ?, tipo = ? WHERE id = ?",
+        this.executar("UPDATE assinatura_autorizacao_locacao SET locacao_id = ?, cliente_id = ?, assinado_em = ?, tipo = ? WHERE id = ?",
                 assinaturaAutorizacaoLocacao.getLocacaoId(),
                 assinaturaAutorizacaoLocacao.getClienteId(),
                 assinaturaAutorizacaoLocacao.getAssinadoEm(),
@@ -39,22 +39,22 @@ public class AssinaturaAutorizacaoLocacaoDAOMySQL extends DAOMySQL implements As
 
     @Override
     public Optional<AssinaturaAutorizacaoLocacao> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<AssinaturaAutorizacaoLocacao> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM assinatura_autorizacao_locacao WHERE id = ?", id);
+        this.executar("DELETE FROM assinatura_autorizacao_locacao WHERE id = ?", id);
     }
 
     @Override
     public List<AssinaturaAutorizacaoLocacao> listarPorLocacao(Long locacaoId) {
-        return consultar(SELECT + " WHERE locacao_id = ? ORDER BY tipo DESC, id", this::mapear, locacaoId);
+        return this.consultar(SELECT + " WHERE locacao_id = ? ORDER BY tipo DESC, id", this::mapear, locacaoId);
     }
 
     /**

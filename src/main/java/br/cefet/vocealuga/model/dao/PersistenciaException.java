@@ -9,6 +9,8 @@ package br.cefet.vocealuga.model.dao;
 public class PersistenciaException extends RuntimeException {
 
     /**
+     * Cria a exceção com a mensagem e a causa informadas.
+     *
      * @param mensagem descrição da falha
      * @param causa    exceção original
      */
@@ -17,6 +19,8 @@ public class PersistenciaException extends RuntimeException {
     }
 
     /**
+     * Cria a exceção com a mensagem informada.
+     *
      * @param mensagem descrição da falha
      */
     public PersistenciaException(String mensagem) {

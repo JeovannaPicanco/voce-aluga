@@ -172,201 +172,201 @@ public class MySQLDAOFactory extends DAOFactory {
 
     @Override
     public Transacao getTransacao() {
-        return transacao;
+        return this.transacao;
     }
 
     @Override
     public OperadoraCartaoDAO getOperadoraCartaoDAO() {
-        return operadoraCartaoDAO;
+        return this.operadoraCartaoDAO;
     }
 
     @Override
     public FilialDAO getFilialDAO() {
-        return filialDAO;
+        return this.filialDAO;
     }
 
     @Override
     public FuncionarioDAO getFuncionarioDAO() {
-        return funcionarioDAO;
+        return this.funcionarioDAO;
     }
 
     @Override
     public GrupoCarroDAO getGrupoCarroDAO() {
-        return grupoCarroDAO;
+        return this.grupoCarroDAO;
     }
 
     @Override
     public ModeloCarroDAO getModeloCarroDAO() {
-        return modeloCarroDAO;
+        return this.modeloCarroDAO;
     }
 
     @Override
     public FilialGrupoCotaDAO getFilialGrupoCotaDAO() {
-        return filialGrupoCotaDAO;
+        return this.filialGrupoCotaDAO;
     }
 
     @Override
     public LocadoraExternaDAO getLocadoraExternaDAO() {
-        return locadoraExternaDAO;
+        return this.locadoraExternaDAO;
     }
 
     @Override
     public CarroDAO getCarroDAO() {
-        return carroDAO;
+        return this.carroDAO;
     }
 
     @Override
     public ClienteDAO getClienteDAO() {
-        return clienteDAO;
+        return this.clienteDAO;
     }
 
     @Override
     public HabilitacaoDAO getHabilitacaoDAO() {
-        return habilitacaoDAO;
+        return this.habilitacaoDAO;
     }
 
     @Override
     public CartaoCreditoDAO getCartaoCreditoDAO() {
-        return cartaoCreditoDAO;
+        return this.cartaoCreditoDAO;
     }
 
     @Override
     public SeguroMotoristaDAO getSeguroMotoristaDAO() {
-        return seguroMotoristaDAO;
+        return this.seguroMotoristaDAO;
     }
 
     @Override
     public ListaNegraDAO getListaNegraDAO() {
-        return listaNegraDAO;
+        return this.listaNegraDAO;
     }
 
     @Override
     public ReservaDAO getReservaDAO() {
-        return reservaDAO;
+        return this.reservaDAO;
     }
 
     @Override
     public AlocacaoReservaDAO getAlocacaoReservaDAO() {
-        return alocacaoReservaDAO;
+        return this.alocacaoReservaDAO;
     }
 
     @Override
     public LocacaoDAO getLocacaoDAO() {
-        return locacaoDAO;
+        return this.locacaoDAO;
     }
 
     @Override
     public ContratoDAO getContratoDAO() {
-        return contratoDAO;
+        return this.contratoDAO;
     }
 
     @Override
     public AssinaturaAutorizacaoLocacaoDAO getAssinaturaAutorizacaoLocacaoDAO() {
-        return assinaturaAutorizacaoLocacaoDAO;
+        return this.assinaturaAutorizacaoLocacaoDAO;
     }
 
     @Override
     public PreAutorizacaoCreditoDAO getPreAutorizacaoCreditoDAO() {
-        return preAutorizacaoCreditoDAO;
+        return this.preAutorizacaoCreditoDAO;
     }
 
     @Override
     public SolicitacaoExtensaoLocacaoDAO getSolicitacaoExtensaoLocacaoDAO() {
-        return solicitacaoExtensaoLocacaoDAO;
+        return this.solicitacaoExtensaoLocacaoDAO;
     }
 
     @Override
     public OcorrenciaClienteDAO getOcorrenciaClienteDAO() {
-        return ocorrenciaClienteDAO;
+        return this.ocorrenciaClienteDAO;
     }
 
     @Override
     public EstacaoServicoDAO getEstacaoServicoDAO() {
-        return estacaoServicoDAO;
+        return this.estacaoServicoDAO;
     }
 
     @Override
     public EstacaoServicoFilialDAO getEstacaoServicoFilialDAO() {
-        return estacaoServicoFilialDAO;
+        return this.estacaoServicoFilialDAO;
     }
 
     @Override
     public ManutencaoDAO getManutencaoDAO() {
-        return manutencaoDAO;
+        return this.manutencaoDAO;
     }
 
     @Override
     public SolicitacaoCarroDAO getSolicitacaoCarroDAO() {
-        return solicitacaoCarroDAO;
+        return this.solicitacaoCarroDAO;
     }
 
     @Override
     public TransferenciaCarroDAO getTransferenciaCarroDAO() {
-        return transferenciaCarroDAO;
+        return this.transferenciaCarroDAO;
     }
 
     @Override
     public AtendimentoSolicitacaoCarroDAO getAtendimentoSolicitacaoCarroDAO() {
-        return atendimentoSolicitacaoCarroDAO;
+        return this.atendimentoSolicitacaoCarroDAO;
     }
 
     @Override
     public CompraCarroDAO getCompraCarroDAO() {
-        return compraCarroDAO;
+        return this.compraCarroDAO;
     }
 
     @Override
     public VendaCarroDAO getVendaCarroDAO() {
-        return vendaCarroDAO;
+        return this.vendaCarroDAO;
     }
 
     @Override
     public LocacaoCarroConcorrenteDAO getLocacaoCarroConcorrenteDAO() {
-        return locacaoCarroConcorrenteDAO;
+        return this.locacaoCarroConcorrenteDAO;
     }
 
     @Override
     public VistoriaCarroDAO getVistoriaCarroDAO() {
-        return vistoriaCarroDAO;
+        return this.vistoriaCarroDAO;
     }
 
     @Override
     public ProgramaFidelidadeDAO getProgramaFidelidadeDAO() {
-        return programaFidelidadeDAO;
+        return this.programaFidelidadeDAO;
     }
 
     @Override
     public ClienteFidelidadeDAO getClienteFidelidadeDAO() {
-        return clienteFidelidadeDAO;
+        return this.clienteFidelidadeDAO;
     }
 
     @Override
     public MovimentoPontosDAO getMovimentoPontosDAO() {
-        return movimentoPontosDAO;
+        return this.movimentoPontosDAO;
     }
 
     @Override
     public NotaFiscalDAO getNotaFiscalDAO() {
-        return notaFiscalDAO;
+        return this.notaFiscalDAO;
     }
 
     @Override
     public NotaFiscalItemDAO getNotaFiscalItemDAO() {
-        return notaFiscalItemDAO;
+        return this.notaFiscalItemDAO;
     }
 
     @Override
     public PagamentoDAO getPagamentoDAO() {
-        return pagamentoDAO;
+        return this.pagamentoDAO;
     }
 
     @Override
     public ParametroSistemaDAO getParametroSistemaDAO() {
-        return parametroSistemaDAO;
+        return this.parametroSistemaDAO;
     }
 
     @Override
     public AuditoriaDAO getAuditoriaDAO() {
-        return auditoriaDAO;
+        return this.auditoriaDAO;
     }
 }

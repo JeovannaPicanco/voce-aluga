@@ -18,7 +18,7 @@ public class FuncionarioDAOMySQL extends DAOMySQL implements FuncionarioDAO {
 
     @Override
     public Long inserir(Funcionario funcionario) {
-        Long id = inserirRetornandoId("INSERT INTO funcionario (filial_id, nome, papel, ativo, login, senha_hash) VALUES (?, ?, ?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO funcionario (filial_id, nome, papel, ativo, login, senha_hash) VALUES (?, ?, ?, ?, ?, ?)",
                 funcionario.getFilialId(),
                 funcionario.getNome(),
                 funcionario.getPapel(),
@@ -31,7 +31,7 @@ public class FuncionarioDAOMySQL extends DAOMySQL implements FuncionarioDAO {
 
     @Override
     public void atualizar(Funcionario funcionario) {
-        executar("UPDATE funcionario SET filial_id = ?, nome = ?, papel = ?, ativo = ?, login = ?, senha_hash = ? WHERE id = ?",
+        this.executar("UPDATE funcionario SET filial_id = ?, nome = ?, papel = ?, ativo = ?, login = ?, senha_hash = ? WHERE id = ?",
                 funcionario.getFilialId(),
                 funcionario.getNome(),
                 funcionario.getPapel(),
@@ -43,22 +43,22 @@ public class FuncionarioDAOMySQL extends DAOMySQL implements FuncionarioDAO {
 
     @Override
     public Optional<Funcionario> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<Funcionario> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM funcionario WHERE id = ?", id);
+        this.executar("DELETE FROM funcionario WHERE id = ?", id);
     }
 
     @Override
     public Optional<Funcionario> buscarPorLogin(String login) {
-        return consultarUm(SELECT + " WHERE login = ?", this::mapear, login);
+        return this.consultarUm(SELECT + " WHERE login = ?", this::mapear, login);
     }
 
     /**

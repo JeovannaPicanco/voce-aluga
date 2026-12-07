@@ -26,13 +26,17 @@ public class NotaFiscal {
     private StatusNotaFiscal status;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -40,13 +44,17 @@ public class NotaFiscal {
     }
 
     /**
+     * Obtém o valor de {@link #locacaoId}.
+     *
      * @return locação faturada
      */
     public Long getLocacaoId() {
-        return locacaoId;
+        return this.locacaoId;
     }
 
     /**
+     * Define o valor de {@link #locacaoId}.
+     *
      * @param locacaoId locação faturada
      */
     public void setLocacaoId(Long locacaoId) {
@@ -54,13 +62,17 @@ public class NotaFiscal {
     }
 
     /**
+     * Obtém o valor de {@link #numero}.
+     *
      * @return identificação da nota
      */
     public String getNumero() {
-        return numero;
+        return this.numero;
     }
 
     /**
+     * Define o valor de {@link #numero}.
+     *
      * @param numero identificação da nota
      */
     public void setNumero(String numero) {
@@ -68,13 +80,17 @@ public class NotaFiscal {
     }
 
     /**
+     * Obtém o valor de {@link #emitidaEm}.
+     *
      * @return momento da emissão
      */
     public LocalDateTime getEmitidaEm() {
-        return emitidaEm;
+        return this.emitidaEm;
     }
 
     /**
+     * Define o valor de {@link #emitidaEm}.
+     *
      * @param emitidaEm momento da emissão
      */
     public void setEmitidaEm(LocalDateTime emitidaEm) {
@@ -82,13 +98,17 @@ public class NotaFiscal {
     }
 
     /**
+     * Obtém o valor de {@link #valorTotal}.
+     *
      * @return soma dos itens da nota
      */
     public BigDecimal getValorTotal() {
-        return valorTotal;
+        return this.valorTotal;
     }
 
     /**
+     * Define o valor de {@link #valorTotal}.
+     *
      * @param valorTotal soma dos itens da nota
      */
     public void setValorTotal(BigDecimal valorTotal) {
@@ -96,13 +116,17 @@ public class NotaFiscal {
     }
 
     /**
+     * Obtém o valor de {@link #status}.
+     *
      * @return situação do documento
      */
     public StatusNotaFiscal getStatus() {
-        return status;
+        return this.status;
     }
 
     /**
+     * Define o valor de {@link #status}.
+     *
      * @param status situação do documento
      */
     public void setStatus(StatusNotaFiscal status) {
@@ -117,16 +141,16 @@ public class NotaFiscal {
         if (!(o instanceof NotaFiscal outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return "NotaFiscal #" + id;
+        return "NotaFiscal #" + this.id;
     }
 }

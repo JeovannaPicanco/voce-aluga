@@ -8,6 +8,8 @@ package br.cefet.vocealuga.model;
 public class RegraNegocioException extends RuntimeException {
 
     /**
+     * Cria a exceção com o motivo da recusa informado.
+     *
      * @param mensagem motivo da recusa, legível pelo usuário
      */
     public RegraNegocioException(String mensagem) {

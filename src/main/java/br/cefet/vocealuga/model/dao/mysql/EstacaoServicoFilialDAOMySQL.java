@@ -17,28 +17,28 @@ public class EstacaoServicoFilialDAOMySQL extends DAOMySQL implements EstacaoSer
 
     @Override
     public void inserir(EstacaoServicoFilial estacaoServicoFilial) {
-        executar("INSERT INTO estacao_servico_filial (estacao_servico_id, filial_id) VALUES (?, ?)",
+        this.executar("INSERT INTO estacao_servico_filial (estacao_servico_id, filial_id) VALUES (?, ?)",
                 estacaoServicoFilial.getEstacaoServicoId(), estacaoServicoFilial.getFilialId());
     }
 
     @Override
     public Optional<EstacaoServicoFilial> buscar(Long estacaoServicoId, Long filialId) {
-        return consultarUm(SELECT + " WHERE estacao_servico_id = ? AND filial_id = ?", this::mapear, estacaoServicoId, filialId);
+        return this.consultarUm(SELECT + " WHERE estacao_servico_id = ? AND filial_id = ?", this::mapear, estacaoServicoId, filialId);
     }
 
     @Override
     public List<EstacaoServicoFilial> listarTodos() {
-        return consultar(SELECT, this::mapear);
+        return this.consultar(SELECT, this::mapear);
     }
 
     @Override
     public List<EstacaoServicoFilial> listarPorEstacaoServicoId(Long estacaoServicoId) {
-        return consultar(SELECT + " WHERE estacao_servico_id = ?", this::mapear, estacaoServicoId);
+        return this.consultar(SELECT + " WHERE estacao_servico_id = ?", this::mapear, estacaoServicoId);
     }
 
     @Override
     public void excluir(Long estacaoServicoId, Long filialId) {
-        executar("DELETE FROM estacao_servico_filial WHERE estacao_servico_id = ? AND filial_id = ?", estacaoServicoId, filialId);
+        this.executar("DELETE FROM estacao_servico_filial WHERE estacao_servico_id = ? AND filial_id = ?", estacaoServicoId, filialId);
     }
 
     /**

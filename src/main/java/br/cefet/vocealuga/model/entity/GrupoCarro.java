@@ -24,13 +24,17 @@ public class GrupoCarro {
     private BigDecimal tarifaHora;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -38,13 +42,17 @@ public class GrupoCarro {
     }
 
     /**
+     * Obtém o valor de {@link #codigo}.
+     *
      * @return código do grupo, inclusive A como padrão
      */
     public String getCodigo() {
-        return codigo;
+        return this.codigo;
     }
 
     /**
+     * Define o valor de {@link #codigo}.
+     *
      * @param codigo código do grupo, inclusive A como padrão
      */
     public void setCodigo(String codigo) {
@@ -52,13 +60,17 @@ public class GrupoCarro {
     }
 
     /**
+     * Obtém o valor de {@link #ordemUpgrade}.
+     *
      * @return ordem da categoria para sugerir upgrades
      */
     public Integer getOrdemUpgrade() {
-        return ordemUpgrade;
+        return this.ordemUpgrade;
     }
 
     /**
+     * Define o valor de {@link #ordemUpgrade}.
+     *
      * @param ordemUpgrade ordem da categoria para sugerir upgrades
      */
     public void setOrdemUpgrade(Integer ordemUpgrade) {
@@ -66,13 +78,17 @@ public class GrupoCarro {
     }
 
     /**
+     * Obtém o valor de {@link #descricao}.
+     *
      * @return descrição comercial
      */
     public String getDescricao() {
-        return descricao;
+        return this.descricao;
     }
 
     /**
+     * Define o valor de {@link #descricao}.
+     *
      * @param descricao descrição comercial
      */
     public void setDescricao(String descricao) {
@@ -80,13 +96,17 @@ public class GrupoCarro {
     }
 
     /**
+     * Obtém o valor de {@link #tarifaDiaria}.
+     *
      * @return valor da diária do grupo
      */
     public BigDecimal getTarifaDiaria() {
-        return tarifaDiaria;
+        return this.tarifaDiaria;
     }
 
     /**
+     * Define o valor de {@link #tarifaDiaria}.
+     *
      * @param tarifaDiaria valor da diária do grupo
      */
     public void setTarifaDiaria(BigDecimal tarifaDiaria) {
@@ -94,13 +114,17 @@ public class GrupoCarro {
     }
 
     /**
+     * Obtém o valor de {@link #tarifaHora}.
+     *
      * @return valor da hora usado em atrasos de até 6 horas
      */
     public BigDecimal getTarifaHora() {
-        return tarifaHora;
+        return this.tarifaHora;
     }
 
     /**
+     * Define o valor de {@link #tarifaHora}.
+     *
      * @param tarifaHora valor da hora usado em atrasos de até 6 horas
      */
     public void setTarifaHora(BigDecimal tarifaHora) {
@@ -115,16 +139,16 @@ public class GrupoCarro {
         if (!(o instanceof GrupoCarro outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return codigo + (descricao != null ? " - " + descricao : "");
+        return this.codigo + (this.descricao != null ? " - " + this.descricao : "");
     }
 }

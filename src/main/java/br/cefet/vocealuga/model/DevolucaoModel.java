@@ -41,10 +41,8 @@ import java.util.Objects;
 /**
  * Retorno do carro e cálculo da cobrança final da locação.
  * <p>
- * Implementa o diagrama de atividades 07 (Retorno do Carro) até a emissão da
- * nota fiscal; o pagamento é tratado por {@link PagamentoModel}. Cobre RF05,
- * RF06, RF20, RF21, RF22, RF25, RF32, RF33, RF35, RF36, RF45, RF46 e RF47 e as
- * regras RN12, RN13, RN14, RN28, RN35, RN36 e RN37.
+ * Cobre o retorno do carro até a emissão da
+ * nota fiscal; o pagamento é tratado por {@link PagamentoModel}.
  */
 public class DevolucaoModel extends ModeloBase {
 
@@ -55,10 +53,12 @@ public class DevolucaoModel extends ModeloBase {
     private final CalculoTarifaModel calculoTarifa;
 
     /**
+     * Cria o Model com a fábrica de DAOs, o relógio, a sessão e os cálculos de tarifa informados.
+     *
      * @param daos          fábrica de DAOs
      * @param relogio       relógio de referência
      * @param sessao        sessão do usuário autenticado
-     * @param calculoTarifa cálculos de tarifa, multa, taxa e imposto
+     * @param calculoTarifa {@link #calculoTarifa}
      */
     public DevolucaoModel(DAOFactory daos, Clock relogio, Sessao sessao, CalculoTarifaModel calculoTarifa) {
         super(daos, relogio, sessao);
@@ -71,18 +71,20 @@ public class DevolucaoModel extends ModeloBase {
      * @return locações com cliente, carro e situação de atraso
      */
     public List<LocacaoEmCurso> listarLocacoesEmAndamento() {
-        LocalDateTime agora = agora();
-        return daos.getLocacaoDAO().listarPorStatus(StatusLocacao.EM_ANDAMENTO).stream()
+        LocalDateTime agora = this.agora();
+        return this.daos.getLocacaoDAO().listarPorStatus(StatusLocacao.EM_ANDAMENTO).stream()
                 .filter(l -> l.getDevolucaoReal() == null)
-                .map(l -> LocacaoEmCurso.montar(daos, l, agora))
+                .map(l -> LocacaoEmCurso.montar(this.daos, l, agora))
                 .toList();
     }
 
     /**
-     * @return filiais ativas, que podem receber o carro (RN35)
+     * Lista filiais ativas, que podem receber o carro.
+     *
+     * @return filiais ativas, que podem receber o carro
      */
     public List<Filial> listarFiliais() {
-        return daos.getFilialDAO().listarTodos().stream()
+        return this.daos.getFilialDAO().listarTodos().stream()
                 .filter(f -> Boolean.TRUE.equals(f.getAtiva()))
                 .toList();
     }
@@ -94,59 +96,59 @@ public class DevolucaoModel extends ModeloBase {
      * @return itens e total que seriam cobrados
      */
     public ResumoDevolucao simularCobranca(DadosDevolucao dados) {
-        Locacao locacao = buscarLocacaoAtiva(dados.locacaoId());
-        LocalDateTime retorno = validar(locacao, dados);
-        List<ItemCobranca> itens = calcularItens(locacao, dados, retorno);
+        Locacao locacao = this.buscarLocacaoAtiva(dados.locacaoId());
+        LocalDateTime retorno = this.validar(locacao, dados);
+        List<ItemCobranca> itens = this.calcularItens(locacao, dados, retorno);
         return new ResumoDevolucao(locacao.getId(), null, null, itens, somar(itens), List.of());
     }
 
     /**
-     * Registra o retorno do carro (diagrama 07).
+     * Registra o retorno do carro.
      * <p>
      * Grava data, filial e quilometragem do retorno, atualiza o carro, transfere a
-     * propriedade quando ele volta a outra filial (RN13), agenda o conserto em caso
-     * de dano (RF36), registra a vistoria e emite a nota fiscal com as parcelas
+     * propriedade quando ele volta a outra filial, agenda o conserto em caso
+     * de dano, registra a vistoria e emite a nota fiscal com as parcelas
      * da cobrança. A locação continua em andamento até ser paga.
      *
      * @param dados dados do retorno
      * @return itens cobrados, total e avisos
      */
     public ResumoDevolucao registrarDevolucao(DadosDevolucao dados) {
-        Locacao locacao = buscarLocacaoAtiva(dados.locacaoId());
-        LocalDateTime retorno = validar(locacao, dados);
-        if (daos.getNotaFiscalDAO().buscarPorLocacao(locacao.getId()).isPresent()) {
+        Locacao locacao = this.buscarLocacaoAtiva(dados.locacaoId());
+        LocalDateTime retorno = this.validar(locacao, dados);
+        if (this.daos.getNotaFiscalDAO().buscarPorLocacao(locacao.getId()).isPresent()) {
             throw new RegraNegocioException("Já existe nota fiscal emitida para esta locação.");
         }
-        Contrato contrato = daos.getContratoDAO().buscarPorLocacao(locacao.getId())
+        Contrato contrato = this.daos.getContratoDAO().buscarPorLocacao(locacao.getId())
                 .orElseThrow(() -> new RegraNegocioException("Contrato da locação não encontrado."));
-        Carro carro = daos.getCarroDAO().buscarPorId(locacao.getCarroId())
+        Carro carro = this.daos.getCarroDAO().buscarPorId(locacao.getCarroId())
                 .orElseThrow(() -> new RegraNegocioException("Carro da locação não encontrado."));
-        List<ItemCobranca> itens = calcularItens(locacao, dados, retorno);
+        List<ItemCobranca> itens = this.calcularItens(locacao, dados, retorno);
         BigDecimal total = somar(itens);
         List<String> avisos = new ArrayList<>();
 
-        ResumoDevolucao resumo = emTransacao(() -> {
+        ResumoDevolucao resumo = this.emTransacao(() -> {
             locacao.setDevolucaoReal(retorno);
             locacao.setFilialDevolucaoRealId(dados.filialRetornoId());
             locacao.setKmRetorno(dados.kmRetorno());
-            daos.getLocacaoDAO().atualizar(locacao);
+            this.daos.getLocacaoDAO().atualizar(locacao);
 
-            atualizarCarro(carro, locacao, dados, retorno, avisos);
-            registrarVistoria(locacao, dados, retorno);
-            NotaFiscal nota = emitirNotaFiscal(locacao, itens, total);
+            this.atualizarCarro(carro, locacao, dados, retorno, avisos);
+            this.registrarVistoria(locacao, dados, retorno);
+            NotaFiscal nota = this.emitirNotaFiscal(locacao, itens, total);
             if (cobraDano(dados)) {
-                notificarCartaoSobreDano(contrato, locacao, nota, dados.valorDano(), avisos);
+                this.notificarCartaoSobreDano(contrato, locacao, nota, dados.valorDano(), avisos);
             }
             if (dados.acidente() != null && !dados.acidente().isBlank()) {
-                registrarOcorrencia(contrato.getClientePrincipalId(), locacao.getId(), TipoOcorrencia.ACIDENTE,
+                this.registrarOcorrencia(contrato.getClientePrincipalId(), locacao.getId(), TipoOcorrencia.ACIDENTE,
                         dados.acidente().trim());
             }
-            auditar("DEVOLUCAO_CARRO", "locacao", locacao.getId(),
+            this.auditar("DEVOLUCAO_CARRO", "locacao", locacao.getId(),
                     "Filial " + dados.filialRetornoId() + ", km " + dados.kmRetorno() + ", total " + total
                             + ", nota " + nota.getNumero());
             return new ResumoDevolucao(locacao.getId(), nota.getId(), nota.getNumero(), itens, total, avisos);
         });
-        notificarObservadores();
+        this.notificarObservadores();
         return resumo;
     }
 
@@ -158,7 +160,7 @@ public class DevolucaoModel extends ModeloBase {
      */
     private Locacao buscarLocacaoAtiva(Long locacaoId) {
         exigir(locacaoId, "a locação");
-        Locacao locacao = daos.getLocacaoDAO().buscarPorId(locacaoId)
+        Locacao locacao = this.daos.getLocacaoDAO().buscarPorId(locacaoId)
                 .orElseThrow(() -> new RegraNegocioException("Locação não encontrada."));
         if (locacao.getStatus() != StatusLocacao.EM_ANDAMENTO) {
             throw new RegraNegocioException("Não existe locação ativa com este número.");
@@ -170,7 +172,7 @@ public class DevolucaoModel extends ModeloBase {
     }
 
     /**
-     * Valida os dados do retorno (RN14, RN35, RF32, RF35).
+     * Valida os dados do retorno.
      *
      * @param locacao locação ativa
      * @param dados   dados informados
@@ -178,17 +180,17 @@ public class DevolucaoModel extends ModeloBase {
      */
     private LocalDateTime validar(Locacao locacao, DadosDevolucao dados) {
         exigir(dados.filialRetornoId(), "a filial de retorno");
-        Filial filial = daos.getFilialDAO().buscarPorId(dados.filialRetornoId())
+        Filial filial = this.daos.getFilialDAO().buscarPorId(dados.filialRetornoId())
                 .orElseThrow(() -> new RegraNegocioException("Filial de retorno não encontrada."));
         if (!Boolean.TRUE.equals(filial.getAtiva())) {
             throw new RegraNegocioException("A filial de retorno não está ativa.");
         }
-        LocalDateTime retorno = dados.dataHoraRetorno() == null ? agora() : dados.dataHoraRetorno().truncatedTo(ChronoUnit.SECONDS);
+        LocalDateTime retorno = dados.dataHoraRetorno() == null ? this.agora() : dados.dataHoraRetorno().truncatedTo(ChronoUnit.SECONDS);
         LocalDateTime inicio = inicioDaLocacao(locacao);
         if (!retorno.isAfter(inicio)) {
             throw new RegraNegocioException("A data de retorno deve ser posterior à retirada do carro.");
         }
-        if (retorno.isAfter(agora())) {
+        if (retorno.isAfter(this.agora())) {
             throw new RegraNegocioException("A data de retorno não pode estar no futuro.");
         }
         exigir(dados.kmRetorno(), "a quilometragem de retorno");
@@ -212,10 +214,10 @@ public class DevolucaoModel extends ModeloBase {
     /**
      * Calcula as parcelas da cobrança final.
      * <p>
-     * Devolução antecipada recalcula as diárias pelo período efetivo (RN37);
-     * devolução atrasada cobra as diárias previstas e a multa de atraso (RN12).
-     * Somam-se a taxa de retorno fora de ponto (RN28), o dano de responsabilidade
-     * do cliente (RN36), o combustível e, por fim, o imposto.
+     * Devolução antecipada recalcula as diárias pelo período efetivo;
+     * devolução atrasada cobra as diárias previstas e a multa de atraso.
+     * Somam-se a taxa de retorno fora de ponto, o dano de responsabilidade
+     * do cliente, o combustível e, por fim, o imposto.
      *
      * @param locacao locação devolvida
      * @param dados   dados do retorno
@@ -223,22 +225,22 @@ public class DevolucaoModel extends ModeloBase {
      * @return parcelas da cobrança, com o imposto por último
      */
     private List<ItemCobranca> calcularItens(Locacao locacao, DadosDevolucao dados, LocalDateTime retorno) {
-        GrupoCarro grupo = calculoTarifa.obterGrupoTarifado(locacao);
+        GrupoCarro grupo = this.calculoTarifa.obterGrupoTarifado(locacao);
         LocalDateTime inicio = inicioDaLocacao(locacao);
         List<ItemCobranca> itens = new ArrayList<>();
         boolean antecipada = retorno.isBefore(locacao.getDevolucaoPrevista());
         LocalDateTime fimCobrado = antecipada ? retorno : locacao.getDevolucaoPrevista();
-        int diarias = calculoTarifa.calcularDiarias(inicio, fimCobrado);
+        int diarias = this.calculoTarifa.calcularDiarias(inicio, fimCobrado);
         itens.add(new ItemCobranca(TipoItemNotaFiscal.DIARIA,
                 diarias + " diária(s) do grupo " + grupo.getCodigo() + (antecipada ? " (devolução antecipada)" : ""),
-                calculoTarifa.calcularValorBasico(grupo, inicio, fimCobrado), true));
-        BigDecimal multa = calculoTarifa.calcularMultaAtraso(grupo, locacao.getDevolucaoPrevista(), retorno);
+                this.calculoTarifa.calcularValorBasico(grupo, inicio, fimCobrado), true));
+        BigDecimal multa = this.calculoTarifa.calcularMultaAtraso(grupo, locacao.getDevolucaoPrevista(), retorno);
         if (multa.signum() > 0) {
             itens.add(new ItemCobranca(TipoItemNotaFiscal.ATRASO, "Atraso na devolução", multa, false));
         }
         if (!Objects.equals(dados.filialRetornoId(), locacao.getFilialDevolucaoPrevistaId())) {
             itens.add(new ItemCobranca(TipoItemNotaFiscal.RETORNO_FORA_PONTO, "Devolução fora da filial combinada",
-                    calculoTarifa.taxaRetornoForaDePonto(), false));
+                    this.calculoTarifa.taxaRetornoForaDePonto(), false));
         }
         if (!dados.tanqueCheio()) {
             itens.add(new ItemCobranca(TipoItemNotaFiscal.COMBUSTIVEL, "Complemento de combustível",
@@ -249,7 +251,7 @@ public class DevolucaoModel extends ModeloBase {
             itens.add(new ItemCobranca(TipoItemNotaFiscal.DANO, "Dano ao veículo de responsabilidade do cliente",
                     moeda(dados.valorDano()), false));
         }
-        itens.add(new ItemCobranca(TipoItemNotaFiscal.IMPOSTO, "Impostos", calculoTarifa.calcularImposto(tributavel), false));
+        itens.add(new ItemCobranca(TipoItemNotaFiscal.IMPOSTO, "Impostos", this.calculoTarifa.calcularImposto(tributavel), false));
         return itens;
     }
 
@@ -257,8 +259,8 @@ public class DevolucaoModel extends ModeloBase {
      * Atualiza quilometragem, filial, propriedade e situação do carro devolvido.
      * <p>
      * Carro próprio passa a estar na filial de retorno e, se ela não for a
-     * proprietária, a propriedade é transferida (RN13). Com dano que exige reparo,
-     * o carro fica indisponível e o conserto é agendado (RF36). Carro de
+     * proprietária, a propriedade é transferida. Com dano que exige reparo,
+     * o carro fica indisponível e o conserto é agendado. Carro de
      * concorrente é devolvido à locadora externa e deixa de estar disponível.
      *
      * @param carro   carro da locação
@@ -272,26 +274,26 @@ public class DevolucaoModel extends ModeloBase {
         if (carro.getOrigem() == OrigemCarro.CONCORRENTE) {
             carro.setFilialPresencaId(null);
             carro.setStatus(StatusCarro.INDISPONIVEL);
-            daos.getCarroDAO().atualizar(carro);
+            this.daos.getCarroDAO().atualizar(carro);
             avisos.add("Carro de concorrente: devolver à locadora externa.");
             return;
         }
         carro.setFilialPresencaId(dados.filialRetornoId());
         if (!Objects.equals(carro.getFilialProprietariaId(), dados.filialRetornoId())) {
-            transferirPropriedade(carro, dados.filialRetornoId(), retorno);
+            this.transferirPropriedade(carro, dados.filialRetornoId(), retorno);
             avisos.add("Propriedade do carro transferida para a filial de retorno.");
         }
         if (dados.danoComReparo()) {
             carro.setStatus(StatusCarro.INDISPONIVEL);
-            agendarConserto(carro, dados.filialRetornoId(), retorno, avisos);
+            this.agendarConserto(carro, dados.filialRetornoId(), retorno, avisos);
         } else {
             carro.setStatus(StatusCarro.DISPONIVEL);
         }
-        daos.getCarroDAO().atualizar(carro);
+        this.daos.getCarroDAO().atualizar(carro);
     }
 
     /**
-     * Registra a transferência de propriedade por devolução em outra filial (RN13, RF05, RF06).
+     * Registra a transferência de propriedade por devolução em outra filial.
      *
      * @param carro         carro próprio
      * @param filialDestino filial de retorno, nova proprietária
@@ -304,12 +306,12 @@ public class DevolucaoModel extends ModeloBase {
         transferencia.setFilialDestinoId(filialDestino);
         transferencia.setTipo(TipoTransferencia.DEVOLUCAO_OUTRA_FILIAL);
         transferencia.setOcorridaEm(quando);
-        daos.getTransferenciaCarroDAO().inserir(transferencia);
+        this.daos.getTransferenciaCarroDAO().inserir(transferencia);
         carro.setFilialProprietariaId(filialDestino);
     }
 
     /**
-     * Agenda o conserto do carro em uma estação ativa que atende a filial de retorno (RF36).
+     * Agenda o conserto do carro em uma estação ativa que atende a filial de retorno.
      *
      * @param carro    carro danificado
      * @param filialId filial de retorno
@@ -317,7 +319,7 @@ public class DevolucaoModel extends ModeloBase {
      * @param avisos   lista que recebe os avisos ao agente
      */
     private void agendarConserto(Carro carro, Long filialId, LocalDateTime retorno, List<String> avisos) {
-        List<EstacaoServico> estacoes = daos.getEstacaoServicoDAO().listarAtivasQueAtendemFilial(filialId);
+        List<EstacaoServico> estacoes = this.daos.getEstacaoServicoDAO().listarAtivasQueAtendemFilial(filialId);
         if (estacoes.isEmpty()) {
             avisos.add("Nenhuma estação de serviço ativa atende a filial de retorno: agende o conserto na tela de manutenção.");
             return;
@@ -329,12 +331,12 @@ public class DevolucaoModel extends ModeloBase {
         conserto.setStatus(StatusManutencao.AGENDADA);
         conserto.setInicioPrevisto(retorno.toLocalDate().plusDays(1).atTime(INICIO_EXPEDIENTE_OFICINA));
         conserto.setFimPrevisto(conserto.getInicioPrevisto().plusDays(1));
-        daos.getManutencaoDAO().inserir(conserto);
+        this.daos.getManutencaoDAO().inserir(conserto);
         avisos.add("Conserto agendado em " + estacoes.get(0).getNome() + "; carro indisponível até o reparo.");
     }
 
     /**
-     * Registra a vistoria de devolução feita pelo funcionário da sessão (RF35).
+     * Registra a vistoria de devolução feita pelo funcionário da sessão.
      *
      * @param locacao locação devolvida
      * @param dados   dados do retorno
@@ -350,16 +352,16 @@ public class DevolucaoModel extends ModeloBase {
         VistoriaCarro vistoria = new VistoriaCarro();
         vistoria.setLocacaoId(locacao.getId());
         vistoria.setCarroId(locacao.getCarroId());
-        vistoria.setFuncionarioId(sessao.getUsuarioId());
+        vistoria.setFuncionarioId(this.sessao.getUsuarioId());
         vistoria.setTipo(TipoVistoria.DEVOLUCAO);
         vistoria.setRealizadaEm(retorno);
         vistoria.setCondicoes(condicoes.toString());
         vistoria.setAprovada(!dados.danoComReparo());
-        daos.getVistoriaCarroDAO().inserir(vistoria);
+        this.daos.getVistoriaCarroDAO().inserir(vistoria);
     }
 
     /**
-     * Emite a nota fiscal da locação com uma linha por parcela (RF33).
+     * Emite a nota fiscal da locação com uma linha por parcela.
      *
      * @param locacao locação devolvida
      * @param itens   parcelas calculadas
@@ -369,12 +371,12 @@ public class DevolucaoModel extends ModeloBase {
     private NotaFiscal emitirNotaFiscal(Locacao locacao, List<ItemCobranca> itens, BigDecimal total) {
         NotaFiscal nota = new NotaFiscal();
         nota.setLocacaoId(locacao.getId());
-        nota.setEmitidaEm(agora());
+        nota.setEmitidaEm(this.agora());
         nota.setValorTotal(total);
         nota.setStatus(StatusNotaFiscal.EMITIDA);
-        nota.setId(daos.getNotaFiscalDAO().inserir(nota));
-        nota.setNumero(String.format("NF-%d%06d", hoje().getYear(), nota.getId()));
-        daos.getNotaFiscalDAO().atualizar(nota);
+        nota.setId(this.daos.getNotaFiscalDAO().inserir(nota));
+        nota.setNumero(String.format("NF-%d%06d", this.hoje().getYear(), nota.getId()));
+        this.daos.getNotaFiscalDAO().atualizar(nota);
         for (ItemCobranca item : itens) {
             NotaFiscalItem linha = new NotaFiscalItem();
             linha.setNotaFiscalId(nota.getId());
@@ -382,16 +384,16 @@ public class DevolucaoModel extends ModeloBase {
             linha.setDescricao(item.descricao());
             linha.setValor(item.valor());
             linha.setElegivelPontos(item.elegivelPontos());
-            daos.getNotaFiscalItemDAO().inserir(linha);
+            this.daos.getNotaFiscalItemDAO().inserir(linha);
         }
         return nota;
     }
 
     /**
-     * Lança no cartão garantidor a cobrança do dano de responsabilidade do cliente (RN36, RF46).
+     * Lança no cartão garantidor a cobrança do dano de responsabilidade do cliente.
      * <p>
      * Aprovada, a cobrança é registrada como pagamento da nota. Recusada, o item
-     * permanece em aberto e o problema vai para o histórico do cliente (RF24).
+     * permanece em aberto e o problema vai para o histórico do cliente.
      *
      * @param contrato contrato com o cartão garantidor
      * @param locacao  locação devolvida
@@ -401,10 +403,10 @@ public class DevolucaoModel extends ModeloBase {
      */
     private void notificarCartaoSobreDano(Contrato contrato, Locacao locacao, NotaFiscal nota, BigDecimal valor,
                                           List<String> avisos) {
-        CartaoCredito cartao = daos.getCartaoCreditoDAO().buscarPorId(contrato.getCartaoGarantiaId())
+        CartaoCredito cartao = this.daos.getCartaoCreditoDAO().buscarPorId(contrato.getCartaoGarantiaId())
                 .orElseThrow(() -> new RegraNegocioException("Cartão garantidor do contrato não encontrado."));
         BigDecimal cobrado = moeda(valor);
-        RespostaOperadora resposta = daos.getOperadoraCartaoDAO()
+        RespostaOperadora resposta = this.daos.getOperadoraCartaoDAO()
                 .cobrar(cartao, cobrado, "Dano ao veículo - locação " + locacao.getId());
         if (resposta.aprovada()) {
             Pagamento pagamento = new Pagamento();
@@ -413,12 +415,12 @@ public class DevolucaoModel extends ModeloBase {
             pagamento.setCartaoCreditoId(cartao.getId());
             pagamento.setForma(FormaPagamento.CARTAO_CREDITO);
             pagamento.setValor(cobrado);
-            pagamento.setPagoEm(agora());
+            pagamento.setPagoEm(this.agora());
             pagamento.setStatus(StatusPagamento.CONFIRMADO);
-            daos.getPagamentoDAO().inserir(pagamento);
+            this.daos.getPagamentoDAO().inserir(pagamento);
             avisos.add("Dano cobrado no cartão garantidor (" + cartao + ").");
         } else {
-            registrarOcorrencia(contrato.getClientePrincipalId(), locacao.getId(), TipoOcorrencia.PAGAMENTO,
+            this.registrarOcorrencia(contrato.getClientePrincipalId(), locacao.getId(), TipoOcorrencia.PAGAMENTO,
                     "Cobrança do dano no cartão garantidor recusada: " + resposta.mensagem());
             avisos.add("A operadora recusou a cobrança do dano no cartão garantidor; o valor permanece em aberto.");
         }
@@ -438,11 +440,13 @@ public class DevolucaoModel extends ModeloBase {
         ocorrencia.setLocacaoId(locacaoId);
         ocorrencia.setTipo(tipo);
         ocorrencia.setDescricao(descricao.length() > 1000 ? descricao.substring(0, 1000) : descricao);
-        ocorrencia.setDataHora(agora());
-        daos.getOcorrenciaClienteDAO().inserir(ocorrencia);
+        ocorrencia.setDataHora(this.agora());
+        this.daos.getOcorrenciaClienteDAO().inserir(ocorrencia);
     }
 
     /**
+     * Obtém retirada efetiva, ou a prevista se a efetiva não estiver registrada.
+     *
      * @param locacao locação
      * @return retirada efetiva, ou a prevista se a efetiva não estiver registrada
      */
@@ -451,6 +455,8 @@ public class DevolucaoModel extends ModeloBase {
     }
 
     /**
+     * Verifica se há dano com reparo pelo qual o cliente responde.
+     *
      * @param dados dados do retorno
      * @return {@code true} se há dano com reparo pelo qual o cliente responde
      */
@@ -459,6 +465,8 @@ public class DevolucaoModel extends ModeloBase {
     }
 
     /**
+     * Verifica se o valor existe e é maior que zero.
+     *
      * @param valor valor informado
      * @return {@code true} se o valor existe e é maior que zero
      */
@@ -467,6 +475,8 @@ public class DevolucaoModel extends ModeloBase {
     }
 
     /**
+     * Obtém valor com duas casas decimais.
+     *
      * @param valor valor monetário
      * @return valor com duas casas decimais
      */
@@ -475,6 +485,8 @@ public class DevolucaoModel extends ModeloBase {
     }
 
     /**
+     * Obtém soma dos valores das parcelas.
+     *
      * @param itens parcelas
      * @return soma dos valores das parcelas
      */

@@ -17,7 +17,7 @@ public class CompraCarroDAOMySQL extends DAOMySQL implements CompraCarroDAO {
 
     @Override
     public Long inserir(CompraCarro compraCarro) {
-        Long id = inserirRetornandoId("INSERT INTO compra_carro (carro_id, transferencia_carro_id, comprado_em, valor) VALUES (?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO compra_carro (carro_id, transferencia_carro_id, comprado_em, valor) VALUES (?, ?, ?, ?)",
                 compraCarro.getCarroId(),
                 compraCarro.getTransferenciaCarroId(),
                 compraCarro.getCompradoEm(),
@@ -28,7 +28,7 @@ public class CompraCarroDAOMySQL extends DAOMySQL implements CompraCarroDAO {
 
     @Override
     public void atualizar(CompraCarro compraCarro) {
-        executar("UPDATE compra_carro SET carro_id = ?, transferencia_carro_id = ?, comprado_em = ?, valor = ? WHERE id = ?",
+        this.executar("UPDATE compra_carro SET carro_id = ?, transferencia_carro_id = ?, comprado_em = ?, valor = ? WHERE id = ?",
                 compraCarro.getCarroId(),
                 compraCarro.getTransferenciaCarroId(),
                 compraCarro.getCompradoEm(),
@@ -38,22 +38,22 @@ public class CompraCarroDAOMySQL extends DAOMySQL implements CompraCarroDAO {
 
     @Override
     public Optional<CompraCarro> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<CompraCarro> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM compra_carro WHERE id = ?", id);
+        this.executar("DELETE FROM compra_carro WHERE id = ?", id);
     }
 
     @Override
     public Optional<CompraCarro> buscarPorCarro(Long carroId) {
-        return consultarUm(SELECT + " WHERE carro_id = ?", this::mapear, carroId);
+        return this.consultarUm(SELECT + " WHERE carro_id = ?", this::mapear, carroId);
     }
 
     /**

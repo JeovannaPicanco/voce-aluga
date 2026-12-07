@@ -10,7 +10,7 @@ import java.time.Clock;
 import java.util.HexFormat;
 
 /**
- * Controle de acesso ao sistema (RNF01 e RNF02).
+ * Controle de acesso ao sistema.
  * <p>
  * Valida login e senha do funcionário e mantém a {@link Sessao} com o usuário
  * autenticado. As senhas são guardadas como {@code salt$hash}, em que o hash é o
@@ -22,6 +22,8 @@ public class AutenticacaoModel extends ModeloBase {
     private static final SecureRandom ALEATORIO = new SecureRandom();
 
     /**
+     * Cria o Model com a fábrica de DAOs, o relógio e a sessão informados.
+     *
      * @param daos    fábrica de DAOs
      * @param relogio relógio de referência
      * @param sessao  sessão que receberá o usuário autenticado
@@ -40,15 +42,15 @@ public class AutenticacaoModel extends ModeloBase {
     public Funcionario entrar(String login, String senha) {
         exigirTexto(login, "o login");
         exigirTexto(senha, "a senha");
-        Funcionario funcionario = daos.getFuncionarioDAO().buscarPorLogin(login.trim())
+        Funcionario funcionario = this.daos.getFuncionarioDAO().buscarPorLogin(login.trim())
                 .filter(f -> conferirSenha(senha, f.getSenhaHash()))
                 .orElseThrow(() -> new RegraNegocioException("Login ou senha inválidos."));
         if (!Boolean.TRUE.equals(funcionario.getAtivo())) {
             throw new RegraNegocioException("Funcionário inativo não pode acessar o sistema.");
         }
-        sessao.setUsuario(funcionario);
-        auditar("LOGIN", "funcionario", funcionario.getId(), null);
-        notificarObservadores();
+        this.sessao.setUsuario(funcionario);
+        this.auditar("LOGIN", "funcionario", funcionario.getId(), null);
+        this.notificarObservadores();
         return funcionario;
     }
 
@@ -56,18 +58,20 @@ public class AutenticacaoModel extends ModeloBase {
      * Encerra a sessão do usuário atual.
      */
     public void sair() {
-        if (sessao.isAutenticada()) {
-            auditar("LOGOUT", "funcionario", sessao.getUsuarioId(), null);
+        if (this.sessao.isAutenticada()) {
+            this.auditar("LOGOUT", "funcionario", this.sessao.getUsuarioId(), null);
         }
-        sessao.setUsuario(null);
-        notificarObservadores();
+        this.sessao.setUsuario(null);
+        this.notificarObservadores();
     }
 
     /**
+     * Obtém sessão com o usuário autenticado.
+     *
      * @return sessão com o usuário autenticado
      */
     public Sessao getSessao() {
-        return sessao;
+        return this.sessao;
     }
 
     /**
@@ -101,6 +105,8 @@ public class AutenticacaoModel extends ModeloBase {
     }
 
     /**
+     * Obtém resumo SHA-256 em hexadecimal.
+     *
      * @param texto texto a resumir
      * @return resumo SHA-256 em hexadecimal
      */
@@ -109,7 +115,7 @@ public class AutenticacaoModel extends ModeloBase {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             return HexFormat.of().formatHex(digest.digest(texto.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 indisponível", e);
+            throw new IllegalStateException("SHA-256 unavailable", e);
         }
     }
 }

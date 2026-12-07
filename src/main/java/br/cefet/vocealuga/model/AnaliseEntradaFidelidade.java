@@ -1,7 +1,7 @@
 package br.cefet.vocealuga.model;
 
 /**
- * Resultado da análise de entrada de um cliente no programa de fidelidade (RF28, RN19).
+ * Resultado da análise de entrada de um cliente no programa de fidelidade.
  *
  * @param clienteId        cliente analisado
  * @param locacoesPagas    locações pagas pelo cliente nos últimos 12 meses
@@ -11,9 +11,11 @@ package br.cefet.vocealuga.model;
 public record AnaliseEntradaFidelidade(Long clienteId, int locacoesPagas, int locacoesExigidas, boolean participa) {
 
     /**
+     * Verifica se o cliente tem locações pagas suficientes para entrar no programa.
+     *
      * @return {@code true} se o cliente tem locações pagas suficientes para entrar no programa
      */
     public boolean atendeCriterio() {
-        return locacoesPagas >= locacoesExigidas;
+        return this.locacoesPagas >= this.locacoesExigidas;
     }
 }

@@ -15,14 +15,18 @@ public class LoginController extends ControladorTela {
     /** Seletor de visões. */
     private final Navegador navegador;
 
+    /** Campo de texto "Login". */
     @FXML
     private TextField campoLogin;
+    /** Campo de senha "Senha". */
     @FXML
     private PasswordField campoSenha;
 
     /**
-     * @param modelos   Models da aplicação
-     * @param navegador seletor de visões
+     * Cria o controlador com os Models e o seletor de visões informados.
+     *
+     * @param modelos   {@link #modelos}
+     * @param navegador {@link #navegador}
      */
     public LoginController(Modelos modelos, Navegador navegador) {
         this.modelos = modelos;
@@ -30,15 +34,15 @@ public class LoginController extends ControladorTela {
     }
 
     /**
-     * Autentica o funcionário e abre a tela principal (RNF01).
+     * Autentica o funcionário e abre a tela principal.
      */
     @FXML
     private void entrar() {
-        boolean autenticado = executar(() -> modelos.getAutenticacao().entrar(campoLogin.getText(), campoSenha.getText()));
+        boolean autenticado = this.executar(() -> this.modelos.getAutenticacao().entrar(this.campoLogin.getText(), this.campoSenha.getText()));
         if (autenticado) {
-            navegador.abrirPrincipal();
+            this.navegador.abrirPrincipal();
         } else {
-            campoSenha.clear();
+            this.campoSenha.clear();
         }
     }
 }

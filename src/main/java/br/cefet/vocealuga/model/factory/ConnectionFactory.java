@@ -40,14 +40,16 @@ public final class ConnectionFactory {
                 propriedades.load(entrada);
             }
         } catch (IOException e) {
-            throw new PersistenciaException("Não foi possível ler database.properties", e);
+            throw new PersistenciaException("Unable to read database.properties", e);
         }
-        url = System.getProperty("db.url", propriedades.getProperty("db.url"));
-        usuario = System.getProperty("db.usuario", propriedades.getProperty("db.usuario"));
-        senha = System.getProperty("db.senha", propriedades.getProperty("db.senha"));
+        this.url = System.getProperty("db.url", propriedades.getProperty("db.url"));
+        this.usuario = System.getProperty("db.usuario", propriedades.getProperty("db.usuario"));
+        this.senha = System.getProperty("db.senha", propriedades.getProperty("db.senha"));
     }
 
     /**
+     * Obtém instância única da fábrica.
+     *
      * @return instância única da fábrica
      */
     public static ConnectionFactory getInstancia() {
@@ -60,11 +62,11 @@ public final class ConnectionFactory {
      * @return conexão aberta
      */
     public Connection obterConexao() {
-        Connection daTransacao = conexaoDaTransacao.get();
+        Connection daTransacao = this.conexaoDaTransacao.get();
         if (daTransacao != null) {
             return daTransacao;
         }
-        return abrir();
+        return this.abrir();
     }
 
     /**
@@ -74,47 +76,49 @@ public final class ConnectionFactory {
      * @param conexao conexão a devolver
      */
     public void liberar(Connection conexao) {
-        if (conexao == null || conexao == conexaoDaTransacao.get()) {
+        if (conexao == null || conexao == this.conexaoDaTransacao.get()) {
             return;
         }
         try {
             conexao.close();
         } catch (SQLException e) {
-            throw new PersistenciaException("Falha ao fechar a conexão", e);
+            throw new PersistenciaException("Failed to close the connection", e);
         }
     }
 
     /**
+     * Verifica se há uma transação aberta na thread atual.
+     *
      * @return {@code true} se há uma transação aberta na thread atual
      */
     public boolean emTransacao() {
-        return conexaoDaTransacao.get() != null;
+        return this.conexaoDaTransacao.get() != null;
     }
 
     /**
      * Abre uma transação associada à thread atual.
      */
     public void iniciarTransacao() {
-        Connection conexao = abrir();
+        Connection conexao = this.abrir();
         try {
             conexao.setAutoCommit(false);
         } catch (SQLException e) {
-            throw new PersistenciaException("Falha ao iniciar a transação", e);
+            throw new PersistenciaException("Failed to start the transaction", e);
         }
-        conexaoDaTransacao.set(conexao);
+        this.conexaoDaTransacao.set(conexao);
     }
 
     /**
      * Confirma e encerra a transação da thread atual.
      */
     public void confirmarTransacao() {
-        Connection conexao = conexaoDaTransacao.get();
+        Connection conexao = this.conexaoDaTransacao.get();
         try {
             conexao.commit();
         } catch (SQLException e) {
-            throw new PersistenciaException("Falha ao confirmar a transação", e);
+            throw new PersistenciaException("Failed to commit the transaction", e);
         } finally {
-            encerrar(conexao);
+            this.encerrar(conexao);
         }
     }
 
@@ -122,16 +126,16 @@ public final class ConnectionFactory {
      * Desfaz e encerra a transação da thread atual.
      */
     public void desfazerTransacao() {
-        Connection conexao = conexaoDaTransacao.get();
+        Connection conexao = this.conexaoDaTransacao.get();
         if (conexao == null) {
             return;
         }
         try {
             conexao.rollback();
         } catch (SQLException e) {
-            throw new PersistenciaException("Falha ao desfazer a transação", e);
+            throw new PersistenciaException("Failed to roll back the transaction", e);
         } finally {
-            encerrar(conexao);
+            this.encerrar(conexao);
         }
     }
 
@@ -141,22 +145,24 @@ public final class ConnectionFactory {
      * @param conexao conexão da transação
      */
     private void encerrar(Connection conexao) {
-        conexaoDaTransacao.remove();
+        this.conexaoDaTransacao.remove();
         try {
             conexao.close();
         } catch (SQLException e) {
-            throw new PersistenciaException("Falha ao fechar a conexão", e);
+            throw new PersistenciaException("Failed to close the connection", e);
         }
     }
 
     /**
+     * Obtém nova conexão com o banco.
+     *
      * @return nova conexão com o banco
      */
     private Connection abrir() {
         try {
-            return DriverManager.getConnection(url, usuario, senha);
+            return DriverManager.getConnection(this.url, this.usuario, this.senha);
         } catch (SQLException e) {
-            throw new PersistenciaException("Não foi possível conectar ao banco de dados em " + url, e);
+            throw new PersistenciaException("Unable to connect to the database at " + this.url, e);
         }
     }
 }

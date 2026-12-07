@@ -19,7 +19,7 @@ public class PagamentoDAOMySQL extends DAOMySQL implements PagamentoDAO {
 
     @Override
     public Long inserir(Pagamento pagamento) {
-        Long id = inserirRetornandoId("INSERT INTO pagamento (nota_fiscal_id, cliente_id, cartao_credito_id, forma, valor, pago_em, status) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO pagamento (nota_fiscal_id, cliente_id, cartao_credito_id, forma, valor, pago_em, status) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 pagamento.getNotaFiscalId(),
                 pagamento.getClienteId(),
                 pagamento.getCartaoCreditoId(),
@@ -33,7 +33,7 @@ public class PagamentoDAOMySQL extends DAOMySQL implements PagamentoDAO {
 
     @Override
     public void atualizar(Pagamento pagamento) {
-        executar("UPDATE pagamento SET nota_fiscal_id = ?, cliente_id = ?, cartao_credito_id = ?, forma = ?, valor = ?, pago_em = ?, status = ? WHERE id = ?",
+        this.executar("UPDATE pagamento SET nota_fiscal_id = ?, cliente_id = ?, cartao_credito_id = ?, forma = ?, valor = ?, pago_em = ?, status = ? WHERE id = ?",
                 pagamento.getNotaFiscalId(),
                 pagamento.getClienteId(),
                 pagamento.getCartaoCreditoId(),
@@ -46,22 +46,22 @@ public class PagamentoDAOMySQL extends DAOMySQL implements PagamentoDAO {
 
     @Override
     public Optional<Pagamento> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<Pagamento> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM pagamento WHERE id = ?", id);
+        this.executar("DELETE FROM pagamento WHERE id = ?", id);
     }
 
     @Override
     public List<Pagamento> listarPorNotaFiscal(Long notaFiscalId) {
-        return consultar(SELECT + " WHERE nota_fiscal_id = ? ORDER BY id", this::mapear, notaFiscalId);
+        return this.consultar(SELECT + " WHERE nota_fiscal_id = ? ORDER BY id", this::mapear, notaFiscalId);
     }
 
     /**

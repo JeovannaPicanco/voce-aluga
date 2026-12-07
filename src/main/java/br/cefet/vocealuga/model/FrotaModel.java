@@ -35,11 +35,6 @@ import java.util.stream.Collectors;
 /**
  * Gestão da frota pelo gerente: consulta, disponibilidade manual, solicitação e
  * transferência de carros entre filiais, compra, venda e controle de cota.
- * <p>
- * Implementa os diagramas de atividades 11 (Transferência entre Filiais),
- * 12 (Compra de Carros), 13 (Venda de Carros) e 14 (Controle de Cota de Frota da
- * Filial), os requisitos RF04, RF16, RF37, RF52, RF53 e RF54 e as regras RN13,
- * RN31, RN32 e RN33.
  */
 public class FrotaModel extends ModeloBase {
 
@@ -49,6 +44,8 @@ public class FrotaModel extends ModeloBase {
     private static final EnumSet<StatusCarro> STATUS_MANUAIS = EnumSet.of(StatusCarro.DISPONIVEL, StatusCarro.INDISPONIVEL);
 
     /**
+     * Cria o Model com a fábrica de DAOs, o relógio e a sessão informados.
+     *
      * @param daos    fábrica de DAOs
      * @param relogio relógio de referência
      * @param sessao  sessão do usuário autenticado
@@ -59,7 +56,7 @@ public class FrotaModel extends ModeloBase {
 
     /**
      * Consulta a frota com modelo, grupo, placa, quilometragem, situação e filiais
-     * (RF37, RNF15).
+     *.
      *
      * @param filialId filial proprietária ou de presença; nula aceita qualquer filial
      * @param grupoId  grupo do carro; nulo aceita qualquer grupo
@@ -67,11 +64,11 @@ public class FrotaModel extends ModeloBase {
      * @return carros que atendem aos filtros
      */
     public List<CarroFrota> consultarFrota(Long filialId, Long grupoId, StatusCarro status) {
-        Map<Long, ModeloCarro> modelos = porId(daos.getModeloCarroDAO().listarTodos(), ModeloCarro::getId);
-        Map<Long, GrupoCarro> grupos = porId(daos.getGrupoCarroDAO().listarTodos(), GrupoCarro::getId);
-        Map<Long, Filial> filiais = porId(daos.getFilialDAO().listarTodos(), Filial::getId);
+        Map<Long, ModeloCarro> modelos = porId(this.daos.getModeloCarroDAO().listarTodos(), ModeloCarro::getId);
+        Map<Long, GrupoCarro> grupos = porId(this.daos.getGrupoCarroDAO().listarTodos(), GrupoCarro::getId);
+        Map<Long, Filial> filiais = porId(this.daos.getFilialDAO().listarTodos(), Filial::getId);
         List<CarroFrota> resultado = new ArrayList<>();
-        for (Carro carro : daos.getCarroDAO().listarTodos()) {
+        for (Carro carro : this.daos.getCarroDAO().listarTodos()) {
             ModeloCarro modelo = modelos.get(carro.getModeloCarroId());
             GrupoCarro grupo = modelo == null ? null : grupos.get(modelo.getGrupoCarroId());
             if (filialId != null && !filialId.equals(carro.getFilialProprietariaId())
@@ -92,19 +89,19 @@ public class FrotaModel extends ModeloBase {
 
     /**
      * Altera manualmente a disponibilidade de um carro, apenas entre "disponível" e
-     * "indisponível" (RF37). As demais situações são controladas pelas operações
+     * "indisponível". As demais situações são controladas pelas operações
      * de reserva, locação, manutenção e venda.
      *
      * @param carroId    carro
      * @param novoStatus {@link StatusCarro#DISPONIVEL} ou {@link StatusCarro#INDISPONIVEL}
      */
     public void alterarDisponibilidade(Long carroId, StatusCarro novoStatus) {
-        exigirGerente("alterar a disponibilidade de carros");
+        this.exigirGerente("alterar a disponibilidade de carros");
         exigir(novoStatus, "a nova situação");
         if (!STATUS_MANUAIS.contains(novoStatus)) {
             throw new RegraNegocioException("A disponibilidade manual só pode ser \"Disponível\" ou \"Indisponível\".");
         }
-        Carro carro = buscarCarro(carroId);
+        Carro carro = this.buscarCarro(carroId);
         if (!STATUS_MANUAIS.contains(carro.getStatus())) {
             throw new RegraNegocioException("O carro " + carro + " está \"" + carro.getStatus()
                     + "\" e sua situação é controlada pela operação correspondente.");
@@ -114,15 +111,15 @@ public class FrotaModel extends ModeloBase {
         }
         StatusCarro anterior = carro.getStatus();
         carro.setStatus(novoStatus);
-        emTransacao(() -> {
-            daos.getCarroDAO().atualizar(carro);
-            auditar("ALTERACAO_DISPONIBILIDADE", "carro", carro.getId(), anterior + " para " + novoStatus);
+        this.emTransacao(() -> {
+            this.daos.getCarroDAO().atualizar(carro);
+            this.auditar("ALTERACAO_DISPONIBILIDADE", "carro", carro.getId(), anterior + " para " + novoStatus);
         });
-        notificarObservadores();
+        this.notificarObservadores();
     }
 
     /**
-     * Registra a solicitação de carros de um grupo pela filial do gerente (RF16).
+     * Registra a solicitação de carros de um grupo pela filial do gerente.
      *
      * @param grupoId       grupo necessário
      * @param quantidade    número de carros
@@ -130,28 +127,28 @@ public class FrotaModel extends ModeloBase {
      * @return solicitação registrada
      */
     public SolicitacaoCarro solicitarCarros(Long grupoId, Integer quantidade, String justificativa) {
-        exigirGerente("solicitar carros a outras filiais");
+        this.exigirGerente("solicitar carros a outras filiais");
         exigir(grupoId, "o grupo");
         exigir(quantidade, "a quantidade");
         if (quantidade <= 0) {
             throw new RegraNegocioException("A quantidade solicitada deve ser maior que zero.");
         }
-        GrupoCarro grupo = daos.getGrupoCarroDAO().buscarPorId(grupoId)
+        GrupoCarro grupo = this.daos.getGrupoCarroDAO().buscarPorId(grupoId)
                 .orElseThrow(() -> new RegraNegocioException("Grupo não encontrado."));
         SolicitacaoCarro solicitacao = new SolicitacaoCarro();
-        solicitacao.setFilialSolicitanteId(sessao.getFilialId());
+        solicitacao.setFilialSolicitanteId(this.sessao.getFilialId());
         solicitacao.setGrupoCarroId(grupoId);
-        solicitacao.setGerenteId(sessao.getUsuarioId());
+        solicitacao.setGerenteId(this.sessao.getUsuarioId());
         solicitacao.setQuantidade(quantidade);
-        solicitacao.setSolicitadaEm(agora());
+        solicitacao.setSolicitadaEm(this.agora());
         solicitacao.setStatus(StatusSolicitacaoCarro.ABERTA);
         solicitacao.setJustificativa(exigirTexto(justificativa, "a justificativa"));
-        emTransacao(() -> {
-            daos.getSolicitacaoCarroDAO().inserir(solicitacao);
-            auditar("SOLICITACAO_CARRO", "solicitacao_carro", solicitacao.getId(),
+        this.emTransacao(() -> {
+            this.daos.getSolicitacaoCarroDAO().inserir(solicitacao);
+            this.auditar("SOLICITACAO_CARRO", "solicitacao_carro", solicitacao.getId(),
                     quantidade + " carro(s) do grupo " + grupo.getCodigo());
         });
-        notificarObservadores();
+        this.notificarObservadores();
         return solicitacao;
     }
 
@@ -161,25 +158,27 @@ public class FrotaModel extends ModeloBase {
      * @param solicitacaoId solicitação
      */
     public void cancelarSolicitacao(Long solicitacaoId) {
-        exigirGerente("cancelar solicitações de carros");
-        SolicitacaoCarro solicitacao = buscarSolicitacao(solicitacaoId);
+        this.exigirGerente("cancelar solicitações de carros");
+        SolicitacaoCarro solicitacao = this.buscarSolicitacao(solicitacaoId);
         if (!emAberto(solicitacao)) {
             throw new RegraNegocioException("A solicitação já está " + solicitacao.getStatus() + ".");
         }
         solicitacao.setStatus(StatusSolicitacaoCarro.CANCELADA);
-        emTransacao(() -> {
-            daos.getSolicitacaoCarroDAO().atualizar(solicitacao);
-            auditar("CANCELAMENTO_SOLICITACAO_CARRO", "solicitacao_carro", solicitacao.getId(), null);
+        this.emTransacao(() -> {
+            this.daos.getSolicitacaoCarroDAO().atualizar(solicitacao);
+            this.auditar("CANCELAMENTO_SOLICITACAO_CARRO", "solicitacao_carro", solicitacao.getId(), null);
         });
-        notificarObservadores();
+        this.notificarObservadores();
     }
 
     /**
+     * Lista solicitações de carros, da mais recente para a mais antiga.
+     *
      * @param somenteEmAberto {@code true} para listar apenas as abertas ou parcialmente atendidas
      * @return solicitações de carros, da mais recente para a mais antiga
      */
     public List<SolicitacaoCarro> listarSolicitacoes(boolean somenteEmAberto) {
-        return daos.getSolicitacaoCarroDAO().listarTodos().stream()
+        return this.daos.getSolicitacaoCarroDAO().listarTodos().stream()
                 .filter(s -> !somenteEmAberto || emAberto(s))
                 .sorted((a, b) -> b.getSolicitadaEm().compareTo(a.getSolicitadaEm()))
                 .toList();
@@ -187,7 +186,7 @@ public class FrotaModel extends ModeloBase {
 
     /**
      * Consulta carros de outras filiais que podem ser transferidos para atender a
-     * filial solicitante (diagrama 11).
+     * filial solicitante.
      * <p>
      * O carro deve ser do grupo pedido, estar livre desde agora até a retirada
      * esperada e não ter compromisso futuro (locação, reserva alocada ou
@@ -203,24 +202,24 @@ public class FrotaModel extends ModeloBase {
         exigir(filialSolicitanteId, "a filial solicitante");
         exigir(grupoId, "o grupo");
         exigir(retiradaEsperada, "a retirada esperada");
-        int horasPreparo = parametros.inteiro(Parametros.HORAS_PREPARO_TRANSFERENCIA);
-        if (agora().plusHours(horasPreparo).isAfter(retiradaEsperada)) {
+        int horasPreparo = this.parametros.inteiro(Parametros.HORAS_PREPARO_TRANSFERENCIA);
+        if (this.agora().plusHours(horasPreparo).isAfter(retiradaEsperada)) {
             throw new RegraNegocioException("Não há tempo para preparar um carro de outra filial: são necessárias "
                     + horasPreparo + " horas antes da retirada esperada.");
         }
-        List<Long> transferiveis = daos.getCarroDAO().listarLivres(null, grupoId, agora(), retiradaEsperada).stream()
+        List<Long> transferiveis = this.daos.getCarroDAO().listarLivres(null, grupoId, this.agora(), retiradaEsperada).stream()
                 .filter(c -> !filialSolicitanteId.equals(c.getFilialPresencaId())
                         && !filialSolicitanteId.equals(c.getFilialProprietariaId()))
-                .filter(c -> !temCompromissoFuturo(c))
+                .filter(c -> !this.temCompromissoFuturo(c))
                 .map(Carro::getId)
                 .toList();
-        return consultarFrota(null, grupoId, null).stream()
+        return this.consultarFrota(null, grupoId, null).stream()
                 .filter(linha -> transferiveis.contains(linha.carro().getId()))
                 .toList();
     }
 
     /**
-     * Transfere um carro para outra filial (RF04, RN13, diagrama 11).
+     * Transfere um carro para outra filial.
      * <p>
      * Registra a transferência acertada, cuja origem é a filial proprietária atual,
      * e passa a propriedade e a presença do carro à filial recebedora na retirada.
@@ -233,9 +232,9 @@ public class FrotaModel extends ModeloBase {
      * @return transferência registrada
      */
     public TransferenciaCarro transferirCarro(Long carroId, Long filialDestinoId, Long solicitacaoId) {
-        exigirGerente("transferir carros entre filiais");
+        this.exigirGerente("transferir carros entre filiais");
         exigir(filialDestinoId, "a filial recebedora");
-        Carro carro = buscarCarro(carroId);
+        Carro carro = this.buscarCarro(carroId);
         if (carro.getOrigem() != OrigemCarro.PROPRIO) {
             throw new RegraNegocioException("Somente carros próprios podem ser transferidos.");
         }
@@ -243,40 +242,40 @@ public class FrotaModel extends ModeloBase {
                 || carro.getStatus() == StatusCarro.EM_MANUTENCAO || carro.getStatus() == StatusCarro.EM_TRANSFERENCIA) {
             throw new RegraNegocioException("Transferência impossível: o carro " + carro + " está \"" + carro.getStatus() + "\".");
         }
-        Filial destino = daos.getFilialDAO().buscarPorId(filialDestinoId)
+        Filial destino = this.daos.getFilialDAO().buscarPorId(filialDestinoId)
                 .orElseThrow(() -> new RegraNegocioException("Filial recebedora não encontrada."));
         if (filialDestinoId.equals(carro.getFilialProprietariaId())) {
             throw new RegraNegocioException("O carro " + carro + " já pertence à filial " + destino.getNome() + ".");
         }
-        if (temCompromissoFuturo(carro)) {
+        if (this.temCompromissoFuturo(carro)) {
             throw new RegraNegocioException("Transferência impossível: o carro " + carro
                     + " tem locação, reserva alocada ou manutenção futura.");
         }
-        SolicitacaoCarro solicitacao = solicitacaoId == null ? null : validarSolicitacao(solicitacaoId, carro, filialDestinoId);
+        SolicitacaoCarro solicitacao = solicitacaoId == null ? null : this.validarSolicitacao(solicitacaoId, carro, filialDestinoId);
         Long origemId = carro.getFilialProprietariaId();
         TransferenciaCarro transferencia = new TransferenciaCarro();
         transferencia.setCarroId(carro.getId());
         transferencia.setFilialOrigemId(origemId);
         transferencia.setFilialDestinoId(filialDestinoId);
         transferencia.setTipo(TipoTransferencia.ENTRE_FILIAIS);
-        transferencia.setOcorridaEm(agora());
+        transferencia.setOcorridaEm(this.agora());
         carro.setFilialProprietariaId(filialDestinoId);
         carro.setFilialPresencaId(filialDestinoId);
-        emTransacao(() -> {
-            daos.getTransferenciaCarroDAO().inserir(transferencia);
-            daos.getCarroDAO().atualizar(carro);
+        this.emTransacao(() -> {
+            this.daos.getTransferenciaCarroDAO().inserir(transferencia);
+            this.daos.getCarroDAO().atualizar(carro);
             if (solicitacao != null) {
-                registrarAtendimento(solicitacao, transferencia);
+                this.registrarAtendimento(solicitacao, transferencia);
             }
-            auditar("TRANSFERENCIA_CARRO", "transferencia_carro", transferencia.getId(),
+            this.auditar("TRANSFERENCIA_CARRO", "transferencia_carro", transferencia.getId(),
                     "Carro " + carro + " da filial " + origemId + " para " + destino.getNome());
         });
-        notificarObservadores();
+        this.notificarObservadores();
         return transferencia;
     }
 
     /**
-     * Compra um carro e o acrescenta à frota da filial (RF52, RN31, diagrama 12).
+     * Compra um carro e o acrescenta à frota da filial.
      * <p>
      * Somente modelos da lista autorizada podem ser comprados. O carro entra como
      * próprio, disponível e com quilometragem zero, com o registro de entrada por
@@ -291,31 +290,31 @@ public class FrotaModel extends ModeloBase {
      * @return carro incluído na frota
      */
     public Carro comprarCarro(Long filialId, Long modeloId, String placa, String chassi, BigDecimal valor, LocalDate data) {
-        exigirGerente("comprar carros");
+        this.exigirGerente("comprar carros");
         exigir(filialId, "a filial");
         exigir(modeloId, "o modelo");
         exigir(valor, "o valor da compra");
         String placaInformada = exigirTexto(placa, "a placa").toUpperCase();
         String chassiInformado = exigirTexto(chassi, "o chassi").toUpperCase();
-        LocalDate dataCompra = data == null ? hoje() : data;
-        ModeloCarro modelo = daos.getModeloCarroDAO().buscarPorId(modeloId)
+        LocalDate dataCompra = data == null ? this.hoje() : data;
+        ModeloCarro modelo = this.daos.getModeloCarroDAO().buscarPorId(modeloId)
                 .orElseThrow(() -> new RegraNegocioException("Modelo não encontrado."));
         if (!Boolean.TRUE.equals(modelo.getCompraAutorizada())) {
             throw new RegraNegocioException("Compra recusada: o modelo " + modelo.getNome()
                     + " não está na lista de carros autorizados (RN31).");
         }
-        Filial filial = daos.getFilialDAO().buscarPorId(filialId)
+        Filial filial = this.daos.getFilialDAO().buscarPorId(filialId)
                 .orElseThrow(() -> new RegraNegocioException("Filial não encontrada."));
         if (valor.signum() < 0) {
             throw new RegraNegocioException("O valor da compra não pode ser negativo.");
         }
-        if (dataCompra.isAfter(hoje())) {
+        if (dataCompra.isAfter(this.hoje())) {
             throw new RegraNegocioException("A data da compra não pode estar no futuro.");
         }
-        if (daos.getCarroDAO().buscarPorPlaca(placaInformada).isPresent()) {
+        if (this.daos.getCarroDAO().buscarPorPlaca(placaInformada).isPresent()) {
             throw new RegraNegocioException("Já existe carro com a placa " + placaInformada + ".");
         }
-        if (daos.getCarroDAO().buscarPorChassi(chassiInformado).isPresent()) {
+        if (this.daos.getCarroDAO().buscarPorChassi(chassiInformado).isPresent()) {
             throw new RegraNegocioException("Já existe carro com o chassi " + chassiInformado + ".");
         }
         Carro carro = new Carro();
@@ -330,40 +329,42 @@ public class FrotaModel extends ModeloBase {
         TransferenciaCarro entrada = new TransferenciaCarro();
         entrada.setFilialDestinoId(filialId);
         entrada.setTipo(TipoTransferencia.COMPRA);
-        entrada.setOcorridaEm(agora());
+        entrada.setOcorridaEm(this.agora());
         CompraCarro compra = new CompraCarro();
         compra.setCompradoEm(dataCompra);
         compra.setValor(valor.setScale(2, RoundingMode.HALF_UP));
-        emTransacao(() -> {
-            daos.getCarroDAO().inserir(carro);
+        this.emTransacao(() -> {
+            this.daos.getCarroDAO().inserir(carro);
             entrada.setCarroId(carro.getId());
-            daos.getTransferenciaCarroDAO().inserir(entrada);
+            this.daos.getTransferenciaCarroDAO().inserir(entrada);
             compra.setCarroId(carro.getId());
             compra.setTransferenciaCarroId(entrada.getId());
-            daos.getCompraCarroDAO().inserir(compra);
-            auditar("COMPRA_CARRO", "compra_carro", compra.getId(),
+            this.daos.getCompraCarroDAO().inserir(compra);
+            this.auditar("COMPRA_CARRO", "compra_carro", compra.getId(),
                     modelo.getNome() + " placa " + placaInformada + " para a filial " + filial.getNome());
         });
-        notificarObservadores();
+        this.notificarObservadores();
         return carro;
     }
 
     /**
      * Analisa se um carro atende ao critério de venda: idade mínima desde a compra
-     * ou quilometragem mínima (RN32, diagrama 13).
+     * ou quilometragem mínima.
      *
      * @param carroId carro
      * @return resultado da análise
      */
     public AnaliseVendaCarro analisarVenda(Long carroId) {
-        return analisar(buscarCarro(carroId));
+        return this.analisar(this.buscarCarro(carroId));
     }
 
     /**
-     * @return análises dos carros próprios não vendidos que atendem ao critério de venda (RF53)
+     * Lista análises dos carros próprios não vendidos que atendem ao critério de venda.
+     *
+     * @return análises dos carros próprios não vendidos que atendem ao critério de venda
      */
     public List<AnaliseVendaCarro> listarElegiveisVenda() {
-        return daos.getCarroDAO().listarTodos().stream()
+        return this.daos.getCarroDAO().listarTodos().stream()
                 .filter(c -> c.getOrigem() == OrigemCarro.PROPRIO && c.getStatus() != StatusCarro.VENDIDO)
                 .map(this::analisar)
                 .filter(AnaliseVendaCarro::elegivel)
@@ -371,7 +372,7 @@ public class FrotaModel extends ModeloBase {
     }
 
     /**
-     * Vende um carro e o remove da frota ativa (RF53, RN32, diagrama 13).
+     * Vende um carro e o remove da frota ativa.
      * <p>
      * O carro deve atender ao critério de venda e não pode estar locado, reservado
      * ou com locação, reserva ou manutenção futura.
@@ -382,10 +383,10 @@ public class FrotaModel extends ModeloBase {
      * @return registro da venda
      */
     public VendaCarro venderCarro(Long carroId, BigDecimal valor, LocalDate data) {
-        exigirGerente("vender carros");
+        this.exigirGerente("vender carros");
         exigir(valor, "o valor da venda");
-        Carro carro = buscarCarro(carroId);
-        AnaliseVendaCarro analise = analisar(carro);
+        Carro carro = this.buscarCarro(carroId);
+        AnaliseVendaCarro analise = this.analisar(carro);
         if (!analise.elegivel()) {
             throw new RegraNegocioException(analise.motivo());
         }
@@ -393,15 +394,15 @@ public class FrotaModel extends ModeloBase {
                 || carro.getStatus() == StatusCarro.EM_TRANSFERENCIA) {
             throw new RegraNegocioException("Venda impossível: o carro " + carro + " está \"" + carro.getStatus() + "\".");
         }
-        if (temCompromissoFuturo(carro)) {
+        if (this.temCompromissoFuturo(carro)) {
             throw new RegraNegocioException("Venda impossível: o carro " + carro
                     + " tem locação, reserva alocada ou manutenção futura.");
         }
         if (valor.signum() < 0) {
             throw new RegraNegocioException("O valor da venda não pode ser negativo.");
         }
-        LocalDate dataVenda = data == null ? hoje() : data;
-        if (dataVenda.isAfter(hoje())) {
+        LocalDate dataVenda = data == null ? this.hoje() : data;
+        if (dataVenda.isAfter(this.hoje())) {
             throw new RegraNegocioException("A data da venda não pode estar no futuro.");
         }
         VendaCarro venda = new VendaCarro();
@@ -412,18 +413,17 @@ public class FrotaModel extends ModeloBase {
         venda.setValor(valor.setScale(2, RoundingMode.HALF_UP));
         carro.setStatus(StatusCarro.VENDIDO);
         carro.setFilialPresencaId(null);
-        emTransacao(() -> {
-            daos.getVendaCarroDAO().inserir(venda);
-            daos.getCarroDAO().atualizar(carro);
-            auditar("VENDA_CARRO", "venda_carro", venda.getId(), "Carro " + carro + " por " + venda.getValor());
+        this.emTransacao(() -> {
+            this.daos.getVendaCarroDAO().inserir(venda);
+            this.daos.getCarroDAO().atualizar(carro);
+            this.auditar("VENDA_CARRO", "venda_carro", venda.getId(), "Carro " + carro + " por " + venda.getValor());
         });
-        notificarObservadores();
+        this.notificarObservadores();
         return venda;
     }
 
     /**
-     * Compara o estoque de cada grupo da filial com a cota definida (RF54, RN33,
-     * diagrama 14). O estoque conta os carros próprios não vendidos de propriedade
+     * Compara o estoque de cada grupo da filial com a cota definida. O estoque conta os carros próprios não vendidos de propriedade
      * da filial.
      *
      * @param filialId filial analisada
@@ -431,17 +431,17 @@ public class FrotaModel extends ModeloBase {
      */
     public List<AnaliseCotaGrupo> analisarCotas(Long filialId) {
         exigir(filialId, "a filial");
-        BigDecimal margem = BigDecimal.valueOf(parametros.inteiro(Parametros.MARGEM_COTA_PERCENTUAL))
+        BigDecimal margem = BigDecimal.valueOf(this.parametros.inteiro(Parametros.MARGEM_COTA_PERCENTUAL))
                 .divide(BigDecimal.valueOf(100));
-        Map<Long, Integer> cotas = daos.getFilialGrupoCotaDAO().listarPorFilialId(filialId).stream()
+        Map<Long, Integer> cotas = this.daos.getFilialGrupoCotaDAO().listarPorFilialId(filialId).stream()
                 .collect(Collectors.toMap(FilialGrupoCota::getGrupoCarroId, FilialGrupoCota::getCota));
-        Map<Long, ModeloCarro> modelos = porId(daos.getModeloCarroDAO().listarTodos(), ModeloCarro::getId);
-        Map<Long, Long> estoques = daos.getCarroDAO().listarTodos().stream()
+        Map<Long, ModeloCarro> modelos = porId(this.daos.getModeloCarroDAO().listarTodos(), ModeloCarro::getId);
+        Map<Long, Long> estoques = this.daos.getCarroDAO().listarTodos().stream()
                 .filter(c -> c.getOrigem() == OrigemCarro.PROPRIO && c.getStatus() != StatusCarro.VENDIDO
                         && filialId.equals(c.getFilialProprietariaId()) && modelos.containsKey(c.getModeloCarroId()))
                 .collect(Collectors.groupingBy(c -> modelos.get(c.getModeloCarroId()).getGrupoCarroId(), Collectors.counting()));
         List<AnaliseCotaGrupo> linhas = new ArrayList<>();
-        for (GrupoCarro grupo : daos.getGrupoCarroDAO().listarPorOrdemUpgrade()) {
+        for (GrupoCarro grupo : this.daos.getGrupoCarroDAO().listarPorOrdemUpgrade()) {
             int cota = cotas.getOrDefault(grupo.getId(), 0);
             int estoque = estoques.getOrDefault(grupo.getId(), 0L).intValue();
             if (cota == 0 && estoque == 0) {
@@ -467,30 +467,36 @@ public class FrotaModel extends ModeloBase {
     }
 
     /**
+     * Lista filiais cadastradas.
+     *
      * @return filiais cadastradas
      */
     public List<Filial> listarFiliais() {
-        return daos.getFilialDAO().listarTodos();
+        return this.daos.getFilialDAO().listarTodos();
     }
 
     /**
+     * Lista grupos de carro, pela ordem de upgrade.
+     *
      * @return grupos de carro, pela ordem de upgrade
      */
     public List<GrupoCarro> listarGrupos() {
-        return daos.getGrupoCarroDAO().listarPorOrdemUpgrade();
+        return this.daos.getGrupoCarroDAO().listarPorOrdemUpgrade();
     }
 
     /**
-     * @return modelos da lista autorizada para compra (RN31)
+     * Lista modelos da lista autorizada para compra.
+     *
+     * @return modelos da lista autorizada para compra
      */
     public List<ModeloCarro> listarModelosAutorizados() {
-        return daos.getModeloCarroDAO().listarTodos().stream()
+        return this.daos.getModeloCarroDAO().listarTodos().stream()
                 .filter(m -> Boolean.TRUE.equals(m.getCompraAutorizada()))
                 .toList();
     }
 
     /**
-     * Aplica o critério de venda a um carro (RN32).
+     * Aplica o critério de venda a um carro.
      *
      * @param carro carro
      * @return resultado da análise
@@ -502,11 +508,11 @@ public class FrotaModel extends ModeloBase {
         if (carro.getStatus() == StatusCarro.VENDIDO) {
             return new AnaliseVendaCarro(carro, null, null, false, "O carro " + carro + " já foi vendido.");
         }
-        int idadeMinima = parametros.inteiro(Parametros.VENDA_IDADE_MESES);
-        int kmMinimo = parametros.inteiro(Parametros.VENDA_KM);
-        LocalDate compradoEm = daos.getCompraCarroDAO().buscarPorCarro(carro.getId())
+        int idadeMinima = this.parametros.inteiro(Parametros.VENDA_IDADE_MESES);
+        int kmMinimo = this.parametros.inteiro(Parametros.VENDA_KM);
+        LocalDate compradoEm = this.daos.getCompraCarroDAO().buscarPorCarro(carro.getId())
                 .map(CompraCarro::getCompradoEm).orElse(null);
-        Long meses = compradoEm == null ? null : ChronoUnit.MONTHS.between(compradoEm, hoje());
+        Long meses = compradoEm == null ? null : ChronoUnit.MONTHS.between(compradoEm, this.hoje());
         int km = carro.getQuilometragemAtual() == null ? 0 : carro.getQuilometragemAtual();
         boolean porIdade = meses != null && meses >= idadeMinima;
         boolean porKm = km >= kmMinimo;
@@ -527,12 +533,12 @@ public class FrotaModel extends ModeloBase {
      * @return {@code true} se existe compromisso futuro
      */
     private boolean temCompromissoFuturo(Carro carro) {
-        LocalDateTime inicio = agora();
+        LocalDateTime inicio = this.agora();
         LocalDateTime fim = inicio.plusYears(ANOS_HORIZONTE_COMPROMISSOS);
-        if (daos.getCarroDAO().existeLocacaoOuAlocacaoDoCarroNoPeriodo(carro.getId(), inicio, fim)) {
+        if (this.daos.getCarroDAO().existeLocacaoOuAlocacaoDoCarroNoPeriodo(carro.getId(), inicio, fim)) {
             return true;
         }
-        return daos.getManutencaoDAO().listarPorCarro(carro.getId()).stream()
+        return this.daos.getManutencaoDAO().listarPorCarro(carro.getId()).stream()
                 .map(Manutencao::getStatus)
                 .anyMatch(s -> s == StatusManutencao.AGENDADA || s == StatusManutencao.EM_ANDAMENTO);
     }
@@ -546,14 +552,14 @@ public class FrotaModel extends ModeloBase {
      * @return a solicitação validada
      */
     private SolicitacaoCarro validarSolicitacao(Long solicitacaoId, Carro carro, Long filialDestinoId) {
-        SolicitacaoCarro solicitacao = buscarSolicitacao(solicitacaoId);
+        SolicitacaoCarro solicitacao = this.buscarSolicitacao(solicitacaoId);
         if (!emAberto(solicitacao)) {
             throw new RegraNegocioException("A solicitação já está " + solicitacao.getStatus() + ".");
         }
         if (!filialDestinoId.equals(solicitacao.getFilialSolicitanteId())) {
             throw new RegraNegocioException("A filial recebedora deve ser a filial que fez a solicitação.");
         }
-        Long grupoCarro = daos.getModeloCarroDAO().buscarPorId(carro.getModeloCarroId())
+        Long grupoCarro = this.daos.getModeloCarroDAO().buscarPorId(carro.getModeloCarroId())
                 .map(ModeloCarro::getGrupoCarroId).orElse(null);
         if (!Objects.equals(grupoCarro, solicitacao.getGrupoCarroId())) {
             throw new RegraNegocioException("O carro " + carro + " não é do grupo solicitado.");
@@ -569,17 +575,19 @@ public class FrotaModel extends ModeloBase {
      * @param transferencia transferência que a atendeu
      */
     private void registrarAtendimento(SolicitacaoCarro solicitacao, TransferenciaCarro transferencia) {
-        int atendidos = daos.getAtendimentoSolicitacaoCarroDAO().listarPorSolicitacaoCarroId(solicitacao.getId()).size() + 1;
+        int atendidos = this.daos.getAtendimentoSolicitacaoCarroDAO().listarPorSolicitacaoCarroId(solicitacao.getId()).size() + 1;
         AtendimentoSolicitacaoCarro atendimento = new AtendimentoSolicitacaoCarro();
         atendimento.setSolicitacaoCarroId(solicitacao.getId());
         atendimento.setTransferenciaCarroId(transferencia.getId());
-        daos.getAtendimentoSolicitacaoCarroDAO().inserir(atendimento);
+        this.daos.getAtendimentoSolicitacaoCarroDAO().inserir(atendimento);
         solicitacao.setStatus(atendidos >= solicitacao.getQuantidade()
                 ? StatusSolicitacaoCarro.ATENDIDA : StatusSolicitacaoCarro.PARCIAL);
-        daos.getSolicitacaoCarroDAO().atualizar(solicitacao);
+        this.daos.getSolicitacaoCarroDAO().atualizar(solicitacao);
     }
 
     /**
+     * Verifica se ainda aceita atendimento.
+     *
      * @param solicitacao solicitação
      * @return {@code true} se ainda aceita atendimento
      */
@@ -588,26 +596,32 @@ public class FrotaModel extends ModeloBase {
     }
 
     /**
+     * Busca a solicitação.
+     *
      * @param id solicitação
      * @return a solicitação
      */
     private SolicitacaoCarro buscarSolicitacao(Long id) {
         exigir(id, "a solicitação");
-        return daos.getSolicitacaoCarroDAO().buscarPorId(id)
+        return this.daos.getSolicitacaoCarroDAO().buscarPorId(id)
                 .orElseThrow(() -> new RegraNegocioException("Solicitação não encontrada."));
     }
 
     /**
+     * Busca o carro.
+     *
      * @param id carro
      * @return o carro
      */
     private Carro buscarCarro(Long id) {
         exigir(id, "o carro");
-        return daos.getCarroDAO().buscarPorId(id)
+        return this.daos.getCarroDAO().buscarPorId(id)
                 .orElseThrow(() -> new RegraNegocioException("Carro não encontrado."));
     }
 
     /**
+     * Obtém nome da filial, ou vazio.
+     *
      * @param filiais filiais por identificador
      * @param id      filial procurada; pode ser nula
      * @return nome da filial, ou vazio
@@ -617,6 +631,8 @@ public class FrotaModel extends ModeloBase {
     }
 
     /**
+     * Obtém registros indexados pela chave.
+     *
      * @param itens         registros
      * @param identificador função que obtém a chave de cada registro
      * @param <T>           tipo dos registros

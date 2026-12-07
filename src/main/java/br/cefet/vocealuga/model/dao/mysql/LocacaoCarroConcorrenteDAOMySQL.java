@@ -17,7 +17,7 @@ public class LocacaoCarroConcorrenteDAOMySQL extends DAOMySQL implements Locacao
 
     @Override
     public Long inserir(LocacaoCarroConcorrente locacaoCarroConcorrente) {
-        Long id = inserirRetornandoId("INSERT INTO locacao_carro_concorrente (locacao_id, carro_id, locadora_externa_id, gerente_id, contratada_em, valor) VALUES (?, ?, ?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO locacao_carro_concorrente (locacao_id, carro_id, locadora_externa_id, gerente_id, contratada_em, valor) VALUES (?, ?, ?, ?, ?, ?)",
                 locacaoCarroConcorrente.getLocacaoId(),
                 locacaoCarroConcorrente.getCarroId(),
                 locacaoCarroConcorrente.getLocadoraExternaId(),
@@ -30,7 +30,7 @@ public class LocacaoCarroConcorrenteDAOMySQL extends DAOMySQL implements Locacao
 
     @Override
     public void atualizar(LocacaoCarroConcorrente locacaoCarroConcorrente) {
-        executar("UPDATE locacao_carro_concorrente SET locacao_id = ?, carro_id = ?, locadora_externa_id = ?, gerente_id = ?, contratada_em = ?, valor = ? WHERE id = ?",
+        this.executar("UPDATE locacao_carro_concorrente SET locacao_id = ?, carro_id = ?, locadora_externa_id = ?, gerente_id = ?, contratada_em = ?, valor = ? WHERE id = ?",
                 locacaoCarroConcorrente.getLocacaoId(),
                 locacaoCarroConcorrente.getCarroId(),
                 locacaoCarroConcorrente.getLocadoraExternaId(),
@@ -42,17 +42,17 @@ public class LocacaoCarroConcorrenteDAOMySQL extends DAOMySQL implements Locacao
 
     @Override
     public Optional<LocacaoCarroConcorrente> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<LocacaoCarroConcorrente> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM locacao_carro_concorrente WHERE id = ?", id);
+        this.executar("DELETE FROM locacao_carro_concorrente WHERE id = ?", id);
     }
 
     /**

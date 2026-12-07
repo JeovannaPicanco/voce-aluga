@@ -31,6 +31,8 @@ public abstract class DAOMySQL {
     protected interface MapeadorLinha<T> {
 
         /**
+         * Converte a linha corrente do resultado em um objeto.
+         *
          * @param rs resultado posicionado na linha
          * @return objeto montado a partir da linha
          * @throws SQLException se uma coluna não puder ser lida
@@ -51,7 +53,7 @@ public abstract class DAOMySQL {
         ConnectionFactory fabrica = ConnectionFactory.getInstancia();
         Connection conexao = fabrica.obterConexao();
         try (PreparedStatement comando = conexao.prepareStatement(sql)) {
-            preencher(comando, parametros);
+            this.preencher(comando, parametros);
             try (ResultSet rs = comando.executeQuery()) {
                 List<T> resultado = new ArrayList<>();
                 while (rs.next()) {
@@ -60,7 +62,7 @@ public abstract class DAOMySQL {
                 return resultado;
             }
         } catch (SQLException e) {
-            throw new PersistenciaException("Erro ao consultar: " + e.getMessage(), e);
+            throw new PersistenciaException("Error querying: " + e.getMessage(), e);
         } finally {
             fabrica.liberar(conexao);
         }
@@ -76,7 +78,7 @@ public abstract class DAOMySQL {
      * @return o objeto da primeira linha, se houver
      */
     protected <T> Optional<T> consultarUm(String sql, MapeadorLinha<T> mapeador, Object... parametros) {
-        List<T> lista = consultar(sql, mapeador, parametros);
+        List<T> lista = this.consultar(sql, mapeador, parametros);
         return lista.isEmpty() ? Optional.empty() : Optional.of(lista.get(0));
     }
 
@@ -88,7 +90,7 @@ public abstract class DAOMySQL {
      * @return valor da primeira coluna da primeira linha, ou zero se for nulo
      */
     protected long consultarNumero(String sql, Object... parametros) {
-        return consultarUm(sql, rs -> rs.getLong(1), parametros).orElse(0L);
+        return this.consultarUm(sql, rs -> rs.getLong(1), parametros).orElse(0L);
     }
 
     /**
@@ -102,10 +104,10 @@ public abstract class DAOMySQL {
         ConnectionFactory fabrica = ConnectionFactory.getInstancia();
         Connection conexao = fabrica.obterConexao();
         try (PreparedStatement comando = conexao.prepareStatement(sql)) {
-            preencher(comando, parametros);
+            this.preencher(comando, parametros);
             return comando.executeUpdate();
         } catch (SQLException e) {
-            throw new PersistenciaException("Erro ao gravar: " + e.getMessage(), e);
+            throw new PersistenciaException("Error writing: " + e.getMessage(), e);
         } finally {
             fabrica.liberar(conexao);
         }
@@ -122,16 +124,16 @@ public abstract class DAOMySQL {
         ConnectionFactory fabrica = ConnectionFactory.getInstancia();
         Connection conexao = fabrica.obterConexao();
         try (PreparedStatement comando = conexao.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            preencher(comando, parametros);
+            this.preencher(comando, parametros);
             comando.executeUpdate();
             try (ResultSet chaves = comando.getGeneratedKeys()) {
                 if (!chaves.next()) {
-                    throw new PersistenciaException("O banco não retornou a chave gerada");
+                    throw new PersistenciaException("The database did not return the generated key");
                 }
                 return chaves.getLong(1);
             }
         } catch (SQLException e) {
-            throw new PersistenciaException("Erro ao inserir: " + e.getMessage(), e);
+            throw new PersistenciaException("Error inserting: " + e.getMessage(), e);
         } finally {
             fabrica.liberar(conexao);
         }
@@ -155,6 +157,8 @@ public abstract class DAOMySQL {
     }
 
     /**
+     * Lê valor da coluna, ou nulo.
+     *
      * @param rs     resultado posicionado na linha
      * @param coluna nome da coluna
      * @return valor da coluna, ou nulo
@@ -166,6 +170,8 @@ public abstract class DAOMySQL {
     }
 
     /**
+     * Lê valor da coluna, ou nulo.
+     *
      * @param rs     resultado posicionado na linha
      * @param coluna nome da coluna
      * @return valor da coluna, ou nulo
@@ -177,6 +183,8 @@ public abstract class DAOMySQL {
     }
 
     /**
+     * Lê valor da coluna, ou nulo.
+     *
      * @param rs     resultado posicionado na linha
      * @param coluna nome da coluna
      * @return valor da coluna, ou nulo
@@ -188,6 +196,8 @@ public abstract class DAOMySQL {
     }
 
     /**
+     * Lê valor da coluna, ou nulo.
+     *
      * @param rs     resultado posicionado na linha
      * @param coluna nome da coluna
      * @return valor da coluna, ou nulo
@@ -198,6 +208,8 @@ public abstract class DAOMySQL {
     }
 
     /**
+     * Lê valor da coluna, ou nulo.
+     *
      * @param rs     resultado posicionado na linha
      * @param coluna nome da coluna
      * @return valor da coluna, ou nulo
@@ -208,6 +220,8 @@ public abstract class DAOMySQL {
     }
 
     /**
+     * Lê constante correspondente ao texto da coluna, ou nulo.
+     *
      * @param rs     resultado posicionado na linha
      * @param coluna nome da coluna
      * @param tipo   classe do enum

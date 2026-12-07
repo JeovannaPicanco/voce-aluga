@@ -3,7 +3,7 @@ package br.cefet.vocealuga.model;
 import br.cefet.vocealuga.model.entity.GrupoCarro;
 
 /**
- * Comparação entre o estoque e a cota de um grupo em uma filial (RN33, diagrama 14).
+ * Comparação entre o estoque e a cota de um grupo em uma filial.
  *
  * @param grupo        grupo analisado
  * @param cota         quantidade alvo definida para o grupo na filial

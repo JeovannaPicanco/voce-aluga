@@ -17,13 +17,17 @@ public class EstacaoServico {
     private Boolean ativa;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -31,13 +35,17 @@ public class EstacaoServico {
     }
 
     /**
+     * Obtém o valor de {@link #nome}.
+     *
      * @return nome da estação
      */
     public String getNome() {
-        return nome;
+        return this.nome;
     }
 
     /**
+     * Define o valor de {@link #nome}.
+     *
      * @param nome nome da estação
      */
     public void setNome(String nome) {
@@ -45,13 +53,17 @@ public class EstacaoServico {
     }
 
     /**
+     * Obtém o valor de {@link #ativa}.
+     *
      * @return disponibilidade
      */
     public Boolean getAtiva() {
-        return ativa;
+        return this.ativa;
     }
 
     /**
+     * Define o valor de {@link #ativa}.
+     *
      * @param ativa disponibilidade
      */
     public void setAtiva(Boolean ativa) {
@@ -66,16 +78,16 @@ public class EstacaoServico {
         if (!(o instanceof EstacaoServico outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return nome;
+        return this.nome;
     }
 }

@@ -26,11 +26,11 @@ import java.util.Objects;
 /**
  * Pagamento da nota fiscal e encerramento da locação.
  * <p>
- * Implementa a parte final do diagrama 07 (Retorno do Carro): o cliente paga em
- * dinheiro ou com um cartão diferente do garantidor (RN34, RF23); quitada a nota,
- * a locação é encerrada (RF34), a pré-autorização é liberada e os pontos de
- * fidelidade são lançados (RN20). Pagamento recusado vai para o histórico do
- * cliente (RF24). A operadora processa o cartão; o sistema só registra (RI03).
+ * Registra o pagamento da locação devolvida: o cliente paga em
+ * dinheiro ou com um cartão diferente do garantidor; quitada a nota,
+ * a locação é encerrada, a pré-autorização é liberada e os pontos de
+ * fidelidade são lançados. Pagamento recusado vai para o histórico do
+ * cliente. A operadora processa o cartão; o sistema só registra.
  */
 public class PagamentoModel extends ModeloBase {
 
@@ -38,10 +38,12 @@ public class PagamentoModel extends ModeloBase {
     private final FidelidadeModel fidelidade;
 
     /**
+     * Cria o Model com a fábrica de DAOs, o relógio, a sessão e o Model de fidelidade informados.
+     *
      * @param daos       fábrica de DAOs
      * @param relogio    relógio de referência
      * @param sessao     sessão do usuário autenticado
-     * @param fidelidade programa de fidelidade, que informa o valor pago com pontos e lança os pontos ganhos
+     * @param fidelidade {@link #fidelidade}
      */
     public PagamentoModel(DAOFactory daos, Clock relogio, Sessao sessao, FidelidadeModel fidelidade) {
         super(daos, relogio, sessao);
@@ -54,35 +56,35 @@ public class PagamentoModel extends ModeloBase {
      * @return situação financeira de cada uma
      */
     public List<SituacaoFinanceira> listarNotasPendentes() {
-        return daos.getLocacaoDAO().listarPorStatus(StatusLocacao.EM_ANDAMENTO).stream()
+        return this.daos.getLocacaoDAO().listarPorStatus(StatusLocacao.EM_ANDAMENTO).stream()
                 .filter(l -> l.getDevolucaoReal() != null)
-                .filter(l -> daos.getNotaFiscalDAO().buscarPorLocacao(l.getId()).isPresent())
-                .map(l -> consultarSituacao(l.getId()))
+                .filter(l -> this.daos.getNotaFiscalDAO().buscarPorLocacao(l.getId()).isPresent())
+                .map(l -> this.consultarSituacao(l.getId()))
                 .toList();
     }
 
     /**
      * Calcula a situação financeira da locação: total da nota, menos pagamentos
-     * confirmados, menos a parte coberta por pontos (RN20).
+     * confirmados, menos a parte coberta por pontos.
      *
      * @param locacaoId locação
      * @return totais e saldo devedor
      */
     public SituacaoFinanceira consultarSituacao(Long locacaoId) {
         exigir(locacaoId, "a locação");
-        Locacao locacao = daos.getLocacaoDAO().buscarPorId(locacaoId)
+        Locacao locacao = this.daos.getLocacaoDAO().buscarPorId(locacaoId)
                 .orElseThrow(() -> new RegraNegocioException("Locação não encontrada."));
-        NotaFiscal nota = buscarNota(locacaoId);
-        String cliente = daos.getContratoDAO().buscarPorLocacao(locacaoId)
-                .flatMap(c -> daos.getClienteDAO().buscarPorId(c.getClientePrincipalId()))
+        NotaFiscal nota = this.buscarNota(locacaoId);
+        String cliente = this.daos.getContratoDAO().buscarPorLocacao(locacaoId)
+                .flatMap(c -> this.daos.getClienteDAO().buscarPorId(c.getClientePrincipalId()))
                 .map(Cliente::getNome)
                 .orElse("");
-        BigDecimal pago = daos.getPagamentoDAO().listarPorNotaFiscal(nota.getId()).stream()
+        BigDecimal pago = this.daos.getPagamentoDAO().listarPorNotaFiscal(nota.getId()).stream()
                 .filter(p -> p.getStatus() == StatusPagamento.CONFIRMADO)
                 .map(Pagamento::getValor)
                 .reduce(BigDecimal.ZERO, BigDecimal::add)
                 .setScale(2, RoundingMode.HALF_UP);
-        BigDecimal pontos = fidelidade.valorCobertoPorPontos(locacaoId);
+        BigDecimal pontos = this.fidelidade.valorCobertoPorPontos(locacaoId);
         pontos = (pontos == null ? BigDecimal.ZERO : pontos).setScale(2, RoundingMode.HALF_UP);
         BigDecimal saldo = nota.getValorTotal().subtract(pago).subtract(pontos).max(BigDecimal.ZERO)
                 .setScale(2, RoundingMode.HALF_UP);
@@ -90,49 +92,55 @@ public class PagamentoModel extends ModeloBase {
     }
 
     /**
+     * Obtém valor que ainda falta pagar.
+     *
      * @param locacaoId locação
      * @return valor que ainda falta pagar
      */
     public BigDecimal saldoDevedor(Long locacaoId) {
-        return consultarSituacao(locacaoId).saldo();
+        return this.consultarSituacao(locacaoId).saldo();
     }
 
     /**
+     * Lista parcelas da nota.
+     *
      * @param notaFiscalId nota fiscal
      * @return parcelas da nota
      */
     public List<NotaFiscalItem> listarItens(Long notaFiscalId) {
-        return daos.getNotaFiscalItemDAO().listarPorNotaFiscal(notaFiscalId);
+        return this.daos.getNotaFiscalItemDAO().listarPorNotaFiscal(notaFiscalId);
     }
 
     /**
+     * Lista pagamentos registrados para a nota.
+     *
      * @param notaFiscalId nota fiscal
      * @return pagamentos registrados para a nota
      */
     public List<Pagamento> listarPagamentos(Long notaFiscalId) {
-        return daos.getPagamentoDAO().listarPorNotaFiscal(notaFiscalId);
+        return this.daos.getPagamentoDAO().listarPorNotaFiscal(notaFiscalId);
     }
 
     /**
-     * Lista os cartões do cliente que podem pagar a locação: todos, menos o garantidor (RN34).
+     * Lista os cartões do cliente que podem pagar a locação: todos, menos o garantidor.
      *
      * @param locacaoId locação
      * @return cartões aceitos para o pagamento
      */
     public List<CartaoCredito> listarCartoesParaPagamento(Long locacaoId) {
-        Contrato contrato = buscarContrato(locacaoId);
-        return daos.getCartaoCreditoDAO().listarPorCliente(contrato.getClientePrincipalId()).stream()
+        Contrato contrato = this.buscarContrato(locacaoId);
+        return this.daos.getCartaoCreditoDAO().listarPorCliente(contrato.getClientePrincipalId()).stream()
                 .filter(c -> !Objects.equals(c.getId(), contrato.getCartaoGarantiaId()))
                 .toList();
     }
 
     /**
-     * Registra um pagamento da nota fiscal (RF23, RN34).
+     * Registra um pagamento da nota fiscal.
      * <p>
      * Em dinheiro, o pagamento é confirmado na hora. Em cartão, o valor é cobrado
-     * na operadora (RI03): se aprovado, o pagamento é confirmado; se recusado, o
+     * na operadora: se aprovado, o pagamento é confirmado; se recusado, o
      * problema é registrado no histórico do cliente, a pendência continua e a
-     * recusa é informada (RF24). Quando o saldo zera, a locação é encerrada (RF34).
+     * recusa é informada. Quando o saldo zera, a locação é encerrada.
      *
      * @param locacaoId locação paga
      * @param forma     dinheiro ou cartão de crédito
@@ -143,7 +151,7 @@ public class PagamentoModel extends ModeloBase {
     public ResultadoPagamento registrarPagamento(Long locacaoId, FormaPagamento forma, Long cartaoId, BigDecimal valor) {
         exigir(forma, "a forma de pagamento");
         exigir(valor, "o valor do pagamento");
-        SituacaoFinanceira situacao = consultarSituacaoEmAberto(locacaoId);
+        SituacaoFinanceira situacao = this.consultarSituacaoEmAberto(locacaoId);
         BigDecimal valorPago = valor.setScale(2, RoundingMode.HALF_UP);
         if (valorPago.signum() <= 0) {
             throw new RegraNegocioException("O valor do pagamento deve ser maior que zero.");
@@ -151,19 +159,19 @@ public class PagamentoModel extends ModeloBase {
         if (valorPago.compareTo(situacao.saldo()) > 0) {
             throw new RegraNegocioException("O valor informado é maior que o saldo devedor de " + situacao.saldo() + ".");
         }
-        Contrato contrato = buscarContrato(locacaoId);
-        CartaoCredito cartao = forma == FormaPagamento.CARTAO_CREDITO ? validarCartao(contrato, cartaoId) : null;
+        Contrato contrato = this.buscarContrato(locacaoId);
+        CartaoCredito cartao = forma == FormaPagamento.CARTAO_CREDITO ? this.validarCartao(contrato, cartaoId) : null;
         if (cartao != null) {
-            RespostaOperadora resposta = daos.getOperadoraCartaoDAO()
+            RespostaOperadora resposta = this.daos.getOperadoraCartaoDAO()
                     .cobrar(cartao, valorPago, "Locação " + locacaoId + " - nota " + situacao.nota().getNumero());
             if (!resposta.aprovada()) {
                 String motivo = "Pagamento de " + valorPago + " no cartão " + cartao + " recusado pela operadora: "
                         + resposta.mensagem();
-                emTransacao(() -> {
-                    gravarOcorrenciaPagamento(contrato.getClientePrincipalId(), locacaoId, motivo);
-                    auditar("PAGAMENTO_RECUSADO", "nota_fiscal", situacao.nota().getId(), motivo);
+                this.emTransacao(() -> {
+                    this.gravarOcorrenciaPagamento(contrato.getClientePrincipalId(), locacaoId, motivo);
+                    this.auditar("PAGAMENTO_RECUSADO", "nota_fiscal", situacao.nota().getId(), motivo);
                 });
-                notificarObservadores();
+                this.notificarObservadores();
                 throw new RegraNegocioException(motivo + ". O problema foi registrado no histórico do cliente e a pendência continua.");
             }
         }
@@ -173,39 +181,39 @@ public class PagamentoModel extends ModeloBase {
         pagamento.setCartaoCreditoId(cartao == null ? null : cartao.getId());
         pagamento.setForma(forma);
         pagamento.setValor(valorPago);
-        pagamento.setPagoEm(agora());
+        pagamento.setPagoEm(this.agora());
         pagamento.setStatus(StatusPagamento.CONFIRMADO);
         BigDecimal restante = situacao.saldo().subtract(valorPago);
         boolean quitou = restante.signum() == 0;
-        emTransacao(() -> {
-            daos.getPagamentoDAO().inserir(pagamento);
-            auditar("PAGAMENTO", "nota_fiscal", situacao.nota().getId(), forma + " " + valorPago);
+        this.emTransacao(() -> {
+            this.daos.getPagamentoDAO().inserir(pagamento);
+            this.auditar("PAGAMENTO", "nota_fiscal", situacao.nota().getId(), forma + " " + valorPago);
             if (quitou) {
-                encerrar(situacao.locacao(), contrato);
+                this.encerrar(situacao.locacao(), contrato);
             }
         });
-        notificarObservadores();
+        this.notificarObservadores();
         return new ResultadoPagamento(pagamento, restante, quitou);
     }
 
     /**
      * Encerra uma locação cuja nota já está quitada, por exemplo quando os pontos
-     * cobriram todo o valor e não há pagamento a registrar (RF34).
+     * cobriram o valor integral e não há pagamento a registrar.
      *
      * @param locacaoId locação
      */
     public void encerrarLocacaoQuitada(Long locacaoId) {
-        SituacaoFinanceira situacao = consultarSituacaoEmAberto(locacaoId);
+        SituacaoFinanceira situacao = this.consultarSituacaoEmAberto(locacaoId);
         if (!situacao.quitada()) {
             throw new RegraNegocioException("A locação ainda tem saldo devedor de " + situacao.saldo() + ".");
         }
-        Contrato contrato = buscarContrato(locacaoId);
-        emTransacao(() -> encerrar(situacao.locacao(), contrato));
-        notificarObservadores();
+        Contrato contrato = this.buscarContrato(locacaoId);
+        this.emTransacao(() -> this.encerrar(situacao.locacao(), contrato));
+        this.notificarObservadores();
     }
 
     /**
-     * Registra um problema de pagamento no histórico do cliente (RF24).
+     * Registra um problema de pagamento no histórico do cliente.
      *
      * @param locacaoId locação com pendência
      * @param descricao descrição do problema
@@ -213,39 +221,39 @@ public class PagamentoModel extends ModeloBase {
     public void registrarProblemaPagamento(Long locacaoId, String descricao) {
         String texto = exigirTexto(descricao, "a descrição do problema de pagamento");
         exigir(locacaoId, "a locação");
-        Contrato contrato = buscarContrato(locacaoId);
-        emTransacao(() -> {
-            gravarOcorrenciaPagamento(contrato.getClientePrincipalId(), locacaoId, texto);
-            auditar("PROBLEMA_PAGAMENTO", "locacao", locacaoId, texto);
+        Contrato contrato = this.buscarContrato(locacaoId);
+        this.emTransacao(() -> {
+            this.gravarOcorrenciaPagamento(contrato.getClientePrincipalId(), locacaoId, texto);
+            this.auditar("PROBLEMA_PAGAMENTO", "locacao", locacaoId, texto);
         });
-        notificarObservadores();
+        this.notificarObservadores();
     }
 
     /**
-     * Encerra a locação quitada (RF34): libera a pré-autorização do cartão
-     * garantidor e lança os pontos de fidelidade (RN20). O contrato continua assinado.
+     * Encerra a locação quitada: libera a pré-autorização do cartão
+     * garantidor e lança os pontos de fidelidade. O contrato continua assinado.
      *
      * @param locacao  locação quitada
      * @param contrato contrato da locação
      */
     private void encerrar(Locacao locacao, Contrato contrato) {
         locacao.setStatus(StatusLocacao.ENCERRADA);
-        daos.getLocacaoDAO().atualizar(locacao);
+        this.daos.getLocacaoDAO().atualizar(locacao);
         StringBuilder detalhe = new StringBuilder("Locação quitada e encerrada");
-        for (PreAutorizacaoCredito pre : daos.getPreAutorizacaoCreditoDAO().listarPorContrato(contrato.getId())) {
+        for (PreAutorizacaoCredito pre : this.daos.getPreAutorizacaoCreditoDAO().listarPorContrato(contrato.getId())) {
             if (pre.getStatus() != StatusPreAutorizacao.AUTORIZADA) {
                 continue;
             }
-            if (daos.getOperadoraCartaoDAO().cancelarPreAutorizacao(pre.getCodigoReferencia())) {
+            if (this.daos.getOperadoraCartaoDAO().cancelarPreAutorizacao(pre.getCodigoReferencia())) {
                 pre.setStatus(StatusPreAutorizacao.CANCELADA);
-                daos.getPreAutorizacaoCreditoDAO().atualizar(pre);
+                this.daos.getPreAutorizacaoCreditoDAO().atualizar(pre);
                 detalhe.append("; pré-autorização ").append(pre.getCodigoReferencia()).append(" liberada");
             } else {
                 detalhe.append("; operadora não confirmou a liberação da pré-autorização ").append(pre.getCodigoReferencia());
             }
         }
-        fidelidade.registrarPontosDaLocacao(locacao.getId());
-        auditar("ENCERRAMENTO_LOCACAO", "locacao", locacao.getId(), detalhe.toString());
+        this.fidelidade.registrarPontosDaLocacao(locacao.getId());
+        this.auditar("ENCERRAMENTO_LOCACAO", "locacao", locacao.getId(), detalhe.toString());
     }
 
     /**
@@ -255,7 +263,7 @@ public class PagamentoModel extends ModeloBase {
      * @return situação financeira
      */
     private SituacaoFinanceira consultarSituacaoEmAberto(Long locacaoId) {
-        SituacaoFinanceira situacao = consultarSituacao(locacaoId);
+        SituacaoFinanceira situacao = this.consultarSituacao(locacaoId);
         if (situacao.locacao().getStatus() != StatusLocacao.EM_ANDAMENTO || situacao.locacao().getDevolucaoReal() == null) {
             throw new RegraNegocioException("A locação não está aguardando pagamento.");
         }
@@ -266,7 +274,7 @@ public class PagamentoModel extends ModeloBase {
     }
 
     /**
-     * Confirma que o cartão é do cliente e não é o garantidor da locação (RN34).
+     * Confirma que o cartão é do cliente e não é o garantidor da locação.
      *
      * @param contrato contrato da locação
      * @param cartaoId cartão escolhido
@@ -274,7 +282,7 @@ public class PagamentoModel extends ModeloBase {
      */
     private CartaoCredito validarCartao(Contrato contrato, Long cartaoId) {
         exigir(cartaoId, "o cartão de crédito");
-        CartaoCredito cartao = daos.getCartaoCreditoDAO().buscarPorId(cartaoId)
+        CartaoCredito cartao = this.daos.getCartaoCreditoDAO().buscarPorId(cartaoId)
                 .orElseThrow(() -> new RegraNegocioException("Cartão não encontrado."));
         if (!Objects.equals(cartao.getClienteId(), contrato.getClientePrincipalId())) {
             throw new RegraNegocioException("O cartão informado não pertence ao cliente da locação.");
@@ -298,25 +306,29 @@ public class PagamentoModel extends ModeloBase {
         ocorrencia.setLocacaoId(locacaoId);
         ocorrencia.setTipo(TipoOcorrencia.PAGAMENTO);
         ocorrencia.setDescricao(descricao.length() > 1000 ? descricao.substring(0, 1000) : descricao);
-        ocorrencia.setDataHora(agora());
-        daos.getOcorrenciaClienteDAO().inserir(ocorrencia);
+        ocorrencia.setDataHora(this.agora());
+        this.daos.getOcorrenciaClienteDAO().inserir(ocorrencia);
     }
 
     /**
+     * Busca nota fiscal da locação.
+     *
      * @param locacaoId locação
      * @return nota fiscal da locação
      */
     private NotaFiscal buscarNota(Long locacaoId) {
-        return daos.getNotaFiscalDAO().buscarPorLocacao(locacaoId)
+        return this.daos.getNotaFiscalDAO().buscarPorLocacao(locacaoId)
                 .orElseThrow(() -> new RegraNegocioException("A locação ainda não tem nota fiscal: registre a devolução primeiro."));
     }
 
     /**
+     * Busca contrato da locação.
+     *
      * @param locacaoId locação
      * @return contrato da locação
      */
     private Contrato buscarContrato(Long locacaoId) {
-        return daos.getContratoDAO().buscarPorLocacao(locacaoId)
+        return this.daos.getContratoDAO().buscarPorLocacao(locacaoId)
                 .orElseThrow(() -> new RegraNegocioException("Contrato da locação não encontrado."));
     }
 }

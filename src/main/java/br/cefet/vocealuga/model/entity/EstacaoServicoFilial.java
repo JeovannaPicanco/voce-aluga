@@ -15,13 +15,17 @@ public class EstacaoServicoFilial {
     private Long filialId;
 
     /**
+     * Obtém o valor de {@link #estacaoServicoId}.
+     *
      * @return estação prestadora
      */
     public Long getEstacaoServicoId() {
-        return estacaoServicoId;
+        return this.estacaoServicoId;
     }
 
     /**
+     * Define o valor de {@link #estacaoServicoId}.
+     *
      * @param estacaoServicoId estação prestadora
      */
     public void setEstacaoServicoId(Long estacaoServicoId) {
@@ -29,13 +33,17 @@ public class EstacaoServicoFilial {
     }
 
     /**
+     * Obtém o valor de {@link #filialId}.
+     *
      * @return filial atendida
      */
     public Long getFilialId() {
-        return filialId;
+        return this.filialId;
     }
 
     /**
+     * Define o valor de {@link #filialId}.
+     *
      * @param filialId filial atendida
      */
     public void setFilialId(Long filialId) {
@@ -50,16 +58,16 @@ public class EstacaoServicoFilial {
         if (!(o instanceof EstacaoServicoFilial outro)) {
             return false;
         }
-        return Objects.equals(estacaoServicoId, outro.estacaoServicoId) && Objects.equals(filialId, outro.filialId);
+        return Objects.equals(this.estacaoServicoId, outro.estacaoServicoId) && Objects.equals(this.filialId, outro.filialId);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(estacaoServicoId, filialId);
+        return Objects.hash(this.estacaoServicoId, this.filialId);
     }
 
     @Override
     public String toString() {
-        return "EstacaoServicoFilial[" + estacaoServicoId + ", " + filialId + "]";
+        return "EstacaoServicoFilial[" + this.estacaoServicoId + ", " + this.filialId + "]";
     }
 }

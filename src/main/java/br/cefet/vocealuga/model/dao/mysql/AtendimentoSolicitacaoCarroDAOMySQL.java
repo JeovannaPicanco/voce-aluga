@@ -17,28 +17,28 @@ public class AtendimentoSolicitacaoCarroDAOMySQL extends DAOMySQL implements Ate
 
     @Override
     public void inserir(AtendimentoSolicitacaoCarro atendimentoSolicitacaoCarro) {
-        executar("INSERT INTO atendimento_solicitacao_carro (solicitacao_carro_id, transferencia_carro_id) VALUES (?, ?)",
+        this.executar("INSERT INTO atendimento_solicitacao_carro (solicitacao_carro_id, transferencia_carro_id) VALUES (?, ?)",
                 atendimentoSolicitacaoCarro.getSolicitacaoCarroId(), atendimentoSolicitacaoCarro.getTransferenciaCarroId());
     }
 
     @Override
     public Optional<AtendimentoSolicitacaoCarro> buscar(Long solicitacaoCarroId, Long transferenciaCarroId) {
-        return consultarUm(SELECT + " WHERE solicitacao_carro_id = ? AND transferencia_carro_id = ?", this::mapear, solicitacaoCarroId, transferenciaCarroId);
+        return this.consultarUm(SELECT + " WHERE solicitacao_carro_id = ? AND transferencia_carro_id = ?", this::mapear, solicitacaoCarroId, transferenciaCarroId);
     }
 
     @Override
     public List<AtendimentoSolicitacaoCarro> listarTodos() {
-        return consultar(SELECT, this::mapear);
+        return this.consultar(SELECT, this::mapear);
     }
 
     @Override
     public List<AtendimentoSolicitacaoCarro> listarPorSolicitacaoCarroId(Long solicitacaoCarroId) {
-        return consultar(SELECT + " WHERE solicitacao_carro_id = ?", this::mapear, solicitacaoCarroId);
+        return this.consultar(SELECT + " WHERE solicitacao_carro_id = ?", this::mapear, solicitacaoCarroId);
     }
 
     @Override
     public void excluir(Long solicitacaoCarroId, Long transferenciaCarroId) {
-        executar("DELETE FROM atendimento_solicitacao_carro WHERE solicitacao_carro_id = ? AND transferencia_carro_id = ?", solicitacaoCarroId, transferenciaCarroId);
+        this.executar("DELETE FROM atendimento_solicitacao_carro WHERE solicitacao_carro_id = ? AND transferencia_carro_id = ?", solicitacaoCarroId, transferenciaCarroId);
     }
 
     /**

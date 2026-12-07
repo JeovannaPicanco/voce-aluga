@@ -23,19 +23,18 @@ import java.util.Objects;
 
 /**
  * Reservas: aceitação, aprovação, rejeição, cancelamento e capacidade das filiais.
- * <p>
- * Implementa o diagrama de atividades 02 (Aceitação de Reserva) e os requisitos
- * RF01, RF10, RF12 e RF38, com as regras RN01, RN15 e RN16.
  */
 public class ReservaModel extends ModeloBase {
 
-    /** Código do grupo usado quando o cliente não informa grupo nem modelo (RN01). */
+    /** Código do grupo usado quando o cliente não informa grupo nem modelo. */
     static final String GRUPO_PADRAO = "A";
 
     /** Formato do dia usado nas mensagens. */
     private static final DateTimeFormatter FORMATO_DIA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     /**
+     * Cria o Model com a fábrica de DAOs, o relógio e a sessão informados.
+     *
      * @param daos    fábrica de DAOs
      * @param relogio relógio de referência
      * @param sessao  sessão do usuário autenticado
@@ -45,11 +44,11 @@ public class ReservaModel extends ModeloBase {
     }
 
     /**
-     * Registra um pedido de reserva seguindo o diagrama 02 (RF01, RF10).
+     * Registra um pedido de reserva.
      * <p>
-     * Verifica, nesta ordem: cadastro do cliente, lista negra (RN15), posse de outro
-     * carro no período (RN16), validade do período, grupo ou modelo (RN01) e
-     * capacidade da filial de retirada no dia (RF38). A reserva aceita fica
+     * Verifica, nesta ordem: cadastro do cliente, lista negra, posse de outro
+     * carro no período, validade do período, grupo ou modelo e
+     * capacidade da filial de retirada no dia. A reserva aceita fica
      * pendente de aprovação e alocação. Reservas futuras em períodos distintos do
      * mesmo cliente são permitidas.
      *
@@ -58,22 +57,22 @@ public class ReservaModel extends ModeloBase {
      */
     public Reserva registrar(Reserva dados) {
         Long clienteId = exigir(dados.getClienteId(), "o cliente");
-        if (daos.getClienteDAO().buscarPorId(clienteId).isEmpty()) {
+        if (this.daos.getClienteDAO().buscarPorId(clienteId).isEmpty()) {
             throw new RegraNegocioException("Cliente não cadastrado. Faça o cadastro prévio do cliente antes de reservar.");
         }
-        if (daos.getListaNegraDAO().buscarAtivaPorCliente(clienteId).isPresent()) {
+        if (this.daos.getListaNegraDAO().buscarAtivaPorCliente(clienteId).isPresent()) {
             throw new RegraNegocioException("Reserva rejeitada: o cliente consta na lista negra.");
         }
         LocalDateTime retirada = exigir(dados.getRetiradaPrevista(), "a data e hora de retirada");
         LocalDateTime devolucao = exigir(dados.getDevolucaoPrevista(), "a data e hora de devolução");
-        if (daos.getLocacaoDAO().existeLocacaoDoClienteNoPeriodo(clienteId, retirada, devolucao)) {
+        if (this.daos.getLocacaoDAO().existeLocacaoDoClienteNoPeriodo(clienteId, retirada, devolucao)) {
             throw new RegraNegocioException("Reserva rejeitada: o cliente já possui carro alugado no período.");
         }
-        validarPeriodo(retirada, devolucao);
-        buscarFilialAtiva(exigir(dados.getFilialRetiradaId(), "a filial de retirada"));
-        buscarFilialAtiva(exigir(dados.getFilialDevolucaoPrevistaId(), "a filial de devolução prevista"));
-        GrupoCarro grupo = definirGrupo(dados.getGrupoCarroId(), dados.getModeloCarroId());
-        CapacidadeFilial capacidade = consultarCapacidade(dados.getFilialRetiradaId(), grupo.getId(), retirada.toLocalDate());
+        this.validarPeriodo(retirada, devolucao);
+        this.buscarFilialAtiva(exigir(dados.getFilialRetiradaId(), "a filial de retirada"));
+        this.buscarFilialAtiva(exigir(dados.getFilialDevolucaoPrevistaId(), "a filial de devolução prevista"));
+        GrupoCarro grupo = this.definirGrupo(dados.getGrupoCarroId(), dados.getModeloCarroId());
+        CapacidadeFilial capacidade = this.consultarCapacidade(dados.getFilialRetiradaId(), grupo.getId(), retirada.toLocalDate());
         if (!capacidade.temVaga()) {
             throw new RegraNegocioException("Reserva rejeitada: capacidade da filial para o grupo " + grupo.getCodigo()
                     + " excedida no dia " + retirada.toLocalDate().format(FORMATO_DIA) + ".");
@@ -88,18 +87,18 @@ public class ReservaModel extends ModeloBase {
         reserva.setDevolucaoPrevista(devolucao);
         reserva.setGarantidaCartao(Boolean.TRUE.equals(dados.getGarantidaCartao()));
         reserva.setStatus(StatusReserva.PENDENTE);
-        reserva.setCriadaEm(agora());
-        emTransacao(() -> {
-            daos.getReservaDAO().inserir(reserva);
-            auditar("REGISTRO_RESERVA", "reserva", reserva.getId(),
+        reserva.setCriadaEm(this.agora());
+        this.emTransacao(() -> {
+            this.daos.getReservaDAO().inserir(reserva);
+            this.auditar("REGISTRO_RESERVA", "reserva", reserva.getId(),
                     "Cliente " + clienteId + ", grupo " + grupo.getCodigo() + ", pendente de alocação");
         });
-        notificarObservadores();
+        this.notificarObservadores();
         return reserva;
     }
 
     /**
-     * Consulta a capacidade de um grupo na filial em um dia (RF38).
+     * Consulta a capacidade de um grupo na filial em um dia.
      * <p>
      * Disponível = cota do grupo na filial menos as reservas não canceladas do grupo
      * e as locações programadas ou em andamento de carros do grupo retirados na
@@ -114,51 +113,51 @@ public class ReservaModel extends ModeloBase {
         exigir(filialId, "a filial");
         exigir(grupoId, "o grupo");
         exigir(dia, "o dia");
-        int cota = daos.getFilialGrupoCotaDAO().buscar(filialId, grupoId)
+        int cota = this.daos.getFilialGrupoCotaDAO().buscar(filialId, grupoId)
                 .map(c -> c.getCota() == null ? 0 : c.getCota())
                 .orElse(0);
         LocalDateTime inicio = dia.atStartOfDay();
         LocalDateTime fim = dia.plusDays(1).atStartOfDay();
-        int reservas = daos.getReservaDAO().contarOcupandoCapacidadeNoPeriodo(filialId, grupoId, inicio, fim);
-        int locacoes = daos.getLocacaoDAO().contarOcupandoCapacidadeNoPeriodo(filialId, grupoId, inicio, fim);
+        int reservas = this.daos.getReservaDAO().contarOcupandoCapacidadeNoPeriodo(filialId, grupoId, inicio, fim);
+        int locacoes = this.daos.getLocacaoDAO().contarOcupandoCapacidadeNoPeriodo(filialId, grupoId, inicio, fim);
         return new CapacidadeFilial(cota, reservas, locacoes, Math.max(0, cota - reservas - locacoes));
     }
 
     /**
-     * Aprova uma reserva pendente (RF12), verificando novamente a lista negra (RN15).
+     * Aprova uma reserva pendente, verificando novamente a lista negra.
      *
      * @param reservaId reserva a aprovar
      */
     public void aprovar(Long reservaId) {
-        Reserva reserva = buscar(reservaId);
+        Reserva reserva = this.buscar(reservaId);
         exigirStatus(reserva, StatusReserva.PENDENTE, "aprovadas");
-        if (daos.getListaNegraDAO().buscarAtivaPorCliente(reserva.getClienteId()).isPresent()) {
+        if (this.daos.getListaNegraDAO().buscarAtivaPorCliente(reserva.getClienteId()).isPresent()) {
             throw new RegraNegocioException("Não é possível aprovar: o cliente consta na lista negra.");
         }
         reserva.setStatus(StatusReserva.CONFIRMADA);
-        emTransacao(() -> {
-            daos.getReservaDAO().atualizar(reserva);
-            auditar("APROVACAO_RESERVA", "reserva", reserva.getId(), null);
+        this.emTransacao(() -> {
+            this.daos.getReservaDAO().atualizar(reserva);
+            this.auditar("APROVACAO_RESERVA", "reserva", reserva.getId(), null);
         });
-        notificarObservadores();
+        this.notificarObservadores();
     }
 
     /**
-     * Rejeita uma reserva pendente (RF12). O motivo fica registrado na auditoria (RNF13).
+     * Rejeita uma reserva pendente. O motivo fica registrado na auditoria.
      *
      * @param reservaId reserva a rejeitar
      * @param motivo    justificativa obrigatória
      */
     public void rejeitar(Long reservaId, String motivo) {
         String justificativa = exigirTexto(motivo, "o motivo da rejeição");
-        Reserva reserva = buscar(reservaId);
+        Reserva reserva = this.buscar(reservaId);
         exigirStatus(reserva, StatusReserva.PENDENTE, "rejeitadas");
         reserva.setStatus(StatusReserva.CANCELADA);
-        emTransacao(() -> {
-            daos.getReservaDAO().atualizar(reserva);
-            auditar("REJEICAO_RESERVA", "reserva", reserva.getId(), justificativa);
+        this.emTransacao(() -> {
+            this.daos.getReservaDAO().atualizar(reserva);
+            this.auditar("REJEICAO_RESERVA", "reserva", reserva.getId(), justificativa);
         });
-        notificarObservadores();
+        this.notificarObservadores();
     }
 
     /**
@@ -172,87 +171,103 @@ public class ReservaModel extends ModeloBase {
      * @param motivo    justificativa, opcional
      */
     public void cancelar(Long reservaId, String motivo) {
-        Reserva reserva = buscar(reservaId);
+        Reserva reserva = this.buscar(reservaId);
         StatusReserva anterior = reserva.getStatus();
         if (anterior != StatusReserva.PENDENTE && anterior != StatusReserva.CONFIRMADA && anterior != StatusReserva.ALOCADA) {
             throw new RegraNegocioException("Somente reservas pendentes, confirmadas ou alocadas podem ser canceladas.");
         }
         reserva.setStatus(StatusReserva.CANCELADA);
-        emTransacao(() -> {
-            daos.getReservaDAO().atualizar(reserva);
+        this.emTransacao(() -> {
+            this.daos.getReservaDAO().atualizar(reserva);
             if (anterior == StatusReserva.ALOCADA) {
-                liberarAlocacao(reserva);
+                this.liberarAlocacao(reserva);
             }
-            auditar("CANCELAMENTO_RESERVA", "reserva", reserva.getId(),
+            this.auditar("CANCELAMENTO_RESERVA", "reserva", reserva.getId(),
                     "Status anterior: " + anterior.name() + (motivo == null || motivo.isBlank() ? "" : ". Motivo: " + motivo.trim()));
         });
-        notificarObservadores();
+        this.notificarObservadores();
     }
 
     /**
+     * Busca a reserva.
+     *
      * @param reservaId identificador da reserva
      * @return a reserva
      */
     public Reserva buscar(Long reservaId) {
         exigir(reservaId, "a reserva");
-        return daos.getReservaDAO().buscarPorId(reservaId)
+        return this.daos.getReservaDAO().buscarPorId(reservaId)
                 .orElseThrow(() -> new RegraNegocioException("Reserva não encontrada."));
     }
 
     /**
+     * Lista reservas no estado, ordenadas pela retirada prevista.
+     *
      * @param status estado procurado; nulo lista todas
      * @return reservas no estado, ordenadas pela retirada prevista
      */
     public List<Reserva> listarPorStatus(StatusReserva status) {
-        return status == null ? listarTodas() : daos.getReservaDAO().listarPorStatus(status);
+        return status == null ? this.listarTodas() : this.daos.getReservaDAO().listarPorStatus(status);
     }
 
     /**
+     * Lista reservas do cliente.
+     *
      * @param clienteId cliente
      * @return reservas do cliente
      */
     public List<Reserva> listarPorCliente(Long clienteId) {
-        return daos.getReservaDAO().listarPorCliente(clienteId);
+        return this.daos.getReservaDAO().listarPorCliente(clienteId);
     }
 
     /**
+     * Lista todas as reservas, ordenadas pela retirada prevista.
+     *
      * @return todas as reservas, ordenadas pela retirada prevista
      */
     public List<Reserva> listarTodas() {
-        return daos.getReservaDAO().listarTodos().stream()
+        return this.daos.getReservaDAO().listarTodos().stream()
                 .sorted(Comparator.comparing(Reserva::getRetiradaPrevista))
                 .toList();
     }
 
     /**
+     * Lista clientes cadastrados.
+     *
      * @return clientes cadastrados
      */
     public List<Cliente> listarClientes() {
-        return daos.getClienteDAO().listarTodos();
+        return this.daos.getClienteDAO().listarTodos();
     }
 
     /**
+     * Lista filiais ativas.
+     *
      * @return filiais ativas
      */
     public List<Filial> listarFiliais() {
-        return daos.getFilialDAO().listarTodos().stream()
+        return this.daos.getFilialDAO().listarTodos().stream()
                 .filter(f -> !Boolean.FALSE.equals(f.getAtiva()))
                 .toList();
     }
 
     /**
+     * Lista grupos de carros pela ordem de upgrade.
+     *
      * @return grupos de carros pela ordem de upgrade
      */
     public List<GrupoCarro> listarGrupos() {
-        return daos.getGrupoCarroDAO().listarPorOrdemUpgrade();
+        return this.daos.getGrupoCarroDAO().listarPorOrdemUpgrade();
     }
 
     /**
+     * Lista modelos do grupo.
+     *
      * @param grupoId grupo; nulo lista todos os modelos
      * @return modelos do grupo
      */
     public List<ModeloCarro> listarModelos(Long grupoId) {
-        return grupoId == null ? daos.getModeloCarroDAO().listarTodos() : daos.getModeloCarroDAO().listarPorGrupo(grupoId);
+        return grupoId == null ? this.daos.getModeloCarroDAO().listarTodos() : this.daos.getModeloCarroDAO().listarPorGrupo(grupoId);
     }
 
     /**
@@ -265,17 +280,19 @@ public class ReservaModel extends ModeloBase {
         if (!devolucao.isAfter(retirada)) {
             throw new RegraNegocioException("Período inválido: a devolução deve ser posterior à retirada.");
         }
-        if (retirada.isBefore(agora())) {
+        if (retirada.isBefore(this.agora())) {
             throw new RegraNegocioException("Período inválido: a retirada não pode ser no passado.");
         }
     }
 
     /**
+     * Busca a filial, se existir e estiver ativa.
+     *
      * @param filialId filial
      * @return a filial, se existir e estiver ativa
      */
     private Filial buscarFilialAtiva(Long filialId) {
-        Filial filial = daos.getFilialDAO().buscarPorId(filialId)
+        Filial filial = this.daos.getFilialDAO().buscarPorId(filialId)
                 .orElseThrow(() -> new RegraNegocioException("Filial não encontrada."));
         if (Boolean.FALSE.equals(filial.getAtiva())) {
             throw new RegraNegocioException("A filial " + filial.getNome() + " não está ativa.");
@@ -284,7 +301,7 @@ public class ReservaModel extends ModeloBase {
     }
 
     /**
-     * Define o grupo da reserva (RN01): o do modelo, se informado; o grupo informado;
+     * Define o grupo da reserva: o do modelo, se informado; o grupo informado;
      * ou o grupo A quando nenhum dos dois foi informado.
      *
      * @param grupoId  grupo informado, opcional
@@ -293,7 +310,7 @@ public class ReservaModel extends ModeloBase {
      */
     private GrupoCarro definirGrupo(Long grupoId, Long modeloId) {
         if (modeloId != null) {
-            ModeloCarro modelo = daos.getModeloCarroDAO().buscarPorId(modeloId)
+            ModeloCarro modelo = this.daos.getModeloCarroDAO().buscarPorId(modeloId)
                     .orElseThrow(() -> new RegraNegocioException("Modelo não encontrado."));
             if (grupoId != null && !Objects.equals(grupoId, modelo.getGrupoCarroId())) {
                 throw new RegraNegocioException("O modelo " + modelo.getNome() + " não pertence ao grupo informado.");
@@ -301,14 +318,16 @@ public class ReservaModel extends ModeloBase {
             grupoId = modelo.getGrupoCarroId();
         }
         if (grupoId != null) {
-            return daos.getGrupoCarroDAO().buscarPorId(grupoId)
+            return this.daos.getGrupoCarroDAO().buscarPorId(grupoId)
                     .orElseThrow(() -> new RegraNegocioException("Grupo de carros não encontrado."));
         }
-        return daos.getGrupoCarroDAO().buscarPorCodigo(GRUPO_PADRAO)
+        return this.daos.getGrupoCarroDAO().buscarPorCodigo(GRUPO_PADRAO)
                 .orElseThrow(() -> new RegraNegocioException("Grupo padrão A não cadastrado."));
     }
 
     /**
+     * Exige que a reserva esteja no estado esperado.
+     *
      * @param reserva  reserva verificada
      * @param esperado estado exigido
      * @param acao     ação no particípio plural, usada na mensagem
@@ -327,16 +346,16 @@ public class ReservaModel extends ModeloBase {
      * @param reserva reserva cancelada
      */
     private void liberarAlocacao(Reserva reserva) {
-        daos.getAlocacaoReservaDAO().buscarAtivaPorReserva(reserva.getId()).ifPresent(alocacao -> {
+        this.daos.getAlocacaoReservaDAO().buscarAtivaPorReserva(reserva.getId()).ifPresent(alocacao -> {
             alocacao.setStatus(StatusAlocacao.CANCELADA);
-            daos.getAlocacaoReservaDAO().atualizar(alocacao);
-            liberarCarro(alocacao, reserva.getId());
+            this.daos.getAlocacaoReservaDAO().atualizar(alocacao);
+            this.liberarCarro(alocacao, reserva.getId());
         });
-        daos.getLocacaoDAO().buscarPorReserva(reserva.getId())
+        this.daos.getLocacaoDAO().buscarPorReserva(reserva.getId())
                 .filter(locacao -> locacao.getStatus() == StatusLocacao.PROGRAMADA)
                 .ifPresent(locacao -> {
                     locacao.setStatus(StatusLocacao.CANCELADA);
-                    daos.getLocacaoDAO().atualizar(locacao);
+                    this.daos.getLocacaoDAO().atualizar(locacao);
                 });
     }
 
@@ -348,12 +367,12 @@ public class ReservaModel extends ModeloBase {
      * @param reservaId reserva cancelada
      */
     private void liberarCarro(AlocacaoReserva alocacao, Long reservaId) {
-        Carro carro = daos.getCarroDAO().buscarPorId(alocacao.getCarroId()).orElse(null);
+        Carro carro = this.daos.getCarroDAO().buscarPorId(alocacao.getCarroId()).orElse(null);
         if (carro == null || carro.getStatus() != StatusCarro.RESERVADO
-                || daos.getAlocacaoReservaDAO().existeOutraAtivaDoCarro(carro.getId(), reservaId)) {
+                || this.daos.getAlocacaoReservaDAO().existeOutraAtivaDoCarro(carro.getId(), reservaId)) {
             return;
         }
         carro.setStatus(carro.getOrigem() == OrigemCarro.CONCORRENTE ? StatusCarro.INDISPONIVEL : StatusCarro.DISPONIVEL);
-        daos.getCarroDAO().atualizar(carro);
+        this.daos.getCarroDAO().atualizar(carro);
     }
 }

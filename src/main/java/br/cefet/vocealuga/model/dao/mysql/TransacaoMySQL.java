@@ -14,7 +14,7 @@ public class TransacaoMySQL implements Transacao {
 
     @Override
     public void executar(Runnable operacao) {
-        executarComResultado(() -> {
+        this.executarComResultado(() -> {
             operacao.run();
             return null;
         });

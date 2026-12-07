@@ -16,7 +16,9 @@ public class RelatorioRotina {
     private final List<String> linhas = new ArrayList<>();
 
     /**
-     * @param titulo nome da rotina executada
+     * Cria o relatório de uma rotina com o título informado.
+     *
+     * @param titulo {@link #titulo}
      */
     public RelatorioRotina(String titulo) {
         this.titulo = titulo;
@@ -28,32 +30,38 @@ public class RelatorioRotina {
      * @param linha texto descrevendo uma ação ou situação encontrada
      */
     public void adicionar(String linha) {
-        linhas.add(linha);
+        this.linhas.add(linha);
     }
 
     /**
+     * Obtém o valor de {@link #titulo}.
+     *
      * @return nome da rotina executada
      */
     public String getTitulo() {
-        return titulo;
+        return this.titulo;
     }
 
     /**
+     * Obtém o valor de {@link #linhas}.
+     *
      * @return linhas do relatório, na ordem em que foram registradas
      */
     public List<String> getLinhas() {
-        return Collections.unmodifiableList(linhas);
+        return Collections.unmodifiableList(this.linhas);
     }
 
     /**
+     * Obtém relatório em texto corrido, com o título na primeira linha.
+     *
      * @return relatório em texto corrido, com o título na primeira linha
      */
     public String formatar() {
-        StringBuilder texto = new StringBuilder(titulo).append('\n');
-        if (linhas.isEmpty()) {
+        StringBuilder texto = new StringBuilder(this.titulo).append('\n');
+        if (this.linhas.isEmpty()) {
             texto.append("Nenhuma ação necessária.");
         }
-        for (String linha : linhas) {
+        for (String linha : this.linhas) {
             texto.append("- ").append(linha).append('\n');
         }
         return texto.toString();

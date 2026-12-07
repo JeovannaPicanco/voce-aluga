@@ -17,7 +17,7 @@ public class GrupoCarroDAOMySQL extends DAOMySQL implements GrupoCarroDAO {
 
     @Override
     public Long inserir(GrupoCarro grupoCarro) {
-        Long id = inserirRetornandoId("INSERT INTO grupo_carro (codigo, ordem_upgrade, descricao, tarifa_diaria, tarifa_hora) VALUES (?, ?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO grupo_carro (codigo, ordem_upgrade, descricao, tarifa_diaria, tarifa_hora) VALUES (?, ?, ?, ?, ?)",
                 grupoCarro.getCodigo(),
                 grupoCarro.getOrdemUpgrade(),
                 grupoCarro.getDescricao(),
@@ -29,7 +29,7 @@ public class GrupoCarroDAOMySQL extends DAOMySQL implements GrupoCarroDAO {
 
     @Override
     public void atualizar(GrupoCarro grupoCarro) {
-        executar("UPDATE grupo_carro SET codigo = ?, ordem_upgrade = ?, descricao = ?, tarifa_diaria = ?, tarifa_hora = ? WHERE id = ?",
+        this.executar("UPDATE grupo_carro SET codigo = ?, ordem_upgrade = ?, descricao = ?, tarifa_diaria = ?, tarifa_hora = ? WHERE id = ?",
                 grupoCarro.getCodigo(),
                 grupoCarro.getOrdemUpgrade(),
                 grupoCarro.getDescricao(),
@@ -40,27 +40,27 @@ public class GrupoCarroDAOMySQL extends DAOMySQL implements GrupoCarroDAO {
 
     @Override
     public Optional<GrupoCarro> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<GrupoCarro> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM grupo_carro WHERE id = ?", id);
+        this.executar("DELETE FROM grupo_carro WHERE id = ?", id);
     }
 
     @Override
     public Optional<GrupoCarro> buscarPorCodigo(String codigo) {
-        return consultarUm(SELECT + " WHERE codigo = ?", this::mapear, codigo);
+        return this.consultarUm(SELECT + " WHERE codigo = ?", this::mapear, codigo);
     }
 
     @Override
     public List<GrupoCarro> listarPorOrdemUpgrade() {
-        return consultar(SELECT + " ORDER BY ordem_upgrade", this::mapear);
+        return this.consultar(SELECT + " ORDER BY ordem_upgrade", this::mapear);
     }
 
     /**

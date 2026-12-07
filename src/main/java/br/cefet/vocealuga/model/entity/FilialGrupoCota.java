@@ -17,13 +17,17 @@ public class FilialGrupoCota {
     private Integer cota;
 
     /**
+     * Obtém o valor de {@link #filialId}.
+     *
      * @return filial da cota
      */
     public Long getFilialId() {
-        return filialId;
+        return this.filialId;
     }
 
     /**
+     * Define o valor de {@link #filialId}.
+     *
      * @param filialId filial da cota
      */
     public void setFilialId(Long filialId) {
@@ -31,13 +35,17 @@ public class FilialGrupoCota {
     }
 
     /**
+     * Obtém o valor de {@link #grupoCarroId}.
+     *
      * @return grupo da cota
      */
     public Long getGrupoCarroId() {
-        return grupoCarroId;
+        return this.grupoCarroId;
     }
 
     /**
+     * Define o valor de {@link #grupoCarroId}.
+     *
      * @param grupoCarroId grupo da cota
      */
     public void setGrupoCarroId(Long grupoCarroId) {
@@ -45,13 +53,17 @@ public class FilialGrupoCota {
     }
 
     /**
+     * Obtém o valor de {@link #cota}.
+     *
      * @return quantidade alvo definida pela empresa
      */
     public Integer getCota() {
-        return cota;
+        return this.cota;
     }
 
     /**
+     * Define o valor de {@link #cota}.
+     *
      * @param cota quantidade alvo definida pela empresa
      */
     public void setCota(Integer cota) {
@@ -66,16 +78,16 @@ public class FilialGrupoCota {
         if (!(o instanceof FilialGrupoCota outro)) {
             return false;
         }
-        return Objects.equals(filialId, outro.filialId) && Objects.equals(grupoCarroId, outro.grupoCarroId);
+        return Objects.equals(this.filialId, outro.filialId) && Objects.equals(this.grupoCarroId, outro.grupoCarroId);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(filialId, grupoCarroId);
+        return Objects.hash(this.filialId, this.grupoCarroId);
     }
 
     @Override
     public String toString() {
-        return "FilialGrupoCota[" + filialId + ", " + grupoCarroId + "]";
+        return "FilialGrupoCota[" + this.filialId + ", " + this.grupoCarroId + "]";
     }
 }

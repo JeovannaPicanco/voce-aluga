@@ -35,13 +35,10 @@ import java.util.Objects;
 /**
  * Alocação diária de carros para as reservas confirmadas e as decisões do gerente
  * quando não há carro (regras extremas).
- * <p>
- * Implementa o diagrama de atividades 03 (Alocação Diária de Carros para Reservas)
- * e os requisitos RF03, RF13, RF14, RF15, RF16, RF17 e RF29, com as regras RN02 a RN09.
  */
 public class AlocacaoModel extends ModeloBase {
 
-    /** Horas entre a devolução prevista e o novo início de uma revisão adiada (RN07). */
+    /** Horas entre a devolução prevista e o novo início de uma revisão adiada. */
     private static final long FOLGA_REVISAO_ADIADA_HORAS = 1;
 
     /** Formato do dia usado no relatório. */
@@ -50,6 +47,8 @@ public class AlocacaoModel extends ModeloBase {
     private static final DateTimeFormatter FORMATO_DATA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     /**
+     * Cria o Model com a fábrica de DAOs, o relógio e a sessão informados.
+     *
      * @param daos    fábrica de DAOs
      * @param relogio relógio de referência
      * @param sessao  sessão do usuário autenticado
@@ -60,14 +59,14 @@ public class AlocacaoModel extends ModeloBase {
 
     /**
      * Executa a rotina de fim de dia que aloca carros às reservas confirmadas com
-     * retirada na data informada (RF03, diagrama 03).
+     * retirada na data informada.
      * <p>
-     * Clientes do programa de fidelidade têm prioridade (RF29, RN04); em seguida vale
+     * Clientes do programa de fidelidade têm prioridade; em seguida vale
      * o horário de retirada. Para cada reserva são tentadas, nesta ordem: carro do
-     * modelo ou grupo solicitado fora da parcela de locação imediata (RN02, RN03),
-     * upgrade gratuito (RN05, RF13), carro da parcela de locação imediata, upgrade em
-     * cascata (RF14), downgrade (RN06, RF15), carro de outra filial (RN08, RF16) e
-     * carro com revisão adiável dentro da tolerância (RN07, RN30). Sem nenhuma
+     * modelo ou grupo solicitado fora da parcela de locação imediata,
+     * upgrade gratuito, carro da parcela de locação imediata, upgrade em
+     * cascata, downgrade, carro de outra filial e
+     * carro com revisão adiável dentro da tolerância. Sem nenhuma
      * opção, a reserva continua confirmada e sem carro, aguardando a decisão do
      * gerente. Cada reserva é tratada em sua própria transação.
      *
@@ -77,11 +76,11 @@ public class AlocacaoModel extends ModeloBase {
     public RelatorioRotina executarAlocacao(LocalDate dataRetirada) {
         exigir(dataRetirada, "a data de retirada");
         RelatorioRotina relatorio = new RelatorioRotina("Alocação diária de carros - retiradas de " + dataRetirada.format(FORMATO_DIA));
-        List<GrupoCarro> grupos = daos.getGrupoCarroDAO().listarPorOrdemUpgrade();
+        List<GrupoCarro> grupos = this.daos.getGrupoCarroDAO().listarPorOrdemUpgrade();
         int alocadas = 0;
-        for (Reserva reserva : ordenarPorPrioridade(listarReservasSemCarro(dataRetirada))) {
+        for (Reserva reserva : this.ordenarPorPrioridade(this.listarReservasSemCarro(dataRetirada))) {
             try {
-                Alocacao resultado = emTransacao(() -> alocar(reserva, grupos));
+                Alocacao resultado = this.emTransacao(() -> this.alocar(reserva, grupos));
                 relatorio.adicionar(resultado.linha());
                 if (resultado.alocada()) {
                     alocadas++;
@@ -90,9 +89,9 @@ public class AlocacaoModel extends ModeloBase {
                 relatorio.adicionar("Reserva #" + reserva.getId() + ": não foi possível alocar (" + e.getMessage() + ").");
             }
         }
-        auditar("ALOCACAO_DIARIA", "reserva", null,
+        this.auditar("ALOCACAO_DIARIA", "reserva", null,
                 "Retiradas de " + dataRetirada.format(FORMATO_DIA) + ": " + alocadas + " reserva(s) alocada(s)");
-        notificarObservadores();
+        this.notificarObservadores();
         return relatorio;
     }
 
@@ -104,8 +103,8 @@ public class AlocacaoModel extends ModeloBase {
      * @param novaRetirada novo horário de retirada, posterior ao atual e anterior à devolução prevista
      */
     public void adiarRetirada(Long reservaId, LocalDateTime novaRetirada) {
-        exigirGerente("adiar a retirada de uma reserva");
-        Reserva reserva = buscarReservaSemCarro(reservaId);
+        this.exigirGerente("adiar a retirada de uma reserva");
+        Reserva reserva = this.buscarReservaSemCarro(reservaId);
         exigir(novaRetirada, "o novo horário de retirada");
         LocalDateTime anterior = reserva.getRetiradaPrevista();
         if (!novaRetirada.isAfter(anterior)) {
@@ -117,17 +116,17 @@ public class AlocacaoModel extends ModeloBase {
                     + reserva.getDevolucaoPrevista().format(FORMATO_DATA_HORA) + ").");
         }
         reserva.setRetiradaPrevista(novaRetirada);
-        emTransacao(() -> {
-            daos.getReservaDAO().atualizar(reserva);
-            auditar("ADIAMENTO_RETIRADA", "reserva", reserva.getId(),
+        this.emTransacao(() -> {
+            this.daos.getReservaDAO().atualizar(reserva);
+            this.auditar("ADIAMENTO_RETIRADA", "reserva", reserva.getId(),
                     "Retirada anterior: " + anterior.format(FORMATO_DATA_HORA) + "; nova: " + novaRetirada.format(FORMATO_DATA_HORA));
         });
-        notificarObservadores();
+        this.notificarObservadores();
     }
 
     /**
      * Atende uma reserva confirmada sem carro com um carro alugado de concorrente,
-     * decisão extrema do gerente (RN09, RF17).
+     * decisão extrema do gerente.
      * <p>
      * Cadastra o carro do concorrente, cria a locação programada ligada à reserva e
      * registra a contratação. O modelo deve ser do grupo reservado ou superior.
@@ -139,17 +138,17 @@ public class AlocacaoModel extends ModeloBase {
      * @param valor             custo contratado, opcional
      */
     public void atenderComConcorrente(Long reservaId, Long locadoraExternaId, Long modeloCarroId, String placa, BigDecimal valor) {
-        exigirGerente("autorizar o aluguel de carro de concorrente");
-        Reserva reserva = buscarReservaSemCarro(reservaId);
-        LocadoraExterna locadora = daos.getLocadoraExternaDAO().buscarPorId(exigir(locadoraExternaId, "a locadora concorrente"))
+        this.exigirGerente("autorizar o aluguel de carro de concorrente");
+        Reserva reserva = this.buscarReservaSemCarro(reservaId);
+        LocadoraExterna locadora = this.daos.getLocadoraExternaDAO().buscarPorId(exigir(locadoraExternaId, "a locadora concorrente"))
                 .orElseThrow(() -> new RegraNegocioException("Locadora concorrente não encontrada."));
-        ModeloCarro modelo = daos.getModeloCarroDAO().buscarPorId(exigir(modeloCarroId, "o modelo do carro"))
+        ModeloCarro modelo = this.daos.getModeloCarroDAO().buscarPorId(exigir(modeloCarroId, "o modelo do carro"))
                 .orElseThrow(() -> new RegraNegocioException("Modelo não encontrado."));
-        if (ordemDoGrupo(modelo.getGrupoCarroId()) < ordemDoGrupo(reserva.getGrupoCarroId())) {
+        if (this.ordemDoGrupo(modelo.getGrupoCarroId()) < this.ordemDoGrupo(reserva.getGrupoCarroId())) {
             throw new RegraNegocioException("O carro do concorrente deve ser do grupo reservado ou de grupo superior.");
         }
         String placaInformada = exigirTexto(placa, "a placa do carro").toUpperCase();
-        if (daos.getCarroDAO().buscarPorPlaca(placaInformada).isPresent()) {
+        if (this.daos.getCarroDAO().buscarPorPlaca(placaInformada).isPresent()) {
             throw new RegraNegocioException("Já existe carro cadastrado com a placa " + placaInformada + ".");
         }
         if (valor != null && valor.signum() < 0) {
@@ -162,8 +161,8 @@ public class AlocacaoModel extends ModeloBase {
         carro.setFilialPresencaId(reserva.getFilialRetiradaId());
         carro.setQuilometragemAtual(0);
         carro.setStatus(StatusCarro.RESERVADO);
-        emTransacao(() -> {
-            daos.getCarroDAO().inserir(carro);
+        this.emTransacao(() -> {
+            this.daos.getCarroDAO().inserir(carro);
             Locacao locacao = new Locacao();
             locacao.setReservaId(reserva.getId());
             locacao.setCarroId(carro.getId());
@@ -172,49 +171,55 @@ public class AlocacaoModel extends ModeloBase {
             locacao.setRetiradaPrevista(reserva.getRetiradaPrevista());
             locacao.setDevolucaoPrevista(reserva.getDevolucaoPrevista());
             locacao.setStatus(StatusLocacao.PROGRAMADA);
-            daos.getLocacaoDAO().inserir(locacao);
+            this.daos.getLocacaoDAO().inserir(locacao);
             LocacaoCarroConcorrente contratacao = new LocacaoCarroConcorrente();
             contratacao.setLocacaoId(locacao.getId());
             contratacao.setCarroId(carro.getId());
             contratacao.setLocadoraExternaId(locadora.getId());
-            contratacao.setGerenteId(sessao.getUsuarioId());
-            contratacao.setContratadaEm(agora());
+            contratacao.setGerenteId(this.sessao.getUsuarioId());
+            contratacao.setContratadaEm(this.agora());
             contratacao.setValor(valor == null ? null : valor.setScale(2, RoundingMode.HALF_UP));
-            daos.getLocacaoCarroConcorrenteDAO().inserir(contratacao);
-            registrarAlocacao(reserva, carro, TipoAlocacao.EXCECAO);
-            auditar("ATENDIMENTO_CONCORRENTE", "locacao_carro_concorrente", contratacao.getId(),
+            this.daos.getLocacaoCarroConcorrenteDAO().inserir(contratacao);
+            this.registrarAlocacao(reserva, carro, TipoAlocacao.EXCECAO);
+            this.auditar("ATENDIMENTO_CONCORRENTE", "locacao_carro_concorrente", contratacao.getId(),
                     "Reserva #" + reserva.getId() + " atendida com " + placaInformada + " de " + locadora.getNome());
         });
-        notificarObservadores();
+        this.notificarObservadores();
     }
 
     /**
+     * Lista reservas confirmadas, ainda sem carro, com retirada no dia.
+     *
      * @param dataRetirada dia da retirada
      * @return reservas confirmadas, ainda sem carro, com retirada no dia
      */
     public List<Reserva> listarReservasSemCarro(LocalDate dataRetirada) {
         exigir(dataRetirada, "a data de retirada");
-        return daos.getReservaDAO().listarPorStatus(StatusReserva.CONFIRMADA).stream()
+        return this.daos.getReservaDAO().listarPorStatus(StatusReserva.CONFIRMADA).stream()
                 .filter(r -> r.getRetiradaPrevista() != null && r.getRetiradaPrevista().toLocalDate().equals(dataRetirada))
                 .toList();
     }
 
     /**
+     * Lista locadoras concorrentes cadastradas, para o atendimento por carro externo.
+     *
      * @return locadoras concorrentes cadastradas, para o atendimento por carro externo
      */
     public List<LocadoraExterna> listarLocadorasExternas() {
-        return daos.getLocadoraExternaDAO().listarTodos();
+        return this.daos.getLocadoraExternaDAO().listarTodos();
     }
 
     /**
+     * Lista modelos do grupo reservado ou de grupos superiores, aceitos para carro de concorrente.
+     *
      * @param reservaId reserva sem carro
      * @return modelos do grupo reservado ou de grupos superiores, aceitos para carro de concorrente
      */
     public List<ModeloCarro> listarModelosAceitosParaConcorrente(Long reservaId) {
-        Reserva reserva = buscarReservaSemCarro(reservaId);
-        int ordemReservada = ordemDoGrupo(reserva.getGrupoCarroId());
-        return daos.getModeloCarroDAO().listarTodos().stream()
-                .filter(m -> ordemDoGrupo(m.getGrupoCarroId()) >= ordemReservada)
+        Reserva reserva = this.buscarReservaSemCarro(reservaId);
+        int ordemReservada = this.ordemDoGrupo(reserva.getGrupoCarroId());
+        return this.daos.getModeloCarroDAO().listarTodos().stream()
+                .filter(m -> this.ordemDoGrupo(m.getGrupoCarroId()) >= ordemReservada)
                 .toList();
     }
 
@@ -228,7 +233,7 @@ public class AlocacaoModel extends ModeloBase {
     }
 
     /**
-     * Ordena as reservas dando prioridade aos clientes fidelizados ativos (RF29, RN04)
+     * Ordena as reservas dando prioridade aos clientes fidelizados ativos
      * e, depois, ao horário de retirada.
      *
      * @param reservas reservas a ordenar
@@ -238,7 +243,7 @@ public class AlocacaoModel extends ModeloBase {
         Map<Long, Boolean> fidelizado = new HashMap<>();
         for (Reserva reserva : reservas) {
             fidelizado.computeIfAbsent(reserva.getClienteId(),
-                    id -> daos.getClienteFidelidadeDAO().buscarAtivaPorCliente(id).isPresent());
+                    id -> this.daos.getClienteFidelidadeDAO().buscarAtivaPorCliente(id).isPresent());
         }
         return reservas.stream()
                 .sorted(Comparator.comparing((Reserva r) -> !fidelizado.get(r.getClienteId()))
@@ -248,7 +253,7 @@ public class AlocacaoModel extends ModeloBase {
     }
 
     /**
-     * Tenta alocar um carro à reserva na ordem do diagrama 03.
+     * Tenta alocar um carro à reserva.
      *
      * @param reserva reserva confirmada
      * @param grupos  grupos pela ordem de upgrade
@@ -259,42 +264,42 @@ public class AlocacaoModel extends ModeloBase {
                 .orElseThrow(() -> new RegraNegocioException("Grupo da reserva não encontrado."));
         String rotulo = "Reserva #" + reserva.getId() + " (grupo " + grupo.getCodigo() + ")";
 
-        Carro carro = carroForaDaParcelaImediata(reserva, grupo.getId(), reserva.getModeloCarroId());
+        Carro carro = this.carroForaDaParcelaImediata(reserva, grupo.getId(), reserva.getModeloCarroId());
         if (carro != null) {
-            registrarAlocacao(reserva, carro, TipoAlocacao.NORMAL);
+            this.registrarAlocacao(reserva, carro, TipoAlocacao.NORMAL);
             return new Alocacao(true, rotulo + ": carro " + carro + " alocado.");
         }
         for (GrupoCarro superior : superiores(grupos, grupo)) {
-            carro = carroForaDaParcelaImediata(reserva, superior.getId(), null);
+            carro = this.carroForaDaParcelaImediata(reserva, superior.getId(), null);
             if (carro != null) {
-                registrarAlocacao(reserva, carro, TipoAlocacao.UPGRADE);
+                this.registrarAlocacao(reserva, carro, TipoAlocacao.UPGRADE);
                 return new Alocacao(true, rotulo + ": upgrade gratuito para o grupo " + superior.getCodigo()
                         + " com o carro " + carro + ".");
             }
         }
-        List<Carro> livresDoGrupo = listarLivres(reserva, reserva.getFilialRetiradaId(), grupo.getId());
+        List<Carro> livresDoGrupo = this.listarLivres(reserva, reserva.getFilialRetiradaId(), grupo.getId());
         if (!livresDoGrupo.isEmpty()) {
             carro = escolher(livresDoGrupo, reserva.getModeloCarroId());
-            registrarAlocacao(reserva, carro, TipoAlocacao.EXCECAO);
+            this.registrarAlocacao(reserva, carro, TipoAlocacao.EXCECAO);
             return new Alocacao(true, rotulo + ": carro " + carro + " retirado da parcela reservada para locação imediata.");
         }
-        String cascata = tentarUpgradeEmCascata(reserva, grupo, grupos);
+        String cascata = this.tentarUpgradeEmCascata(reserva, grupo, grupos);
         if (cascata != null) {
             return new Alocacao(true, rotulo + ": " + cascata);
         }
         for (GrupoCarro inferior : inferiores(grupos, grupo)) {
-            carro = carroForaDaParcelaImediata(reserva, inferior.getId(), null);
+            carro = this.carroForaDaParcelaImediata(reserva, inferior.getId(), null);
             if (carro != null) {
-                registrarAlocacao(reserva, carro, TipoAlocacao.DOWNGRADE);
+                this.registrarAlocacao(reserva, carro, TipoAlocacao.DOWNGRADE);
                 return new Alocacao(true, rotulo + ": downgrade para o grupo " + inferior.getCodigo()
                         + " com o carro " + carro + " (tarifa do grupo inferior).");
             }
         }
-        String outraFilial = tentarCarroDeOutraFilial(reserva, grupo);
+        String outraFilial = this.tentarCarroDeOutraFilial(reserva, grupo);
         if (outraFilial != null) {
             return new Alocacao(true, rotulo + ": " + outraFilial);
         }
-        String revisao = tentarCarroComRevisaoAdiavel(reserva, grupo);
+        String revisao = this.tentarCarroComRevisaoAdiavel(reserva, grupo);
         if (revisao != null) {
             return new Alocacao(true, rotulo + ": " + revisao);
         }
@@ -304,7 +309,7 @@ public class AlocacaoModel extends ModeloBase {
 
     /**
      * Escolhe um carro livre do grupo na filial de retirada sem consumir a parcela
-     * reservada para locação imediata (RN02, RN03).
+     * reservada para locação imediata.
      *
      * @param reserva  reserva a atender
      * @param grupoId  grupo procurado
@@ -312,15 +317,15 @@ public class AlocacaoModel extends ModeloBase {
      * @return carro de menor quilometragem, ou nulo se só restar a parcela de locação imediata
      */
     private Carro carroForaDaParcelaImediata(Reserva reserva, Long grupoId, Long modeloId) {
-        List<Carro> livres = listarLivres(reserva, reserva.getFilialRetiradaId(), grupoId);
-        if (livres.size() <= parcelaLocacaoImediata(reserva.getFilialRetiradaId(), grupoId, livres.size())) {
+        List<Carro> livres = this.listarLivres(reserva, reserva.getFilialRetiradaId(), grupoId);
+        if (livres.size() <= this.parcelaLocacaoImediata(reserva.getFilialRetiradaId(), grupoId, livres.size())) {
             return null;
         }
         return escolher(livres, modeloId);
     }
 
     /**
-     * Calcula quantos carros do grupo ficam guardados para locação imediata (RN03):
+     * Calcula quantos carros do grupo ficam guardados para locação imediata:
      * o percentual parametrizado da cota, arredondado para cima, limitado aos livres.
      *
      * @param filialId filial
@@ -329,17 +334,17 @@ public class AlocacaoModel extends ModeloBase {
      * @return tamanho da parcela reservada para locação imediata
      */
     private int parcelaLocacaoImediata(Long filialId, Long grupoId, int livres) {
-        int cota = daos.getFilialGrupoCotaDAO().buscar(filialId, grupoId)
+        int cota = this.daos.getFilialGrupoCotaDAO().buscar(filialId, grupoId)
                 .map(c -> c.getCota() == null ? 0 : c.getCota())
                 .orElse(0);
-        BigDecimal percentual = parametros.decimal(Parametros.PERCENTUAL_RESERVA_IMEDIATA);
+        BigDecimal percentual = this.parametros.decimal(Parametros.PERCENTUAL_RESERVA_IMEDIATA);
         int parcela = BigDecimal.valueOf(cota).multiply(percentual)
                 .divide(BigDecimal.valueOf(100), 0, RoundingMode.CEILING).intValue();
         return Math.min(parcela, livres);
     }
 
     /**
-     * Upgrade em cascata (RF14): procura outra reserva alocada na mesma filial, com
+     * Upgrade em cascata: procura outra reserva alocada na mesma filial, com
      * período sobreposto e carro de grupo superior ao da reserva atual, que possa
      * subir para um carro livre de grupo ainda mais alto; o carro liberado vai para
      * a reserva atual.
@@ -350,34 +355,34 @@ public class AlocacaoModel extends ModeloBase {
      * @return descrição do que foi feito, ou nulo se não foi possível
      */
     private String tentarUpgradeEmCascata(Reserva reserva, GrupoCarro grupo, List<GrupoCarro> grupos) {
-        for (Reserva outra : daos.getReservaDAO().listarPorStatus(StatusReserva.ALOCADA)) {
+        for (Reserva outra : this.daos.getReservaDAO().listarPorStatus(StatusReserva.ALOCADA)) {
             if (Objects.equals(outra.getId(), reserva.getId())
                     || !Objects.equals(outra.getFilialRetiradaId(), reserva.getFilialRetiradaId())
                     || !outra.getRetiradaPrevista().isBefore(reserva.getDevolucaoPrevista())
                     || !outra.getDevolucaoPrevista().isAfter(reserva.getRetiradaPrevista())) {
                 continue;
             }
-            AlocacaoReserva alocacaoOutra = daos.getAlocacaoReservaDAO().buscarAtivaPorReserva(outra.getId()).orElse(null);
+            AlocacaoReserva alocacaoOutra = this.daos.getAlocacaoReservaDAO().buscarAtivaPorReserva(outra.getId()).orElse(null);
             if (alocacaoOutra == null) {
                 continue;
             }
-            Carro intermediario = daos.getCarroDAO().buscarPorId(alocacaoOutra.getCarroId()).orElse(null);
+            Carro intermediario = this.daos.getCarroDAO().buscarPorId(alocacaoOutra.getCarroId()).orElse(null);
             if (intermediario == null) {
                 continue;
             }
-            GrupoCarro grupoIntermediario = grupoDoCarro(intermediario, grupos);
+            GrupoCarro grupoIntermediario = this.grupoDoCarro(intermediario, grupos);
             if (grupoIntermediario == null || grupoIntermediario.getOrdemUpgrade() <= grupo.getOrdemUpgrade()
-                    || !daos.getCarroDAO().estaLivreIgnorandoReserva(intermediario.getId(), outra.getId(),
+                    || !this.daos.getCarroDAO().estaLivreIgnorandoReserva(intermediario.getId(), outra.getId(),
                             reserva.getRetiradaPrevista(), reserva.getDevolucaoPrevista())) {
                 continue;
             }
             for (GrupoCarro maisAlto : superiores(grupos, grupoIntermediario)) {
-                Carro novo = carroForaDaParcelaImediata(outra, maisAlto.getId(), null);
+                Carro novo = this.carroForaDaParcelaImediata(outra, maisAlto.getId(), null);
                 if (novo != null) {
                     alocacaoOutra.setStatus(StatusAlocacao.SUBSTITUIDA);
-                    daos.getAlocacaoReservaDAO().atualizar(alocacaoOutra);
-                    registrarAlocacao(outra, novo, TipoAlocacao.UPGRADE);
-                    registrarAlocacao(reserva, intermediario, TipoAlocacao.UPGRADE);
+                    this.daos.getAlocacaoReservaDAO().atualizar(alocacaoOutra);
+                    this.registrarAlocacao(outra, novo, TipoAlocacao.UPGRADE);
+                    this.registrarAlocacao(reserva, intermediario, TipoAlocacao.UPGRADE);
                     return "upgrade em cascata: reserva #" + outra.getId() + " passou para o carro " + novo
                             + " (grupo " + maisAlto.getCodigo() + ") e o carro " + intermediario
                             + " (grupo " + grupoIntermediario.getCodigo() + ") foi alocado.";
@@ -389,18 +394,18 @@ public class AlocacaoModel extends ModeloBase {
 
     /**
      * Usa carro livre do grupo em outra filial quando há tempo para prepará-lo e
-     * transportá-lo (RN08, RF16). A propriedade passa à filial de retirada (RN13).
+     * transportá-lo. A propriedade passa à filial de retirada.
      *
      * @param reserva reserva sem carro
      * @param grupo   grupo da reserva
      * @return descrição do que foi feito, ou nulo se não foi possível
      */
     private String tentarCarroDeOutraFilial(Reserva reserva, GrupoCarro grupo) {
-        int horasPreparo = parametros.inteiro(Parametros.HORAS_PREPARO_TRANSFERENCIA);
-        if (agora().plusHours(horasPreparo).isAfter(reserva.getRetiradaPrevista())) {
+        int horasPreparo = this.parametros.inteiro(Parametros.HORAS_PREPARO_TRANSFERENCIA);
+        if (this.agora().plusHours(horasPreparo).isAfter(reserva.getRetiradaPrevista())) {
             return null;
         }
-        List<Carro> deOutras = listarLivres(reserva, null, grupo.getId()).stream()
+        List<Carro> deOutras = this.listarLivres(reserva, null, grupo.getId()).stream()
                 .filter(c -> !Objects.equals(c.getFilialPresencaId(), reserva.getFilialRetiradaId()))
                 .toList();
         if (deOutras.isEmpty()) {
@@ -413,17 +418,17 @@ public class AlocacaoModel extends ModeloBase {
         transferencia.setFilialOrigemId(origem);
         transferencia.setFilialDestinoId(reserva.getFilialRetiradaId());
         transferencia.setTipo(TipoTransferencia.ENTRE_FILIAIS);
-        transferencia.setOcorridaEm(agora());
-        daos.getTransferenciaCarroDAO().inserir(transferencia);
+        transferencia.setOcorridaEm(this.agora());
+        this.daos.getTransferenciaCarroDAO().inserir(transferencia);
         carro.setFilialProprietariaId(reserva.getFilialRetiradaId());
         carro.setFilialPresencaId(reserva.getFilialRetiradaId());
-        registrarAlocacao(reserva, carro, TipoAlocacao.OUTRA_FILIAL);
+        this.registrarAlocacao(reserva, carro, TipoAlocacao.OUTRA_FILIAL);
         return "carro " + carro + " transferido da filial #" + origem + " para a filial de retirada.";
     }
 
     /**
      * Usa carro do grupo cujo único impedimento é uma revisão agendada, desde que o
-     * uso até a devolução fique dentro da tolerância de atraso da revisão (RN07, RN30).
+     * uso até a devolução fique dentro da tolerância de atraso da revisão.
      * A revisão é adiada para depois da devolução prevista, mantendo a duração.
      *
      * @param reserva reserva sem carro
@@ -431,12 +436,12 @@ public class AlocacaoModel extends ModeloBase {
      * @return descrição do que foi feito, ou nulo se não foi possível
      */
     private String tentarCarroComRevisaoAdiavel(Reserva reserva, GrupoCarro grupo) {
-        List<Carro> candidatos = daos.getCarroDAO().listarImpedidosSomentePorRevisaoAgendada(reserva.getFilialRetiradaId(),
+        List<Carro> candidatos = this.daos.getCarroDAO().listarImpedidosSomentePorRevisaoAgendada(reserva.getFilialRetiradaId(),
                 grupo.getId(), reserva.getRetiradaPrevista(), reserva.getDevolucaoPrevista());
         for (Carro carro : candidatos) {
-            List<Manutencao> revisoes = daos.getManutencaoDAO().listarRevisoesAgendadasDoCarroNoPeriodo(carro.getId(),
+            List<Manutencao> revisoes = this.daos.getManutencaoDAO().listarRevisoesAgendadasDoCarroNoPeriodo(carro.getId(),
                     reserva.getRetiradaPrevista(), reserva.getDevolucaoPrevista());
-            if (revisoes.isEmpty() || !revisaoPodeSerAdiada(carro, reserva.getDevolucaoPrevista())) {
+            if (revisoes.isEmpty() || !this.revisaoPodeSerAdiada(carro, reserva.getDevolucaoPrevista())) {
                 continue;
             }
             LocalDateTime novoInicio = reserva.getDevolucaoPrevista().plusHours(FOLGA_REVISAO_ADIADA_HORAS);
@@ -445,11 +450,11 @@ public class AlocacaoModel extends ModeloBase {
                 LocalDateTime inicioAnterior = revisao.getInicioPrevisto();
                 revisao.setInicioPrevisto(novoInicio);
                 revisao.setFimPrevisto(novoInicio.plus(duracao));
-                daos.getManutencaoDAO().atualizar(revisao);
-                auditar("ADIAMENTO_REVISAO", "manutencao", revisao.getId(),
+                this.daos.getManutencaoDAO().atualizar(revisao);
+                this.auditar("ADIAMENTO_REVISAO", "manutencao", revisao.getId(),
                         "Início anterior: " + inicioAnterior.format(FORMATO_DATA_HORA) + "; novo: " + novoInicio.format(FORMATO_DATA_HORA));
             }
-            registrarAlocacao(reserva, carro, TipoAlocacao.EXCECAO);
+            this.registrarAlocacao(reserva, carro, TipoAlocacao.EXCECAO);
             return "carro " + carro + " alocado com a revisão adiada para " + novoInicio.format(FORMATO_DATA_HORA) + ".";
         }
         return null;
@@ -457,7 +462,7 @@ public class AlocacaoModel extends ModeloBase {
 
     /**
      * Verifica se o carro pode rodar até a devolução sem ultrapassar o intervalo de
-     * revisão acrescido da tolerância (RN30), em quilometragem e em tempo, contados
+     * revisão acrescido da tolerância, em quilometragem e em tempo, contados
      * da última revisão concluída. A quilometragem na devolução é aproximada pela atual.
      *
      * @param carro     carro candidato
@@ -465,10 +470,10 @@ public class AlocacaoModel extends ModeloBase {
      * @return {@code true} se o uso fica dentro da tolerância
      */
     private boolean revisaoPodeSerAdiada(Carro carro, LocalDateTime devolucao) {
-        BigDecimal fator = BigDecimal.ONE.add(parametros.decimal(Parametros.TOLERANCIA_ATRASO_REVISAO_PERCENTUAL)
+        BigDecimal fator = BigDecimal.ONE.add(this.parametros.decimal(Parametros.TOLERANCIA_ATRASO_REVISAO_PERCENTUAL)
                 .divide(BigDecimal.valueOf(100)));
-        BigDecimal limiteKm = BigDecimal.valueOf(parametros.inteiro(Parametros.REVISAO_INTERVALO_KM)).multiply(fator);
-        Manutencao ultima = daos.getManutencaoDAO().buscarUltimaRevisaoConcluida(carro.getId()).orElse(null);
+        BigDecimal limiteKm = BigDecimal.valueOf(this.parametros.inteiro(Parametros.REVISAO_INTERVALO_KM)).multiply(fator);
+        Manutencao ultima = this.daos.getManutencaoDAO().buscarUltimaRevisaoConcluida(carro.getId()).orElse(null);
         int kmBase = 0;
         if (ultima != null) {
             kmBase = ultima.getKmExecucao() != null ? ultima.getKmExecucao()
@@ -482,7 +487,7 @@ public class AlocacaoModel extends ModeloBase {
             return true;
         }
         LocalDateTime base = ultima.getFimReal() != null ? ultima.getFimReal() : ultima.getFimPrevisto();
-        long minutosIntervalo = ChronoUnit.MINUTES.between(base, base.plusMonths(parametros.inteiro(Parametros.REVISAO_INTERVALO_MESES)));
+        long minutosIntervalo = ChronoUnit.MINUTES.between(base, base.plusMonths(this.parametros.inteiro(Parametros.REVISAO_INTERVALO_MESES)));
         long minutosTolerados = BigDecimal.valueOf(minutosIntervalo).multiply(fator).setScale(0, RoundingMode.FLOOR).longValue();
         return !devolucao.isAfter(base.plusMinutes(minutosTolerados));
     }
@@ -498,30 +503,34 @@ public class AlocacaoModel extends ModeloBase {
         AlocacaoReserva alocacao = new AlocacaoReserva();
         alocacao.setReservaId(reserva.getId());
         alocacao.setCarroId(carro.getId());
-        alocacao.setFuncionarioId(sessao.getUsuarioId());
+        alocacao.setFuncionarioId(this.sessao.getUsuarioId());
         alocacao.setTipo(tipo);
         alocacao.setStatus(StatusAlocacao.ATIVA);
-        alocacao.setAlocadaEm(agora());
-        daos.getAlocacaoReservaDAO().inserir(alocacao);
+        alocacao.setAlocadaEm(this.agora());
+        this.daos.getAlocacaoReservaDAO().inserir(alocacao);
         reserva.setStatus(StatusReserva.ALOCADA);
-        daos.getReservaDAO().atualizar(reserva);
+        this.daos.getReservaDAO().atualizar(reserva);
         carro.setStatus(StatusCarro.RESERVADO);
-        daos.getCarroDAO().atualizar(carro);
-        auditar("ALOCACAO_RESERVA", "alocacao_reserva", alocacao.getId(),
+        this.daos.getCarroDAO().atualizar(carro);
+        this.auditar("ALOCACAO_RESERVA", "alocacao_reserva", alocacao.getId(),
                 "Reserva #" + reserva.getId() + ", carro " + carro + ", tipo " + tipo.name());
     }
 
     /**
+     * Lista carros livres no período da reserva, por menor quilometragem.
+     *
      * @param reserva  reserva cujo período é consultado
      * @param filialId filial de presença; nulo consulta todas
      * @param grupoId  grupo procurado
-     * @return carros livres no período da reserva, por menor quilometragem (RN02)
+     * @return carros livres no período da reserva, por menor quilometragem
      */
     private List<Carro> listarLivres(Reserva reserva, Long filialId, Long grupoId) {
-        return daos.getCarroDAO().listarLivres(filialId, grupoId, reserva.getRetiradaPrevista(), reserva.getDevolucaoPrevista());
+        return this.daos.getCarroDAO().listarLivres(filialId, grupoId, reserva.getRetiradaPrevista(), reserva.getDevolucaoPrevista());
     }
 
     /**
+     * Obtém o primeiro carro do modelo preferido, ou o primeiro da lista.
+     *
      * @param livres   carros livres, por menor quilometragem
      * @param modeloId modelo preferido, opcional
      * @return o primeiro carro do modelo preferido, ou o primeiro da lista
@@ -538,6 +547,8 @@ public class AlocacaoModel extends ModeloBase {
     }
 
     /**
+     * Obtém grupos superiores, do mais próximo ao mais alto.
+     *
      * @param grupos grupos pela ordem de upgrade
      * @param grupo  grupo de referência
      * @return grupos superiores, do mais próximo ao mais alto
@@ -550,6 +561,8 @@ public class AlocacaoModel extends ModeloBase {
     }
 
     /**
+     * Obtém grupos inferiores, do mais próximo ao mais baixo.
+     *
      * @param grupos grupos pela ordem de upgrade
      * @param grupo  grupo de referência
      * @return grupos inferiores, do mais próximo ao mais baixo
@@ -562,32 +575,38 @@ public class AlocacaoModel extends ModeloBase {
     }
 
     /**
+     * Obtém grupo do modelo do carro, ou nulo se não encontrado.
+     *
      * @param carro  carro
      * @param grupos grupos cadastrados
      * @return grupo do modelo do carro, ou nulo se não encontrado
      */
     private GrupoCarro grupoDoCarro(Carro carro, List<GrupoCarro> grupos) {
-        Long grupoId = daos.getModeloCarroDAO().buscarPorId(carro.getModeloCarroId())
+        Long grupoId = this.daos.getModeloCarroDAO().buscarPorId(carro.getModeloCarroId())
                 .map(ModeloCarro::getGrupoCarroId).orElse(null);
         return grupos.stream().filter(g -> g.getId().equals(grupoId)).findFirst().orElse(null);
     }
 
     /**
+     * Obtém posição do grupo na ordem de upgrade.
+     *
      * @param grupoId grupo
      * @return posição do grupo na ordem de upgrade
      */
     private int ordemDoGrupo(Long grupoId) {
-        return daos.getGrupoCarroDAO().buscarPorId(grupoId)
+        return this.daos.getGrupoCarroDAO().buscarPorId(grupoId)
                 .map(GrupoCarro::getOrdemUpgrade)
                 .orElseThrow(() -> new RegraNegocioException("Grupo de carros não encontrado."));
     }
 
     /**
+     * Busca a reserva, se estiver confirmada e sem carro.
+     *
      * @param reservaId reserva
      * @return a reserva, se estiver confirmada e sem carro
      */
     private Reserva buscarReservaSemCarro(Long reservaId) {
-        Reserva reserva = daos.getReservaDAO().buscarPorId(exigir(reservaId, "a reserva"))
+        Reserva reserva = this.daos.getReservaDAO().buscarPorId(exigir(reservaId, "a reserva"))
                 .orElseThrow(() -> new RegraNegocioException("Reserva não encontrada."));
         if (reserva.getStatus() != StatusReserva.CONFIRMADA) {
             throw new RegraNegocioException("A operação só se aplica a reserva confirmada ainda sem carro. Situação atual: "

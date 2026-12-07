@@ -6,13 +6,13 @@ import java.math.BigDecimal;
 /**
  * Comunicação com a operadora de cartão de crédito.
  * <p>
- * A Você Aluga não processa pagamentos por cartão (RI03); apenas solicita à
+ * A Você Aluga não processa pagamentos por cartão; apenas solicita à
  * operadora a reserva de crédito, a captura e as cobranças, e registra o resultado.
  */
 public interface OperadoraCartaoDAO {
 
     /**
-     * Solicita a reserva de um valor no limite do cartão (RN25).
+     * Solicita a reserva de um valor no limite do cartão.
      *
      * @param cartao cartão garantidor
      * @param valor  valor a reservar

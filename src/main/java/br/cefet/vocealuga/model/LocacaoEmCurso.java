@@ -18,17 +18,21 @@ import java.time.LocalDateTime;
 public record LocacaoEmCurso(Locacao locacao, String cliente, String carro, long horasAtraso) {
 
     /**
+     * Verifica se a devolução prevista já passou.
+     *
      * @return {@code true} se a devolução prevista já passou
      */
     public boolean atrasada() {
-        return horasAtraso > 0;
+        return this.horasAtraso > 0;
     }
 
     /**
+     * Obtém dias completos de atraso.
+     *
      * @return dias completos de atraso
      */
     public long diasAtraso() {
-        return horasAtraso / 24;
+        return this.horasAtraso / 24;
     }
 
     /**

@@ -18,7 +18,7 @@ public class ContratoDAOMySQL extends DAOMySQL implements ContratoDAO {
 
     @Override
     public Long inserir(Contrato contrato) {
-        Long id = inserirRetornandoId("INSERT INTO contrato (locacao_id, cliente_principal_id, cartao_garantia_id, assinado_em, valor_estimado, status) VALUES (?, ?, ?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO contrato (locacao_id, cliente_principal_id, cartao_garantia_id, assinado_em, valor_estimado, status) VALUES (?, ?, ?, ?, ?, ?)",
                 contrato.getLocacaoId(),
                 contrato.getClientePrincipalId(),
                 contrato.getCartaoGarantiaId(),
@@ -31,7 +31,7 @@ public class ContratoDAOMySQL extends DAOMySQL implements ContratoDAO {
 
     @Override
     public void atualizar(Contrato contrato) {
-        executar("UPDATE contrato SET locacao_id = ?, cliente_principal_id = ?, cartao_garantia_id = ?, assinado_em = ?, valor_estimado = ?, status = ? WHERE id = ?",
+        this.executar("UPDATE contrato SET locacao_id = ?, cliente_principal_id = ?, cartao_garantia_id = ?, assinado_em = ?, valor_estimado = ?, status = ? WHERE id = ?",
                 contrato.getLocacaoId(),
                 contrato.getClientePrincipalId(),
                 contrato.getCartaoGarantiaId(),
@@ -43,22 +43,22 @@ public class ContratoDAOMySQL extends DAOMySQL implements ContratoDAO {
 
     @Override
     public Optional<Contrato> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<Contrato> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM contrato WHERE id = ?", id);
+        this.executar("DELETE FROM contrato WHERE id = ?", id);
     }
 
     @Override
     public Optional<Contrato> buscarPorLocacao(Long locacaoId) {
-        return consultarUm(SELECT + " WHERE locacao_id = ?", this::mapear, locacaoId);
+        return this.consultarUm(SELECT + " WHERE locacao_id = ?", this::mapear, locacaoId);
     }
 
     /**

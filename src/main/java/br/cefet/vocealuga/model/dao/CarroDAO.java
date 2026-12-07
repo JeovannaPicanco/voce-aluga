@@ -49,7 +49,7 @@ public interface CarroDAO {
 
     /**
      * Lista carros próprios livres para um período, do de menor para o de maior
-     * quilometragem (RN02).
+     * quilometragem.
      * <p>
      * Um carro está livre quando está disponível ou reservado, presente na filial
      * indicada e não possui, no período, alocação ativa de reserva, locação
@@ -100,7 +100,7 @@ public interface CarroDAO {
 
     /**
      * Verifica se o carro estaria livre no período caso a alocação de uma reserva
-     * fosse desfeita, usado no upgrade em cascata (RF14).
+     * fosse desfeita, usado no upgrade em cascata.
      *
      * @param carroId           carro
      * @param reservaIgnoradaId reserva cuja alocação não deve ser considerada conflito
@@ -112,7 +112,7 @@ public interface CarroDAO {
 
     /**
      * Lista carros próprios de um grupo, presentes na filial, cujo único impedimento no
-     * período é uma revisão ainda agendada (RN07, RN30), ordenados por menor quilometragem.
+     * período é uma revisão ainda agendada, ordenados por menor quilometragem.
      *
      * @param filialPresencaId filial onde o carro está
      * @param grupoCarroId     grupo do carro

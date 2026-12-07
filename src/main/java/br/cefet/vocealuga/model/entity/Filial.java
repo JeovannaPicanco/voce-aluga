@@ -21,13 +21,17 @@ public class Filial {
     private Boolean ativa;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -35,13 +39,17 @@ public class Filial {
     }
 
     /**
+     * Obtém o valor de {@link #nome}.
+     *
      * @return identificação da filial
      */
     public String getNome() {
-        return nome;
+        return this.nome;
     }
 
     /**
+     * Define o valor de {@link #nome}.
+     *
      * @param nome identificação da filial
      */
     public void setNome(String nome) {
@@ -49,13 +57,17 @@ public class Filial {
     }
 
     /**
+     * Obtém o valor de {@link #cidade}.
+     *
      * @return cidade
      */
     public String getCidade() {
-        return cidade;
+        return this.cidade;
     }
 
     /**
+     * Define o valor de {@link #cidade}.
+     *
      * @param cidade cidade
      */
     public void setCidade(String cidade) {
@@ -63,13 +75,17 @@ public class Filial {
     }
 
     /**
+     * Obtém o valor de {@link #pais}.
+     *
      * @return país
      */
     public String getPais() {
-        return pais;
+        return this.pais;
     }
 
     /**
+     * Define o valor de {@link #pais}.
+     *
      * @param pais país
      */
     public void setPais(String pais) {
@@ -77,13 +93,17 @@ public class Filial {
     }
 
     /**
+     * Obtém o valor de {@link #ativa}.
+     *
      * @return disponibilidade operacional
      */
     public Boolean getAtiva() {
-        return ativa;
+        return this.ativa;
     }
 
     /**
+     * Define o valor de {@link #ativa}.
+     *
      * @param ativa disponibilidade operacional
      */
     public void setAtiva(Boolean ativa) {
@@ -98,16 +118,16 @@ public class Filial {
         if (!(o instanceof Filial outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return nome;
+        return this.nome;
     }
 }

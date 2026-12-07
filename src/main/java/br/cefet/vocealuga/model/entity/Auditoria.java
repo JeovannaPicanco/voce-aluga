@@ -26,13 +26,17 @@ public class Auditoria {
     private LocalDateTime realizadaEm;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -40,13 +44,17 @@ public class Auditoria {
     }
 
     /**
+     * Obtém o valor de {@link #funcionarioId}.
+     *
      * @return usuário responsável; nulo para rotinas do sistema
      */
     public Long getFuncionarioId() {
-        return funcionarioId;
+        return this.funcionarioId;
     }
 
     /**
+     * Define o valor de {@link #funcionarioId}.
+     *
      * @param funcionarioId usuário responsável; nulo para rotinas do sistema
      */
     public void setFuncionarioId(Long funcionarioId) {
@@ -54,13 +62,17 @@ public class Auditoria {
     }
 
     /**
+     * Obtém o valor de {@link #operacao}.
+     *
      * @return operação realizada
      */
     public String getOperacao() {
-        return operacao;
+        return this.operacao;
     }
 
     /**
+     * Define o valor de {@link #operacao}.
+     *
      * @param operacao operação realizada
      */
     public void setOperacao(String operacao) {
@@ -68,13 +80,17 @@ public class Auditoria {
     }
 
     /**
+     * Obtém o valor de {@link #entidade}.
+     *
      * @return tabela afetada
      */
     public String getEntidade() {
-        return entidade;
+        return this.entidade;
     }
 
     /**
+     * Define o valor de {@link #entidade}.
+     *
      * @param entidade tabela afetada
      */
     public void setEntidade(String entidade) {
@@ -82,13 +98,17 @@ public class Auditoria {
     }
 
     /**
+     * Obtém o valor de {@link #entidadeId}.
+     *
      * @return linha afetada
      */
     public Long getEntidadeId() {
-        return entidadeId;
+        return this.entidadeId;
     }
 
     /**
+     * Define o valor de {@link #entidadeId}.
+     *
      * @param entidadeId linha afetada
      */
     public void setEntidadeId(Long entidadeId) {
@@ -96,13 +116,17 @@ public class Auditoria {
     }
 
     /**
+     * Obtém o valor de {@link #detalhe}.
+     *
      * @return informações complementares
      */
     public String getDetalhe() {
-        return detalhe;
+        return this.detalhe;
     }
 
     /**
+     * Define o valor de {@link #detalhe}.
+     *
      * @param detalhe informações complementares
      */
     public void setDetalhe(String detalhe) {
@@ -110,13 +134,17 @@ public class Auditoria {
     }
 
     /**
+     * Obtém o valor de {@link #realizadaEm}.
+     *
      * @return data e hora da operação
      */
     public LocalDateTime getRealizadaEm() {
-        return realizadaEm;
+        return this.realizadaEm;
     }
 
     /**
+     * Define o valor de {@link #realizadaEm}.
+     *
      * @param realizadaEm data e hora da operação
      */
     public void setRealizadaEm(LocalDateTime realizadaEm) {
@@ -131,16 +159,16 @@ public class Auditoria {
         if (!(o instanceof Auditoria outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return "Auditoria #" + id;
+        return "Auditoria #" + this.id;
     }
 }

@@ -18,7 +18,7 @@ public class NotaFiscalDAOMySQL extends DAOMySQL implements NotaFiscalDAO {
 
     @Override
     public Long inserir(NotaFiscal notaFiscal) {
-        Long id = inserirRetornandoId("INSERT INTO nota_fiscal (locacao_id, numero, emitida_em, valor_total, status) VALUES (?, ?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO nota_fiscal (locacao_id, numero, emitida_em, valor_total, status) VALUES (?, ?, ?, ?, ?)",
                 notaFiscal.getLocacaoId(),
                 notaFiscal.getNumero(),
                 notaFiscal.getEmitidaEm(),
@@ -30,7 +30,7 @@ public class NotaFiscalDAOMySQL extends DAOMySQL implements NotaFiscalDAO {
 
     @Override
     public void atualizar(NotaFiscal notaFiscal) {
-        executar("UPDATE nota_fiscal SET locacao_id = ?, numero = ?, emitida_em = ?, valor_total = ?, status = ? WHERE id = ?",
+        this.executar("UPDATE nota_fiscal SET locacao_id = ?, numero = ?, emitida_em = ?, valor_total = ?, status = ? WHERE id = ?",
                 notaFiscal.getLocacaoId(),
                 notaFiscal.getNumero(),
                 notaFiscal.getEmitidaEm(),
@@ -41,22 +41,22 @@ public class NotaFiscalDAOMySQL extends DAOMySQL implements NotaFiscalDAO {
 
     @Override
     public Optional<NotaFiscal> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<NotaFiscal> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM nota_fiscal WHERE id = ?", id);
+        this.executar("DELETE FROM nota_fiscal WHERE id = ?", id);
     }
 
     @Override
     public Optional<NotaFiscal> buscarPorLocacao(Long locacaoId) {
-        return consultarUm(SELECT + " WHERE locacao_id = ?", this::mapear, locacaoId);
+        return this.consultarUm(SELECT + " WHERE locacao_id = ?", this::mapear, locacaoId);
     }
 
     /**

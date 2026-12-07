@@ -17,7 +17,7 @@ public class ListaNegraDAOMySQL extends DAOMySQL implements ListaNegraDAO {
 
     @Override
     public Long inserir(ListaNegra listaNegra) {
-        Long id = inserirRetornandoId("INSERT INTO lista_negra (cliente_id, motivo, data_inclusao, data_remocao) VALUES (?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO lista_negra (cliente_id, motivo, data_inclusao, data_remocao) VALUES (?, ?, ?, ?)",
                 listaNegra.getClienteId(),
                 listaNegra.getMotivo(),
                 listaNegra.getDataInclusao(),
@@ -28,7 +28,7 @@ public class ListaNegraDAOMySQL extends DAOMySQL implements ListaNegraDAO {
 
     @Override
     public void atualizar(ListaNegra listaNegra) {
-        executar("UPDATE lista_negra SET cliente_id = ?, motivo = ?, data_inclusao = ?, data_remocao = ? WHERE id = ?",
+        this.executar("UPDATE lista_negra SET cliente_id = ?, motivo = ?, data_inclusao = ?, data_remocao = ? WHERE id = ?",
                 listaNegra.getClienteId(),
                 listaNegra.getMotivo(),
                 listaNegra.getDataInclusao(),
@@ -38,32 +38,32 @@ public class ListaNegraDAOMySQL extends DAOMySQL implements ListaNegraDAO {
 
     @Override
     public Optional<ListaNegra> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<ListaNegra> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM lista_negra WHERE id = ?", id);
+        this.executar("DELETE FROM lista_negra WHERE id = ?", id);
     }
 
     @Override
     public List<ListaNegra> listarPorCliente(Long clienteId) {
-        return consultar(SELECT + " WHERE cliente_id = ? ORDER BY data_inclusao DESC", this::mapear, clienteId);
+        return this.consultar(SELECT + " WHERE cliente_id = ? ORDER BY data_inclusao DESC", this::mapear, clienteId);
     }
 
     @Override
     public Optional<ListaNegra> buscarAtivaPorCliente(Long clienteId) {
-        return consultarUm(SELECT + " WHERE cliente_id = ? AND data_remocao IS NULL", this::mapear, clienteId);
+        return this.consultarUm(SELECT + " WHERE cliente_id = ? AND data_remocao IS NULL", this::mapear, clienteId);
     }
 
     @Override
     public List<ListaNegra> listarAtivas() {
-        return consultar(SELECT + " WHERE data_remocao IS NULL ORDER BY data_inclusao DESC", this::mapear);
+        return this.consultar(SELECT + " WHERE data_remocao IS NULL ORDER BY data_inclusao DESC", this::mapear);
     }
 
     /**

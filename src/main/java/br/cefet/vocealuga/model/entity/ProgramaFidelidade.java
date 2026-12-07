@@ -22,13 +22,17 @@ public class ProgramaFidelidade {
     private Boolean ativo;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -36,13 +40,17 @@ public class ProgramaFidelidade {
     }
 
     /**
+     * Obtém o valor de {@link #nome}.
+     *
      * @return nome do programa
      */
     public String getNome() {
-        return nome;
+        return this.nome;
     }
 
     /**
+     * Define o valor de {@link #nome}.
+     *
      * @param nome nome do programa
      */
     public void setNome(String nome) {
@@ -50,13 +58,17 @@ public class ProgramaFidelidade {
     }
 
     /**
+     * Obtém o valor de {@link #locacoesQualificacao}.
+     *
      * @return locações exigidas em um ano
      */
     public Integer getLocacoesQualificacao() {
-        return locacoesQualificacao;
+        return this.locacoesQualificacao;
     }
 
     /**
+     * Define o valor de {@link #locacoesQualificacao}.
+     *
      * @param locacoesQualificacao locações exigidas em um ano
      */
     public void setLocacoesQualificacao(Integer locacoesQualificacao) {
@@ -64,13 +76,17 @@ public class ProgramaFidelidade {
     }
 
     /**
+     * Obtém o valor de {@link #pontosPorReal}.
+     *
      * @return taxa configurável de acúmulo
      */
     public BigDecimal getPontosPorReal() {
-        return pontosPorReal;
+        return this.pontosPorReal;
     }
 
     /**
+     * Define o valor de {@link #pontosPorReal}.
+     *
      * @param pontosPorReal taxa configurável de acúmulo
      */
     public void setPontosPorReal(BigDecimal pontosPorReal) {
@@ -78,13 +94,17 @@ public class ProgramaFidelidade {
     }
 
     /**
+     * Obtém o valor de {@link #ativo}.
+     *
      * @return programa vigente
      */
     public Boolean getAtivo() {
-        return ativo;
+        return this.ativo;
     }
 
     /**
+     * Define o valor de {@link #ativo}.
+     *
      * @param ativo programa vigente
      */
     public void setAtivo(Boolean ativo) {
@@ -99,16 +119,16 @@ public class ProgramaFidelidade {
         if (!(o instanceof ProgramaFidelidade outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return nome;
+        return this.nome;
     }
 }

@@ -18,7 +18,7 @@ public class PreAutorizacaoCreditoDAOMySQL extends DAOMySQL implements PreAutori
 
     @Override
     public Long inserir(PreAutorizacaoCredito preAutorizacaoCredito) {
-        Long id = inserirRetornandoId("INSERT INTO pre_autorizacao_credito (contrato_id, cartao_credito_id, valor, status, solicitada_em, codigo_referencia) VALUES (?, ?, ?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO pre_autorizacao_credito (contrato_id, cartao_credito_id, valor, status, solicitada_em, codigo_referencia) VALUES (?, ?, ?, ?, ?, ?)",
                 preAutorizacaoCredito.getContratoId(),
                 preAutorizacaoCredito.getCartaoCreditoId(),
                 preAutorizacaoCredito.getValor(),
@@ -31,7 +31,7 @@ public class PreAutorizacaoCreditoDAOMySQL extends DAOMySQL implements PreAutori
 
     @Override
     public void atualizar(PreAutorizacaoCredito preAutorizacaoCredito) {
-        executar("UPDATE pre_autorizacao_credito SET contrato_id = ?, cartao_credito_id = ?, valor = ?, status = ?, solicitada_em = ?, codigo_referencia = ? WHERE id = ?",
+        this.executar("UPDATE pre_autorizacao_credito SET contrato_id = ?, cartao_credito_id = ?, valor = ?, status = ?, solicitada_em = ?, codigo_referencia = ? WHERE id = ?",
                 preAutorizacaoCredito.getContratoId(),
                 preAutorizacaoCredito.getCartaoCreditoId(),
                 preAutorizacaoCredito.getValor(),
@@ -43,22 +43,22 @@ public class PreAutorizacaoCreditoDAOMySQL extends DAOMySQL implements PreAutori
 
     @Override
     public Optional<PreAutorizacaoCredito> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<PreAutorizacaoCredito> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM pre_autorizacao_credito WHERE id = ?", id);
+        this.executar("DELETE FROM pre_autorizacao_credito WHERE id = ?", id);
     }
 
     @Override
     public List<PreAutorizacaoCredito> listarPorContrato(Long contratoId) {
-        return consultar(SELECT + " WHERE contrato_id = ? ORDER BY solicitada_em DESC, id DESC", this::mapear, contratoId);
+        return this.consultar(SELECT + " WHERE contrato_id = ? ORDER BY solicitada_em DESC, id DESC", this::mapear, contratoId);
     }
 
     /**

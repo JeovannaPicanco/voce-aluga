@@ -17,13 +17,17 @@ public class ParametroSistema {
     private String descricao;
 
     /**
+     * Obtém o valor de {@link #chave}.
+     *
      * @return nome do parâmetro
      */
     public String getChave() {
-        return chave;
+        return this.chave;
     }
 
     /**
+     * Define o valor de {@link #chave}.
+     *
      * @param chave nome do parâmetro
      */
     public void setChave(String chave) {
@@ -31,13 +35,17 @@ public class ParametroSistema {
     }
 
     /**
+     * Obtém o valor de {@link #valor}.
+     *
      * @return valor configurado
      */
     public String getValor() {
-        return valor;
+        return this.valor;
     }
 
     /**
+     * Define o valor de {@link #valor}.
+     *
      * @param valor valor configurado
      */
     public void setValor(String valor) {
@@ -45,13 +53,17 @@ public class ParametroSistema {
     }
 
     /**
+     * Obtém o valor de {@link #descricao}.
+     *
      * @return finalidade do parâmetro
      */
     public String getDescricao() {
-        return descricao;
+        return this.descricao;
     }
 
     /**
+     * Define o valor de {@link #descricao}.
+     *
      * @param descricao finalidade do parâmetro
      */
     public void setDescricao(String descricao) {
@@ -66,16 +78,16 @@ public class ParametroSistema {
         if (!(o instanceof ParametroSistema outro)) {
             return false;
         }
-        return Objects.equals(chave, outro.chave);
+        return Objects.equals(this.chave, outro.chave);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(chave);
+        return Objects.hash(this.chave);
     }
 
     @Override
     public String toString() {
-        return "ParametroSistema[" + chave + "]";
+        return "ParametroSistema[" + this.chave + "]";
     }
 }

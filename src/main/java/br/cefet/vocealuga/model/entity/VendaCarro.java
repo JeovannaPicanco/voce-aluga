@@ -25,13 +25,17 @@ public class VendaCarro {
     private BigDecimal valor;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -39,13 +43,17 @@ public class VendaCarro {
     }
 
     /**
+     * Obtém o valor de {@link #carroId}.
+     *
      * @return carro vendido
      */
     public Long getCarroId() {
-        return carroId;
+        return this.carroId;
     }
 
     /**
+     * Define o valor de {@link #carroId}.
+     *
      * @param carroId carro vendido
      */
     public void setCarroId(Long carroId) {
@@ -53,13 +61,17 @@ public class VendaCarro {
     }
 
     /**
+     * Obtém o valor de {@link #filialId}.
+     *
      * @return filial proprietária na venda
      */
     public Long getFilialId() {
-        return filialId;
+        return this.filialId;
     }
 
     /**
+     * Define o valor de {@link #filialId}.
+     *
      * @param filialId filial proprietária na venda
      */
     public void setFilialId(Long filialId) {
@@ -67,13 +79,17 @@ public class VendaCarro {
     }
 
     /**
+     * Obtém o valor de {@link #vendidoEm}.
+     *
      * @return data da venda
      */
     public LocalDate getVendidoEm() {
-        return vendidoEm;
+        return this.vendidoEm;
     }
 
     /**
+     * Define o valor de {@link #vendidoEm}.
+     *
      * @param vendidoEm data da venda
      */
     public void setVendidoEm(LocalDate vendidoEm) {
@@ -81,13 +97,17 @@ public class VendaCarro {
     }
 
     /**
+     * Obtém o valor de {@link #quilometragem}.
+     *
      * @return leitura no ato da venda
      */
     public Integer getQuilometragem() {
-        return quilometragem;
+        return this.quilometragem;
     }
 
     /**
+     * Define o valor de {@link #quilometragem}.
+     *
      * @param quilometragem leitura no ato da venda
      */
     public void setQuilometragem(Integer quilometragem) {
@@ -95,13 +115,17 @@ public class VendaCarro {
     }
 
     /**
+     * Obtém o valor de {@link #valor}.
+     *
      * @return valor obtido
      */
     public BigDecimal getValor() {
-        return valor;
+        return this.valor;
     }
 
     /**
+     * Define o valor de {@link #valor}.
+     *
      * @param valor valor obtido
      */
     public void setValor(BigDecimal valor) {
@@ -116,16 +140,16 @@ public class VendaCarro {
         if (!(o instanceof VendaCarro outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return "VendaCarro #" + id;
+        return "VendaCarro #" + this.id;
     }
 }

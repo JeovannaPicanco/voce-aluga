@@ -20,8 +20,8 @@ public abstract class Observavel {
      * @param observador interessado nas mudanças
      */
     public void adicionarObservador(Observador observador) {
-        if (!observadores.contains(observador)) {
-            observadores.add(observador);
+        if (!this.observadores.contains(observador)) {
+            this.observadores.add(observador);
         }
     }
 
@@ -31,14 +31,14 @@ public abstract class Observavel {
      * @param observador observador a remover
      */
     public void removerObservador(Observador observador) {
-        observadores.remove(observador);
+        this.observadores.remove(observador);
     }
 
     /**
      * Avisa todos os observadores registrados de que o estado mudou.
      */
     protected void notificarObservadores() {
-        for (Observador observador : observadores) {
+        for (Observador observador : this.observadores) {
             observador.atualizar(this);
         }
     }

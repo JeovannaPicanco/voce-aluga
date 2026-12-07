@@ -17,7 +17,7 @@ public class CartaoCreditoDAOMySQL extends DAOMySQL implements CartaoCreditoDAO 
 
     @Override
     public Long inserir(CartaoCredito cartaoCredito) {
-        Long id = inserirRetornandoId("INSERT INTO cartao_credito (cliente_id, token_referencia, ultimos_quatro, bandeira, validade_mes, validade_ano) VALUES (?, ?, ?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO cartao_credito (cliente_id, token_referencia, ultimos_quatro, bandeira, validade_mes, validade_ano) VALUES (?, ?, ?, ?, ?, ?)",
                 cartaoCredito.getClienteId(),
                 cartaoCredito.getTokenReferencia(),
                 cartaoCredito.getUltimosQuatro(),
@@ -30,7 +30,7 @@ public class CartaoCreditoDAOMySQL extends DAOMySQL implements CartaoCreditoDAO 
 
     @Override
     public void atualizar(CartaoCredito cartaoCredito) {
-        executar("UPDATE cartao_credito SET cliente_id = ?, token_referencia = ?, ultimos_quatro = ?, bandeira = ?, validade_mes = ?, validade_ano = ? WHERE id = ?",
+        this.executar("UPDATE cartao_credito SET cliente_id = ?, token_referencia = ?, ultimos_quatro = ?, bandeira = ?, validade_mes = ?, validade_ano = ? WHERE id = ?",
                 cartaoCredito.getClienteId(),
                 cartaoCredito.getTokenReferencia(),
                 cartaoCredito.getUltimosQuatro(),
@@ -42,27 +42,27 @@ public class CartaoCreditoDAOMySQL extends DAOMySQL implements CartaoCreditoDAO 
 
     @Override
     public Optional<CartaoCredito> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<CartaoCredito> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM cartao_credito WHERE id = ?", id);
+        this.executar("DELETE FROM cartao_credito WHERE id = ?", id);
     }
 
     @Override
     public List<CartaoCredito> listarPorCliente(Long clienteId) {
-        return consultar(SELECT + " WHERE cliente_id = ? ORDER BY id", this::mapear, clienteId);
+        return this.consultar(SELECT + " WHERE cliente_id = ? ORDER BY id", this::mapear, clienteId);
     }
 
     @Override
     public Optional<CartaoCredito> buscarPorToken(String token) {
-        return consultarUm(SELECT + " WHERE token_referencia = ?", this::mapear, token);
+        return this.consultarUm(SELECT + " WHERE token_referencia = ?", this::mapear, token);
     }
 
     /**

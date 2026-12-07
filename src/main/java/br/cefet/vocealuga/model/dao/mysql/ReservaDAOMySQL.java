@@ -19,7 +19,7 @@ public class ReservaDAOMySQL extends DAOMySQL implements ReservaDAO {
 
     @Override
     public Long inserir(Reserva reserva) {
-        Long id = inserirRetornandoId("INSERT INTO reserva (cliente_id, filial_retirada_id, filial_devolucao_prevista_id, grupo_carro_id, modelo_carro_id, retirada_prevista, devolucao_prevista, garantida_cartao, status, criada_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO reserva (cliente_id, filial_retirada_id, filial_devolucao_prevista_id, grupo_carro_id, modelo_carro_id, retirada_prevista, devolucao_prevista, garantida_cartao, status, criada_em) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 reserva.getClienteId(),
                 reserva.getFilialRetiradaId(),
                 reserva.getFilialDevolucaoPrevistaId(),
@@ -36,7 +36,7 @@ public class ReservaDAOMySQL extends DAOMySQL implements ReservaDAO {
 
     @Override
     public void atualizar(Reserva reserva) {
-        executar("UPDATE reserva SET cliente_id = ?, filial_retirada_id = ?, filial_devolucao_prevista_id = ?, grupo_carro_id = ?, modelo_carro_id = ?, retirada_prevista = ?, devolucao_prevista = ?, garantida_cartao = ?, status = ?, criada_em = ? WHERE id = ?",
+        this.executar("UPDATE reserva SET cliente_id = ?, filial_retirada_id = ?, filial_devolucao_prevista_id = ?, grupo_carro_id = ?, modelo_carro_id = ?, retirada_prevista = ?, devolucao_prevista = ?, garantida_cartao = ?, status = ?, criada_em = ? WHERE id = ?",
                 reserva.getClienteId(),
                 reserva.getFilialRetiradaId(),
                 reserva.getFilialDevolucaoPrevistaId(),
@@ -52,32 +52,32 @@ public class ReservaDAOMySQL extends DAOMySQL implements ReservaDAO {
 
     @Override
     public Optional<Reserva> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<Reserva> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM reserva WHERE id = ?", id);
+        this.executar("DELETE FROM reserva WHERE id = ?", id);
     }
 
     @Override
     public List<Reserva> listarPorCliente(Long clienteId) {
-        return consultar(SELECT + " WHERE cliente_id = ? ORDER BY retirada_prevista DESC", this::mapear, clienteId);
+        return this.consultar(SELECT + " WHERE cliente_id = ? ORDER BY retirada_prevista DESC", this::mapear, clienteId);
     }
 
     @Override
     public List<Reserva> listarPorStatus(StatusReserva status) {
-        return consultar(SELECT + " WHERE status = ? ORDER BY retirada_prevista", this::mapear, status);
+        return this.consultar(SELECT + " WHERE status = ? ORDER BY retirada_prevista", this::mapear, status);
     }
 
     @Override
     public int contarOcupandoCapacidadeNoPeriodo(Long filialRetiradaId, Long grupoCarroId, LocalDateTime inicio, LocalDateTime fim) {
-        return (int) consultarNumero("SELECT COUNT(*) FROM reserva r"
+        return (int) this.consultarNumero("SELECT COUNT(*) FROM reserva r"
                 + " WHERE r.filial_retirada_id = ? AND r.grupo_carro_id = ?"
                 + " AND r.status IN ('PENDENTE', 'CONFIRMADA', 'ALOCADA')"
                 + " AND r.retirada_prevista < ? AND r.devolucao_prevista > ?",

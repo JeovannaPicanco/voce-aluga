@@ -17,7 +17,7 @@ public class ParametroSistemaDAOMySQL extends DAOMySQL implements ParametroSiste
 
     @Override
     public void inserir(ParametroSistema parametroSistema) {
-        executar("INSERT INTO parametro_sistema (chave, valor, descricao) VALUES (?, ?, ?)",
+        this.executar("INSERT INTO parametro_sistema (chave, valor, descricao) VALUES (?, ?, ?)",
                 parametroSistema.getChave(),
                 parametroSistema.getValor(),
                 parametroSistema.getDescricao());
@@ -25,7 +25,7 @@ public class ParametroSistemaDAOMySQL extends DAOMySQL implements ParametroSiste
 
     @Override
     public void atualizar(ParametroSistema parametroSistema) {
-        executar("UPDATE parametro_sistema SET valor = ?, descricao = ? WHERE chave = ?",
+        this.executar("UPDATE parametro_sistema SET valor = ?, descricao = ? WHERE chave = ?",
                 parametroSistema.getValor(),
                 parametroSistema.getDescricao(),
                 parametroSistema.getChave());
@@ -33,17 +33,17 @@ public class ParametroSistemaDAOMySQL extends DAOMySQL implements ParametroSiste
 
     @Override
     public Optional<ParametroSistema> buscarPorChave(String chave) {
-        return consultarUm(SELECT + " WHERE chave = ?", this::mapear, chave);
+        return this.consultarUm(SELECT + " WHERE chave = ?", this::mapear, chave);
     }
 
     @Override
     public List<ParametroSistema> listarTodos() {
-        return consultar(SELECT + " ORDER BY chave", this::mapear);
+        return this.consultar(SELECT + " ORDER BY chave", this::mapear);
     }
 
     @Override
     public void excluir(String chave) {
-        executar("DELETE FROM parametro_sistema WHERE chave = ?", chave);
+        this.executar("DELETE FROM parametro_sistema WHERE chave = ?", chave);
     }
 
     /**

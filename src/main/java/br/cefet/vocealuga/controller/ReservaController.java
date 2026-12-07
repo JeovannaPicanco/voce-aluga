@@ -35,9 +35,9 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 
 /**
- * Controlador da visão de reservas: registro (diagrama 02), consulta de capacidade
- * (RF38) e aprovação, rejeição e cancelamento apoiados pelo histórico do cliente
- * (RF12, RF27).
+ * Controlador da visão de reservas: registro, consulta de capacidade
+ * e aprovação, rejeição e cancelamento apoiados pelo histórico do cliente
+ *.
  */
 public class ReservaController extends ControladorTela implements Observador {
 
@@ -48,28 +48,50 @@ public class ReservaController extends ControladorTela implements Observador {
     /** Model de clientes, usado para exibir o histórico. */
     private final ClienteModel clientes;
 
+    /** Seletor "Cliente". */
     @FXML private ComboBox<Cliente> campoCliente;
+    /** Seletor "Filial de retirada". */
     @FXML private ComboBox<Filial> campoFilialRetirada;
+    /** Seletor "Filial de devolução". */
     @FXML private ComboBox<Filial> campoFilialDevolucao;
+    /** Seletor "Grupo". */
     @FXML private ComboBox<GrupoCarro> campoGrupo;
+    /** Seletor "Modelo". */
     @FXML private ComboBox<ModeloCarro> campoModelo;
+    /** Seletor de data "Retirada". */
     @FXML private DatePicker campoDataRetirada;
+    /** Campo de texto da hora (HH:mm) de "Retirada". */
     @FXML private TextField campoHoraRetirada;
+    /** Seletor de data "Devolução". */
     @FXML private DatePicker campoDataDevolucao;
+    /** Campo de texto da hora (HH:mm) de "Devolução". */
     @FXML private TextField campoHoraDevolucao;
+    /** Caixa de seleção "Garantida por cartão". */
     @FXML private CheckBox campoGarantida;
+    /** Rótulo com a capacidade da filial consultada. */
     @FXML private Label rotuloCapacidade;
 
+    /** Seletor "Situação". */
     @FXML private ComboBox<StatusReserva> campoFiltroStatus;
+    /** Tabela de reservas. */
     @FXML private TableView<Reserva> tabelaReservas;
+    /** Coluna "Nº" de {@link #tabelaReservas}. */
     @FXML private TableColumn<Reserva, String> colunaNumero;
+    /** Coluna "Cliente" de {@link #tabelaReservas}. */
     @FXML private TableColumn<Reserva, String> colunaCliente;
+    /** Coluna "Retirada em" de {@link #tabelaReservas}. */
     @FXML private TableColumn<Reserva, String> colunaFilial;
+    /** Coluna "Grupo" de {@link #tabelaReservas}. */
     @FXML private TableColumn<Reserva, String> colunaGrupo;
+    /** Coluna "Retirada" de {@link #tabelaReservas}. */
     @FXML private TableColumn<Reserva, String> colunaRetirada;
+    /** Coluna "Devolução" de {@link #tabelaReservas}. */
     @FXML private TableColumn<Reserva, String> colunaDevolucao;
+    /** Coluna "Garantida" de {@link #tabelaReservas}. */
     @FXML private TableColumn<Reserva, String> colunaGarantida;
+    /** Coluna "Situação" de {@link #tabelaReservas}. */
     @FXML private TableColumn<Reserva, String> colunaStatus;
+    /** Área de texto com o histórico do cliente da reserva selecionada. */
     @FXML private TextArea textoHistorico;
 
     /** Nome dos clientes por identificador, para exibição na tabela. */
@@ -80,6 +102,8 @@ public class ReservaController extends ControladorTela implements Observador {
     private final Map<Long, String> codigosGrupos = new HashMap<>();
 
     /**
+     * Cria o controlador com os Models e o seletor de visões informados.
+     *
      * @param modelos   Models da aplicação
      * @param navegador seletor de visões
      */
@@ -94,21 +118,21 @@ public class ReservaController extends ControladorTela implements Observador {
      */
     @FXML
     private void initialize() {
-        coluna(colunaNumero, r -> String.valueOf(r.getId()));
-        coluna(colunaCliente, r -> nomesClientes.getOrDefault(r.getClienteId(), "#" + r.getClienteId()));
-        coluna(colunaFilial, r -> nomesFiliais.getOrDefault(r.getFilialRetiradaId(), "#" + r.getFilialRetiradaId()));
-        coluna(colunaGrupo, r -> codigosGrupos.getOrDefault(r.getGrupoCarroId(), "#" + r.getGrupoCarroId()));
-        coluna(colunaRetirada, r -> formatar(r.getRetiradaPrevista()));
-        coluna(colunaDevolucao, r -> formatar(r.getDevolucaoPrevista()));
-        coluna(colunaGarantida, r -> Boolean.TRUE.equals(r.getGarantidaCartao()) ? "Sim" : "Não");
-        coluna(colunaStatus, r -> r.getStatus() == null ? "" : r.getStatus().getDescricao());
-        campoFiltroStatus.setItems(FXCollections.observableArrayList(StatusReserva.values()));
-        campoGrupo.valueProperty().addListener((obs, antes, grupo) -> carregarModelos(grupo));
-        tabelaReservas.getSelectionModel().selectedItemProperty().addListener((obs, antes, reserva) -> exibirHistorico(reserva));
-        model.adicionarObservador(this);
-        alocacao.adicionarObservador(this);
-        carregarListas();
-        filtrar();
+        coluna(this.colunaNumero, r -> String.valueOf(r.getId()));
+        coluna(this.colunaCliente, r -> this.nomesClientes.getOrDefault(r.getClienteId(), "#" + r.getClienteId()));
+        coluna(this.colunaFilial, r -> this.nomesFiliais.getOrDefault(r.getFilialRetiradaId(), "#" + r.getFilialRetiradaId()));
+        coluna(this.colunaGrupo, r -> this.codigosGrupos.getOrDefault(r.getGrupoCarroId(), "#" + r.getGrupoCarroId()));
+        coluna(this.colunaRetirada, r -> formatar(r.getRetiradaPrevista()));
+        coluna(this.colunaDevolucao, r -> formatar(r.getDevolucaoPrevista()));
+        coluna(this.colunaGarantida, r -> Boolean.TRUE.equals(r.getGarantidaCartao()) ? "Sim" : "Não");
+        coluna(this.colunaStatus, r -> r.getStatus() == null ? "" : r.getStatus().getDescricao());
+        this.campoFiltroStatus.setItems(FXCollections.observableArrayList(StatusReserva.values()));
+        this.campoGrupo.valueProperty().addListener((obs, antes, grupo) -> this.carregarModelos(grupo));
+        this.tabelaReservas.getSelectionModel().selectedItemProperty().addListener((obs, antes, reserva) -> this.exibirHistorico(reserva));
+        this.model.adicionarObservador(this);
+        this.alocacao.adicionarObservador(this);
+        this.carregarListas();
+        this.filtrar();
     }
 
     /**
@@ -116,8 +140,8 @@ public class ReservaController extends ControladorTela implements Observador {
      */
     @Override
     public void aoSair() {
-        model.removerObservador(this);
-        alocacao.removerObservador(this);
+        this.model.removerObservador(this);
+        this.alocacao.removerObservador(this);
     }
 
     /**
@@ -127,13 +151,13 @@ public class ReservaController extends ControladorTela implements Observador {
      */
     @Override
     public void atualizar(Observavel origem) {
-        Reserva selecionada = tabelaReservas.getSelectionModel().getSelectedItem();
-        filtrar();
+        Reserva selecionada = this.tabelaReservas.getSelectionModel().getSelectedItem();
+        this.filtrar();
         if (selecionada != null) {
-            tabelaReservas.getItems().stream()
+            this.tabelaReservas.getItems().stream()
                     .filter(r -> r.getId().equals(selecionada.getId()))
                     .findFirst()
-                    .ifPresent(r -> tabelaReservas.getSelectionModel().select(r));
+                    .ifPresent(r -> this.tabelaReservas.getSelectionModel().select(r));
         }
     }
 
@@ -141,18 +165,18 @@ public class ReservaController extends ControladorTela implements Observador {
      * Preenche as listas de clientes, filiais e grupos e os mapas de exibição.
      */
     private void carregarListas() {
-        executar(() -> {
-            List<Cliente> listaClientes = model.listarClientes();
-            List<Filial> filiais = model.listarFiliais();
-            List<GrupoCarro> grupos = model.listarGrupos();
-            listaClientes.forEach(c -> nomesClientes.put(c.getId(), c.getNome()));
-            filiais.forEach(f -> nomesFiliais.put(f.getId(), f.getNome()));
-            grupos.forEach(g -> codigosGrupos.put(g.getId(), g.getCodigo()));
-            campoCliente.setItems(FXCollections.observableArrayList(listaClientes));
-            campoFilialRetirada.setItems(FXCollections.observableArrayList(filiais));
-            campoFilialDevolucao.setItems(FXCollections.observableArrayList(filiais));
-            campoGrupo.setItems(FXCollections.observableArrayList(grupos));
-            carregarModelos(null);
+        this.executar(() -> {
+            List<Cliente> listaClientes = this.model.listarClientes();
+            List<Filial> filiais = this.model.listarFiliais();
+            List<GrupoCarro> grupos = this.model.listarGrupos();
+            listaClientes.forEach(c -> this.nomesClientes.put(c.getId(), c.getNome()));
+            filiais.forEach(f -> this.nomesFiliais.put(f.getId(), f.getNome()));
+            grupos.forEach(g -> this.codigosGrupos.put(g.getId(), g.getCodigo()));
+            this.campoCliente.setItems(FXCollections.observableArrayList(listaClientes));
+            this.campoFilialRetirada.setItems(FXCollections.observableArrayList(filiais));
+            this.campoFilialDevolucao.setItems(FXCollections.observableArrayList(filiais));
+            this.campoGrupo.setItems(FXCollections.observableArrayList(grupos));
+            this.carregarModelos(null);
         });
     }
 
@@ -162,53 +186,53 @@ public class ReservaController extends ControladorTela implements Observador {
      * @param grupo grupo escolhido; nulo mostra todos os modelos
      */
     private void carregarModelos(GrupoCarro grupo) {
-        executar(() -> {
-            campoModelo.setValue(null);
-            campoModelo.setItems(FXCollections.observableArrayList(model.listarModelos(grupo == null ? null : grupo.getId())));
+        this.executar(() -> {
+            this.campoModelo.setValue(null);
+            this.campoModelo.setItems(FXCollections.observableArrayList(this.model.listarModelos(grupo == null ? null : grupo.getId())));
         });
     }
 
     /**
-     * Mostra a cota, a ocupação e as vagas do grupo na filial de retirada no dia (RF38).
+     * Mostra a cota, a ocupação e as vagas do grupo na filial de retirada no dia.
      */
     @FXML
     private void consultarCapacidade() {
-        executar(() -> {
-            Filial filial = Optional.ofNullable(campoFilialRetirada.getValue())
+        this.executar(() -> {
+            Filial filial = Optional.ofNullable(this.campoFilialRetirada.getValue())
                     .orElseThrow(() -> new RegraNegocioException("Informe a filial de retirada."));
-            if (campoDataRetirada.getValue() == null) {
+            if (this.campoDataRetirada.getValue() == null) {
                 throw new RegraNegocioException("Informe a data de retirada.");
             }
-            GrupoCarro grupo = grupoEscolhido();
-            CapacidadeFilial capacidade = model.consultarCapacidade(filial.getId(), grupo.getId(), campoDataRetirada.getValue());
-            rotuloCapacidade.setText("Grupo " + grupo.getCodigo() + " em " + filial.getNome() + " no dia "
-                    + formatar(campoDataRetirada.getValue()) + ": cota " + capacidade.cota()
+            GrupoCarro grupo = this.grupoEscolhido();
+            CapacidadeFilial capacidade = this.model.consultarCapacidade(filial.getId(), grupo.getId(), this.campoDataRetirada.getValue());
+            this.rotuloCapacidade.setText("Grupo " + grupo.getCodigo() + " em " + filial.getNome() + " no dia "
+                    + formatar(this.campoDataRetirada.getValue()) + ": cota " + capacidade.cota()
                     + ", reservas " + capacidade.reservas() + ", locações " + capacidade.locacoes()
                     + ", disponível " + capacidade.disponivel());
         });
     }
 
     /**
-     * Registra a reserva com os dados do formulário (RF01).
+     * Registra a reserva com os dados do formulário.
      */
     @FXML
     private void registrar() {
         Reserva dados = new Reserva();
-        if (executar(() -> {
-            dados.setClienteId(campoCliente.getValue() == null ? null : campoCliente.getValue().getId());
-            dados.setFilialRetiradaId(campoFilialRetirada.getValue() == null ? null : campoFilialRetirada.getValue().getId());
-            dados.setFilialDevolucaoPrevistaId(campoFilialDevolucao.getValue() == null ? null : campoFilialDevolucao.getValue().getId());
-            dados.setGrupoCarroId(campoGrupo.getValue() == null ? null : campoGrupo.getValue().getId());
-            dados.setModeloCarroId(campoModelo.getValue() == null ? null : campoModelo.getValue().getId());
-            LocalDateTime retirada = lerDataHora(campoDataRetirada, campoHoraRetirada, "retirada");
-            LocalDateTime devolucao = lerDataHora(campoDataDevolucao, campoHoraDevolucao, "devolução");
+        if (this.executar(() -> {
+            dados.setClienteId(this.campoCliente.getValue() == null ? null : this.campoCliente.getValue().getId());
+            dados.setFilialRetiradaId(this.campoFilialRetirada.getValue() == null ? null : this.campoFilialRetirada.getValue().getId());
+            dados.setFilialDevolucaoPrevistaId(this.campoFilialDevolucao.getValue() == null ? null : this.campoFilialDevolucao.getValue().getId());
+            dados.setGrupoCarroId(this.campoGrupo.getValue() == null ? null : this.campoGrupo.getValue().getId());
+            dados.setModeloCarroId(this.campoModelo.getValue() == null ? null : this.campoModelo.getValue().getId());
+            LocalDateTime retirada = this.lerDataHora(this.campoDataRetirada, this.campoHoraRetirada, "retirada");
+            LocalDateTime devolucao = this.lerDataHora(this.campoDataDevolucao, this.campoHoraDevolucao, "devolução");
             dados.setRetiradaPrevista(retirada);
             dados.setDevolucaoPrevista(devolucao);
-            dados.setGarantidaCartao(campoGarantida.isSelected());
-            model.registrar(dados);
+            dados.setGarantidaCartao(this.campoGarantida.isSelected());
+            this.model.registrar(dados);
         })) {
-            informar("Reserva #" + dados.getId() + " registrada e pendente de aprovação e alocação.");
-            limpar();
+            this.informar("Reserva #" + dados.getId() + " registrada e pendente de aprovação e alocação.");
+            this.limpar();
         }
     }
 
@@ -217,17 +241,17 @@ public class ReservaController extends ControladorTela implements Observador {
      */
     @FXML
     private void limpar() {
-        campoCliente.setValue(null);
-        campoFilialRetirada.setValue(null);
-        campoFilialDevolucao.setValue(null);
-        campoGrupo.setValue(null);
-        campoModelo.setValue(null);
-        campoDataRetirada.setValue(null);
-        campoHoraRetirada.clear();
-        campoDataDevolucao.setValue(null);
-        campoHoraDevolucao.clear();
-        campoGarantida.setSelected(false);
-        rotuloCapacidade.setText("");
+        this.campoCliente.setValue(null);
+        this.campoFilialRetirada.setValue(null);
+        this.campoFilialDevolucao.setValue(null);
+        this.campoGrupo.setValue(null);
+        this.campoModelo.setValue(null);
+        this.campoDataRetirada.setValue(null);
+        this.campoHoraRetirada.clear();
+        this.campoDataDevolucao.setValue(null);
+        this.campoHoraDevolucao.clear();
+        this.campoGarantida.setSelected(false);
+        this.rotuloCapacidade.setText("");
     }
 
     /**
@@ -235,7 +259,7 @@ public class ReservaController extends ControladorTela implements Observador {
      */
     @FXML
     private void filtrar() {
-        executar(() -> tabelaReservas.setItems(FXCollections.observableArrayList(model.listarPorStatus(campoFiltroStatus.getValue()))));
+        this.executar(() -> this.tabelaReservas.setItems(FXCollections.observableArrayList(this.model.listarPorStatus(this.campoFiltroStatus.getValue()))));
     }
 
     /**
@@ -243,33 +267,33 @@ public class ReservaController extends ControladorTela implements Observador {
      */
     @FXML
     private void mostrarTodas() {
-        campoFiltroStatus.setValue(null);
-        filtrar();
+        this.campoFiltroStatus.setValue(null);
+        this.filtrar();
     }
 
     /**
-     * Aprova a reserva selecionada (RF12).
+     * Aprova a reserva selecionada.
      */
     @FXML
     private void aprovar() {
-        Reserva reserva = selecionada();
-        if (reserva != null && executar(() -> model.aprovar(reserva.getId()))) {
-            informar("Reserva #" + reserva.getId() + " confirmada.");
+        Reserva reserva = this.selecionada();
+        if (reserva != null && this.executar(() -> this.model.aprovar(reserva.getId()))) {
+            this.informar("Reserva #" + reserva.getId() + " confirmada.");
         }
     }
 
     /**
-     * Rejeita a reserva selecionada, pedindo o motivo (RF12).
+     * Rejeita a reserva selecionada, pedindo o motivo.
      */
     @FXML
     private void rejeitar() {
-        Reserva reserva = selecionada();
+        Reserva reserva = this.selecionada();
         if (reserva == null) {
             return;
         }
-        perguntar("Rejeitar reserva", "Motivo da rejeição:").ifPresent(motivo -> {
-            if (executar(() -> model.rejeitar(reserva.getId(), motivo))) {
-                informar("Reserva #" + reserva.getId() + " rejeitada.");
+        this.perguntar("Rejeitar reserva", "Motivo da rejeição:").ifPresent(motivo -> {
+            if (this.executar(() -> this.model.rejeitar(reserva.getId(), motivo))) {
+                this.informar("Reserva #" + reserva.getId() + " rejeitada.");
             }
         });
     }
@@ -279,55 +303,61 @@ public class ReservaController extends ControladorTela implements Observador {
      */
     @FXML
     private void cancelar() {
-        Reserva reserva = selecionada();
-        if (reserva == null || !confirmar("Cancelar a reserva #" + reserva.getId() + "?")) {
+        Reserva reserva = this.selecionada();
+        if (reserva == null || !this.confirmar("Cancelar a reserva #" + reserva.getId() + "?")) {
             return;
         }
-        String motivo = perguntar("Cancelar reserva", "Motivo (opcional):").orElse(null);
-        if (executar(() -> model.cancelar(reserva.getId(), motivo))) {
-            informar("Reserva #" + reserva.getId() + " cancelada.");
+        String motivo = this.perguntar("Cancelar reserva", "Motivo (opcional):").orElse(null);
+        if (this.executar(() -> this.model.cancelar(reserva.getId(), motivo))) {
+            this.informar("Reserva #" + reserva.getId() + " cancelada.");
         }
     }
 
     /**
-     * @return grupo escolhido, ou o grupo do modelo, ou o grupo A (RN01)
+     * Obtém grupo escolhido, ou o grupo do modelo, ou o grupo A.
+     *
+     * @return grupo escolhido, ou o grupo do modelo, ou o grupo A
      */
     private GrupoCarro grupoEscolhido() {
-        if (campoGrupo.getValue() != null) {
-            return campoGrupo.getValue();
+        if (this.campoGrupo.getValue() != null) {
+            return this.campoGrupo.getValue();
         }
-        Long grupoId = campoModelo.getValue() == null ? null : campoModelo.getValue().getGrupoCarroId();
-        return campoGrupo.getItems().stream()
+        Long grupoId = this.campoModelo.getValue() == null ? null : this.campoModelo.getValue().getGrupoCarroId();
+        return this.campoGrupo.getItems().stream()
                 .filter(g -> grupoId == null ? "A".equals(g.getCodigo()) : g.getId().equals(grupoId))
                 .findFirst()
                 .orElseThrow(() -> new RegraNegocioException("Informe o grupo."));
     }
 
     /**
+     * Obtém reserva selecionada na tabela, ou nulo após avisar o usuário.
+     *
      * @return reserva selecionada na tabela, ou nulo após avisar o usuário
      */
     private Reserva selecionada() {
-        Reserva reserva = tabelaReservas.getSelectionModel().getSelectedItem();
+        Reserva reserva = this.tabelaReservas.getSelectionModel().getSelectedItem();
         if (reserva == null) {
-            avisar("Selecione uma reserva na tabela.");
+            this.avisar("Selecione uma reserva na tabela.");
         }
         return reserva;
     }
 
     /**
-     * Exibe o histórico do cliente da reserva selecionada (RF27).
+     * Exibe o histórico do cliente da reserva selecionada.
      *
      * @param reserva reserva selecionada, ou nulo
      */
     private void exibirHistorico(Reserva reserva) {
         if (reserva == null) {
-            textoHistorico.clear();
+            this.textoHistorico.clear();
             return;
         }
-        executar(() -> textoHistorico.setText(descrever(clientes.consultarHistorico(reserva.getClienteId()))));
+        this.executar(() -> this.textoHistorico.setText(this.descrever(this.clientes.consultarHistorico(reserva.getClienteId()))));
     }
 
     /**
+     * Obtém texto resumido para apoiar a aprovação.
+     *
      * @param historico histórico consultado no Model
      * @return texto resumido para apoiar a aprovação
      */

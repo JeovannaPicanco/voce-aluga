@@ -17,13 +17,17 @@ public class LocadoraExterna {
     private String cnpj;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -31,13 +35,17 @@ public class LocadoraExterna {
     }
 
     /**
+     * Obtém o valor de {@link #nome}.
+     *
      * @return razão ou nome comercial
      */
     public String getNome() {
-        return nome;
+        return this.nome;
     }
 
     /**
+     * Define o valor de {@link #nome}.
+     *
      * @param nome razão ou nome comercial
      */
     public void setNome(String nome) {
@@ -45,13 +53,17 @@ public class LocadoraExterna {
     }
 
     /**
+     * Obtém o valor de {@link #cnpj}.
+     *
      * @return documento, quando aplicável
      */
     public String getCnpj() {
-        return cnpj;
+        return this.cnpj;
     }
 
     /**
+     * Define o valor de {@link #cnpj}.
+     *
      * @param cnpj documento, quando aplicável
      */
     public void setCnpj(String cnpj) {
@@ -66,16 +78,16 @@ public class LocadoraExterna {
         if (!(o instanceof LocadoraExterna outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return nome;
+        return this.nome;
     }
 }

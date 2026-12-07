@@ -19,13 +19,17 @@ public class ModeloCarro {
     private Boolean compraAutorizada;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -33,13 +37,17 @@ public class ModeloCarro {
     }
 
     /**
+     * Obtém o valor de {@link #grupoCarroId}.
+     *
      * @return grupo do modelo
      */
     public Long getGrupoCarroId() {
-        return grupoCarroId;
+        return this.grupoCarroId;
     }
 
     /**
+     * Define o valor de {@link #grupoCarroId}.
+     *
      * @param grupoCarroId grupo do modelo
      */
     public void setGrupoCarroId(Long grupoCarroId) {
@@ -47,13 +55,17 @@ public class ModeloCarro {
     }
 
     /**
+     * Obtém o valor de {@link #nome}.
+     *
      * @return marca e modelo
      */
     public String getNome() {
-        return nome;
+        return this.nome;
     }
 
     /**
+     * Define o valor de {@link #nome}.
+     *
      * @param nome marca e modelo
      */
     public void setNome(String nome) {
@@ -61,13 +73,17 @@ public class ModeloCarro {
     }
 
     /**
+     * Obtém o valor de {@link #compraAutorizada}.
+     *
      * @return indica se o modelo consta da lista autorizada para compra
      */
     public Boolean getCompraAutorizada() {
-        return compraAutorizada;
+        return this.compraAutorizada;
     }
 
     /**
+     * Define o valor de {@link #compraAutorizada}.
+     *
      * @param compraAutorizada indica se o modelo consta da lista autorizada para compra
      */
     public void setCompraAutorizada(Boolean compraAutorizada) {
@@ -82,16 +98,16 @@ public class ModeloCarro {
         if (!(o instanceof ModeloCarro outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return nome;
+        return this.nome;
     }
 }

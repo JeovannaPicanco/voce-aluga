@@ -17,7 +17,7 @@ public class HabilitacaoDAOMySQL extends DAOMySQL implements HabilitacaoDAO {
 
     @Override
     public Long inserir(Habilitacao habilitacao) {
-        Long id = inserirRetornandoId("INSERT INTO habilitacao (cliente_id, numero, categoria, data_primeira_habilitacao, data_validade, pais_emissor) VALUES (?, ?, ?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO habilitacao (cliente_id, numero, categoria, data_primeira_habilitacao, data_validade, pais_emissor) VALUES (?, ?, ?, ?, ?, ?)",
                 habilitacao.getClienteId(),
                 habilitacao.getNumero(),
                 habilitacao.getCategoria(),
@@ -30,7 +30,7 @@ public class HabilitacaoDAOMySQL extends DAOMySQL implements HabilitacaoDAO {
 
     @Override
     public void atualizar(Habilitacao habilitacao) {
-        executar("UPDATE habilitacao SET cliente_id = ?, numero = ?, categoria = ?, data_primeira_habilitacao = ?, data_validade = ?, pais_emissor = ? WHERE id = ?",
+        this.executar("UPDATE habilitacao SET cliente_id = ?, numero = ?, categoria = ?, data_primeira_habilitacao = ?, data_validade = ?, pais_emissor = ? WHERE id = ?",
                 habilitacao.getClienteId(),
                 habilitacao.getNumero(),
                 habilitacao.getCategoria(),
@@ -42,27 +42,27 @@ public class HabilitacaoDAOMySQL extends DAOMySQL implements HabilitacaoDAO {
 
     @Override
     public Optional<Habilitacao> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<Habilitacao> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM habilitacao WHERE id = ?", id);
+        this.executar("DELETE FROM habilitacao WHERE id = ?", id);
     }
 
     @Override
     public List<Habilitacao> listarPorCliente(Long clienteId) {
-        return consultar(SELECT + " WHERE cliente_id = ? ORDER BY id", this::mapear, clienteId);
+        return this.consultar(SELECT + " WHERE cliente_id = ? ORDER BY id", this::mapear, clienteId);
     }
 
     @Override
     public Optional<Habilitacao> buscarPorPaisNumero(String paisEmissor, String numero) {
-        return consultarUm(SELECT + " WHERE pais_emissor = ? AND numero = ?", this::mapear, paisEmissor, numero);
+        return this.consultarUm(SELECT + " WHERE pais_emissor = ? AND numero = ?", this::mapear, paisEmissor, numero);
     }
 
     /**

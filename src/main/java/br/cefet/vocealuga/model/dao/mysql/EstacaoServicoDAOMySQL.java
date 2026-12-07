@@ -17,7 +17,7 @@ public class EstacaoServicoDAOMySQL extends DAOMySQL implements EstacaoServicoDA
 
     @Override
     public Long inserir(EstacaoServico estacaoServico) {
-        Long id = inserirRetornandoId("INSERT INTO estacao_servico (nome, ativa) VALUES (?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO estacao_servico (nome, ativa) VALUES (?, ?)",
                 estacaoServico.getNome(),
                 estacaoServico.getAtiva());
         estacaoServico.setId(id);
@@ -26,7 +26,7 @@ public class EstacaoServicoDAOMySQL extends DAOMySQL implements EstacaoServicoDA
 
     @Override
     public void atualizar(EstacaoServico estacaoServico) {
-        executar("UPDATE estacao_servico SET nome = ?, ativa = ? WHERE id = ?",
+        this.executar("UPDATE estacao_servico SET nome = ?, ativa = ? WHERE id = ?",
                 estacaoServico.getNome(),
                 estacaoServico.getAtiva(),
                 estacaoServico.getId());
@@ -34,22 +34,22 @@ public class EstacaoServicoDAOMySQL extends DAOMySQL implements EstacaoServicoDA
 
     @Override
     public Optional<EstacaoServico> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<EstacaoServico> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM estacao_servico WHERE id = ?", id);
+        this.executar("DELETE FROM estacao_servico WHERE id = ?", id);
     }
 
     @Override
     public List<EstacaoServico> listarAtivasQueAtendemFilial(Long filialId) {
-        return consultar(SELECT + " WHERE ativa = TRUE AND id IN (SELECT estacao_servico_id FROM estacao_servico_filial WHERE filial_id = ?)"
+        return this.consultar(SELECT + " WHERE ativa = TRUE AND id IN (SELECT estacao_servico_id FROM estacao_servico_filial WHERE filial_id = ?)"
                 + " ORDER BY nome", this::mapear, filialId);
     }
 

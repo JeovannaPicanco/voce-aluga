@@ -16,9 +16,6 @@ import java.util.regex.Pattern;
 
 /**
  * Clientes, seus documentos, histórico e lista negra.
- * <p>
- * Implementa o diagrama de atividades 01 (Cadastro de Cliente) e os requisitos
- * RF09, RF11, RF24, RF25, RF26 e RF27.
  */
 public class ClienteModel extends ModeloBase {
 
@@ -28,6 +25,8 @@ public class ClienteModel extends ModeloBase {
     private static final Pattern QUATRO_DIGITOS = Pattern.compile("\\d{4}");
 
     /**
+     * Cria o Model com a fábrica de DAOs, o relógio e a sessão informados.
+     *
      * @param daos    fábrica de DAOs
      * @param relogio relógio de referência
      * @param sessao  sessão do usuário autenticado
@@ -43,20 +42,22 @@ public class ClienteModel extends ModeloBase {
      * @return clientes encontrados
      */
     public List<Cliente> pesquisar(String texto) {
-        return daos.getClienteDAO().pesquisar(texto);
+        return this.daos.getClienteDAO().pesquisar(texto);
     }
 
     /**
+     * Busca o cliente.
+     *
      * @param id identificador do cliente
      * @return o cliente
      */
     public Cliente buscar(Long id) {
-        return daos.getClienteDAO().buscarPorId(id)
+        return this.daos.getClienteDAO().buscarPorId(id)
                 .orElseThrow(() -> new RegraNegocioException("Cliente não encontrado."));
     }
 
     /**
-     * Cadastra um novo cliente (RF09).
+     * Cadastra um novo cliente.
      * <p>
      * Valida os dados obrigatórios e identificadores e recusa o cadastro se já
      * existir cliente com o mesmo CPF.
@@ -65,15 +66,15 @@ public class ClienteModel extends ModeloBase {
      * @return cliente cadastrado, com identificador
      */
     public Cliente cadastrar(Cliente cliente) {
-        validar(cliente);
-        if (cliente.getCpf() != null && daos.getClienteDAO().buscarPorCpf(cliente.getCpf()).isPresent()) {
+        this.validar(cliente);
+        if (cliente.getCpf() != null && this.daos.getClienteDAO().buscarPorCpf(cliente.getCpf()).isPresent()) {
             throw new RegraNegocioException("Já existe cliente cadastrado com o CPF informado.");
         }
-        emTransacao(() -> {
-            daos.getClienteDAO().inserir(cliente);
-            auditar("CADASTRO_CLIENTE", "cliente", cliente.getId(), cliente.getNome());
+        this.emTransacao(() -> {
+            this.daos.getClienteDAO().inserir(cliente);
+            this.auditar("CADASTRO_CLIENTE", "cliente", cliente.getId(), cliente.getNome());
         });
-        notificarObservadores();
+        this.notificarObservadores();
         return cliente;
     }
 
@@ -84,27 +85,29 @@ public class ClienteModel extends ModeloBase {
      */
     public void atualizar(Cliente cliente) {
         exigir(cliente.getId(), "o cliente");
-        validar(cliente);
+        this.validar(cliente);
         if (cliente.getCpf() != null) {
-            daos.getClienteDAO().buscarPorCpf(cliente.getCpf())
+            this.daos.getClienteDAO().buscarPorCpf(cliente.getCpf())
                     .filter(outro -> !Objects.equals(outro.getId(), cliente.getId()))
                     .ifPresent(outro -> {
                         throw new RegraNegocioException("O CPF informado pertence a outro cliente.");
                     });
         }
-        emTransacao(() -> {
-            daos.getClienteDAO().atualizar(cliente);
-            auditar("ATUALIZACAO_CLIENTE", "cliente", cliente.getId(), null);
+        this.emTransacao(() -> {
+            this.daos.getClienteDAO().atualizar(cliente);
+            this.auditar("ATUALIZACAO_CLIENTE", "cliente", cliente.getId(), null);
         });
-        notificarObservadores();
+        this.notificarObservadores();
     }
 
     /**
+     * Lista habilitações do cliente.
+     *
      * @param clienteId cliente
      * @return habilitações do cliente
      */
     public List<Habilitacao> listarHabilitacoes(Long clienteId) {
-        return daos.getHabilitacaoDAO().listarPorCliente(clienteId);
+        return this.daos.getHabilitacaoDAO().listarPorCliente(clienteId);
     }
 
     /**
@@ -119,31 +122,33 @@ public class ClienteModel extends ModeloBase {
         habilitacao.setPaisEmissor(exigirTexto(habilitacao.getPaisEmissor(), "o país emissor"));
         exigir(habilitacao.getDataPrimeiraHabilitacao(), "a data da primeira habilitação");
         exigir(habilitacao.getDataValidade(), "a validade da habilitação");
-        if (habilitacao.getDataPrimeiraHabilitacao().isAfter(hoje())) {
+        if (habilitacao.getDataPrimeiraHabilitacao().isAfter(this.hoje())) {
             throw new RegraNegocioException("A data da primeira habilitação não pode ser futura.");
         }
         if (!habilitacao.getDataValidade().isAfter(habilitacao.getDataPrimeiraHabilitacao())) {
             throw new RegraNegocioException("A validade deve ser posterior à data da primeira habilitação.");
         }
-        if (daos.getHabilitacaoDAO().buscarPorPaisNumero(habilitacao.getPaisEmissor(), habilitacao.getNumero()).isPresent()) {
+        if (this.daos.getHabilitacaoDAO().buscarPorPaisNumero(habilitacao.getPaisEmissor(), habilitacao.getNumero()).isPresent()) {
             throw new RegraNegocioException("Esta habilitação já está cadastrada.");
         }
-        daos.getHabilitacaoDAO().inserir(habilitacao);
-        notificarObservadores();
+        this.daos.getHabilitacaoDAO().inserir(habilitacao);
+        this.notificarObservadores();
         return habilitacao;
     }
 
     /**
+     * Lista cartões do cliente.
+     *
      * @param clienteId cliente
      * @return cartões do cliente
      */
     public List<CartaoCredito> listarCartoes(Long clienteId) {
-        return daos.getCartaoCreditoDAO().listarPorCliente(clienteId);
+        return this.daos.getCartaoCreditoDAO().listarPorCliente(clienteId);
     }
 
     /**
      * Registra a referência a um cartão de crédito do cliente. Apenas o token do
-     * provedor e os últimos quatro dígitos são guardados (RNF12).
+     * provedor e os últimos quatro dígitos são guardados.
      *
      * @param cartao dados do cartão
      * @return cartão gravado
@@ -159,27 +164,29 @@ public class ClienteModel extends ModeloBase {
         if (cartao.getValidadeMes() < 1 || cartao.getValidadeMes() > 12) {
             throw new RegraNegocioException("Mês de validade inválido.");
         }
-        if (cartao.getValidadeAno() < Year.now(relogio).getValue()) {
+        if (cartao.getValidadeAno() < Year.now(this.relogio).getValue()) {
             throw new RegraNegocioException("Cartão vencido.");
         }
-        if (daos.getCartaoCreditoDAO().buscarPorToken(cartao.getTokenReferencia()).isPresent()) {
+        if (this.daos.getCartaoCreditoDAO().buscarPorToken(cartao.getTokenReferencia()).isPresent()) {
             throw new RegraNegocioException("Este cartão já está cadastrado.");
         }
-        daos.getCartaoCreditoDAO().inserir(cartao);
-        notificarObservadores();
+        this.daos.getCartaoCreditoDAO().inserir(cartao);
+        this.notificarObservadores();
         return cartao;
     }
 
     /**
+     * Lista apólices de seguro do cliente.
+     *
      * @param clienteId cliente
      * @return apólices de seguro do cliente
      */
     public List<SeguroMotorista> listarSeguros(Long clienteId) {
-        return daos.getSeguroMotoristaDAO().listarPorCliente(clienteId);
+        return this.daos.getSeguroMotoristaDAO().listarPorCliente(clienteId);
     }
 
     /**
-     * Registra a apólice de seguro do motorista (RNF10).
+     * Registra a apólice de seguro do motorista.
      *
      * @param seguro dados da apólice
      * @return apólice gravada
@@ -190,13 +197,13 @@ public class ClienteModel extends ModeloBase {
         seguro.setNumeroApolice(exigirTexto(seguro.getNumeroApolice(), "o número da apólice"));
         seguro.setPaisesCobertos(exigirTexto(seguro.getPaisesCobertos(), "os países cobertos"));
         exigir(seguro.getDataValidade(), "a validade da apólice");
-        daos.getSeguroMotoristaDAO().inserir(seguro);
-        notificarObservadores();
+        this.daos.getSeguroMotoristaDAO().inserir(seguro);
+        this.notificarObservadores();
         return seguro;
     }
 
     /**
-     * Registra uma ocorrência no histórico do cliente (RF11, RF24, RF25).
+     * Registra uma ocorrência no histórico do cliente.
      *
      * @param clienteId cliente envolvido
      * @param locacaoId locação relacionada, se houver
@@ -205,53 +212,57 @@ public class ClienteModel extends ModeloBase {
      * @return ocorrência gravada
      */
     public OcorrenciaCliente registrarOcorrencia(Long clienteId, Long locacaoId, TipoOcorrencia tipo, String descricao) {
-        buscar(exigir(clienteId, "o cliente"));
+        this.buscar(exigir(clienteId, "o cliente"));
         OcorrenciaCliente ocorrencia = new OcorrenciaCliente();
         ocorrencia.setClienteId(clienteId);
         ocorrencia.setLocacaoId(locacaoId);
         ocorrencia.setTipo(exigir(tipo, "o tipo da ocorrência"));
         ocorrencia.setDescricao(exigirTexto(descricao, "a descrição da ocorrência"));
-        ocorrencia.setDataHora(agora());
-        emTransacao(() -> {
-            daos.getOcorrenciaClienteDAO().inserir(ocorrencia);
-            auditar("REGISTRO_OCORRENCIA", "ocorrencia_cliente", ocorrencia.getId(), tipo.name());
+        ocorrencia.setDataHora(this.agora());
+        this.emTransacao(() -> {
+            this.daos.getOcorrenciaClienteDAO().inserir(ocorrencia);
+            this.auditar("REGISTRO_OCORRENCIA", "ocorrencia_cliente", ocorrencia.getId(), tipo.name());
         });
-        notificarObservadores();
+        this.notificarObservadores();
         return ocorrencia;
     }
 
     /**
-     * Consulta o histórico completo do cliente (RF27).
+     * Consulta o histórico completo do cliente.
      *
      * @param clienteId cliente
      * @return reservas, locações, ocorrências e passagens pela lista negra
      */
     public HistoricoCliente consultarHistorico(Long clienteId) {
-        Cliente cliente = buscar(clienteId);
+        Cliente cliente = this.buscar(clienteId);
         return new HistoricoCliente(cliente,
-                daos.getReservaDAO().listarPorCliente(clienteId),
-                daos.getLocacaoDAO().listarPorCliente(clienteId),
-                daos.getOcorrenciaClienteDAO().listarPorCliente(clienteId),
-                daos.getListaNegraDAO().listarPorCliente(clienteId));
+                this.daos.getReservaDAO().listarPorCliente(clienteId),
+                this.daos.getLocacaoDAO().listarPorCliente(clienteId),
+                this.daos.getOcorrenciaClienteDAO().listarPorCliente(clienteId),
+                this.daos.getListaNegraDAO().listarPorCliente(clienteId));
     }
 
     /**
+     * Verifica se o cliente tem inclusão ativa na lista negra.
+     *
      * @param clienteId cliente
-     * @return {@code true} se o cliente tem inclusão ativa na lista negra (RN15)
+     * @return {@code true} se o cliente tem inclusão ativa na lista negra
      */
     public boolean possuiRestricaoAtiva(Long clienteId) {
-        return daos.getListaNegraDAO().buscarAtivaPorCliente(clienteId).isPresent();
+        return this.daos.getListaNegraDAO().buscarAtivaPorCliente(clienteId).isPresent();
     }
 
     /**
+     * Lista inclusões ativas na lista negra.
+     *
      * @return inclusões ativas na lista negra
      */
     public List<ListaNegra> listarListaNegraAtiva() {
-        return daos.getListaNegraDAO().listarAtivas();
+        return this.daos.getListaNegraDAO().listarAtivas();
     }
 
     /**
-     * Inclui o cliente na lista negra (RF26, RN11).
+     * Inclui o cliente na lista negra.
      * <p>
      * Exige perfil de gerente e histórico negativo: ao menos uma ocorrência de
      * acidente ou de problema de pagamento.
@@ -261,24 +272,24 @@ public class ClienteModel extends ModeloBase {
      * @return registro criado
      */
     public ListaNegra incluirNaListaNegra(Long clienteId, String motivo) {
-        exigirGerente("incluir clientes na lista negra");
-        buscar(exigir(clienteId, "o cliente"));
+        this.exigirGerente("incluir clientes na lista negra");
+        this.buscar(exigir(clienteId, "o cliente"));
         String justificativa = exigirTexto(motivo, "o motivo da inclusão");
-        if (possuiRestricaoAtiva(clienteId)) {
+        if (this.possuiRestricaoAtiva(clienteId)) {
             throw new RegraNegocioException("O cliente já está na lista negra.");
         }
-        if (daos.getOcorrenciaClienteDAO().contarNegativasPorCliente(clienteId) == 0) {
+        if (this.daos.getOcorrenciaClienteDAO().contarNegativasPorCliente(clienteId) == 0) {
             throw new RegraNegocioException("A inclusão exige histórico de inadimplência ou acidentes registrado.");
         }
         ListaNegra registro = new ListaNegra();
         registro.setClienteId(clienteId);
         registro.setMotivo(justificativa);
-        registro.setDataInclusao(agora());
-        emTransacao(() -> {
-            daos.getListaNegraDAO().inserir(registro);
-            auditar("INCLUSAO_LISTA_NEGRA", "lista_negra", registro.getId(), justificativa);
+        registro.setDataInclusao(this.agora());
+        this.emTransacao(() -> {
+            this.daos.getListaNegraDAO().inserir(registro);
+            this.auditar("INCLUSAO_LISTA_NEGRA", "lista_negra", registro.getId(), justificativa);
         });
-        notificarObservadores();
+        this.notificarObservadores();
         return registro;
     }
 
@@ -288,18 +299,18 @@ public class ClienteModel extends ModeloBase {
      * @param listaNegraId registro a encerrar
      */
     public void removerDaListaNegra(Long listaNegraId) {
-        exigirGerente("remover clientes da lista negra");
-        ListaNegra registro = daos.getListaNegraDAO().buscarPorId(listaNegraId)
+        this.exigirGerente("remover clientes da lista negra");
+        ListaNegra registro = this.daos.getListaNegraDAO().buscarPorId(listaNegraId)
                 .orElseThrow(() -> new RegraNegocioException("Registro da lista negra não encontrado."));
         if (registro.getDataRemocao() != null) {
             throw new RegraNegocioException("Este registro já foi removido.");
         }
-        registro.setDataRemocao(agora());
-        emTransacao(() -> {
-            daos.getListaNegraDAO().atualizar(registro);
-            auditar("REMOCAO_LISTA_NEGRA", "lista_negra", registro.getId(), null);
+        registro.setDataRemocao(this.agora());
+        this.emTransacao(() -> {
+            this.daos.getListaNegraDAO().atualizar(registro);
+            this.auditar("REMOCAO_LISTA_NEGRA", "lista_negra", registro.getId(), null);
         });
-        notificarObservadores();
+        this.notificarObservadores();
     }
 
     /**
@@ -310,7 +321,7 @@ public class ClienteModel extends ModeloBase {
     private void validar(Cliente cliente) {
         cliente.setNome(exigirTexto(cliente.getNome(), "o nome do cliente"));
         exigir(cliente.getDataNascimento(), "a data de nascimento");
-        if (!cliente.getDataNascimento().isBefore(hoje())) {
+        if (!cliente.getDataNascimento().isBefore(this.hoje())) {
             throw new RegraNegocioException("Data de nascimento inválida.");
         }
         cliente.setCpf(normalizarCpf(cliente.getCpf()));
@@ -325,6 +336,8 @@ public class ClienteModel extends ModeloBase {
     }
 
     /**
+     * Obtém o texto sem espaços nas extremidades, ou nulo se estiver vazio.
+     *
      * @param texto texto digitado
      * @return o texto sem espaços nas extremidades, ou nulo se estiver vazio
      */
@@ -333,6 +346,8 @@ public class ClienteModel extends ModeloBase {
     }
 
     /**
+     * Obtém somente os dígitos, ou nulo se vazio.
+     *
      * @param cpf CPF digitado, com ou sem pontuação
      * @return somente os dígitos, ou nulo se vazio
      */

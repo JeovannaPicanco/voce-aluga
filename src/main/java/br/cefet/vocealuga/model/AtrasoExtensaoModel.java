@@ -16,10 +16,8 @@ import java.util.List;
 /**
  * Extensão de prazo e acompanhamento de locações atrasadas.
  * <p>
- * Implementa o diagrama de atividades 08 (Atraso e Extensão da Locação) e os
- * requisitos RF48, RF49 e RF50, com as regras RN38, RN39 e RN40. O sistema
- * apenas registra contatos e acionamentos; quem efetivamente atende são a
- * seguradora e a polícia (RI04).
+ * O sistema apenas registra contatos e acionamentos; quem efetivamente atende são a
+ * seguradora e a polícia.
  */
 public class AtrasoExtensaoModel extends ModeloBase {
 
@@ -30,6 +28,8 @@ public class AtrasoExtensaoModel extends ModeloBase {
     private final CalculoTarifaModel calculoTarifa;
 
     /**
+     * Cria o Model com a fábrica de DAOs, o relógio e a sessão informados.
+     *
      * @param daos    fábrica de DAOs
      * @param relogio relógio de referência
      * @param sessao  sessão do usuário autenticado
@@ -45,10 +45,10 @@ public class AtrasoExtensaoModel extends ModeloBase {
      * @return locações com cliente, carro e atraso
      */
     public List<LocacaoEmCurso> listarLocacoesEmAndamento() {
-        LocalDateTime agora = agora();
-        return daos.getLocacaoDAO().listarPorStatus(StatusLocacao.EM_ANDAMENTO).stream()
+        LocalDateTime agora = this.agora();
+        return this.daos.getLocacaoDAO().listarPorStatus(StatusLocacao.EM_ANDAMENTO).stream()
                 .filter(l -> l.getDevolucaoReal() == null)
-                .map(l -> LocacaoEmCurso.montar(daos, l, agora))
+                .map(l -> LocacaoEmCurso.montar(this.daos, l, agora))
                 .toList();
     }
 
@@ -58,19 +58,21 @@ public class AtrasoExtensaoModel extends ModeloBase {
      * @return locações em atraso, com dias e horas de atraso
      */
     public List<LocacaoEmCurso> listarLocacoesEmAtraso() {
-        return listarLocacoesEmAndamento().stream().filter(LocacaoEmCurso::atrasada).toList();
+        return this.listarLocacoesEmAndamento().stream().filter(LocacaoEmCurso::atrasada).toList();
     }
 
     /**
+     * Lista solicitações de extensão da locação, das mais recentes para as mais antigas.
+     *
      * @param locacaoId locação
      * @return solicitações de extensão da locação, das mais recentes para as mais antigas
      */
     public List<SolicitacaoExtensaoLocacao> listarSolicitacoes(Long locacaoId) {
-        return daos.getSolicitacaoExtensaoLocacaoDAO().listarPorLocacao(locacaoId);
+        return this.daos.getSolicitacaoExtensaoLocacaoDAO().listarPorLocacao(locacaoId);
     }
 
     /**
-     * Registra e decide o pedido de extensão feito pelo cliente por telefone (RN38, RF48).
+     * Registra e decide o pedido de extensão feito pelo cliente por telefone.
      * <p>
      * A extensão é recusada se o carro tiver manutenção programada para começar
      * até a nova data ou se estiver alocado a outra reserva com retirada antes
@@ -81,7 +83,7 @@ public class AtrasoExtensaoModel extends ModeloBase {
      * @return solicitação gravada, aprovada ou recusada
      */
     public SolicitacaoExtensaoLocacao solicitarExtensao(Long locacaoId, LocalDateTime novaDevolucao) {
-        Locacao locacao = buscarLocacaoAtiva(locacaoId);
+        Locacao locacao = this.buscarLocacaoAtiva(locacaoId);
         exigir(novaDevolucao, "a nova data de devolução");
         if (!novaDevolucao.isAfter(locacao.getDevolucaoPrevista())) {
             throw new RegraNegocioException("A nova data de devolução deve ser posterior à devolução prevista atual.");
@@ -90,31 +92,31 @@ public class AtrasoExtensaoModel extends ModeloBase {
         solicitacao.setLocacaoId(locacao.getId());
         solicitacao.setDevolucaoAnterior(locacao.getDevolucaoPrevista());
         solicitacao.setDevolucaoSolicitada(novaDevolucao);
-        solicitacao.setSolicitadaEm(agora());
-        solicitacao.setDecididaEm(agora());
-        String motivo = motivoRecusa(locacao, novaDevolucao);
+        solicitacao.setSolicitadaEm(this.agora());
+        solicitacao.setDecididaEm(this.agora());
+        String motivo = this.motivoRecusa(locacao, novaDevolucao);
         solicitacao.setStatus(motivo == null ? StatusExtensao.APROVADA : StatusExtensao.RECUSADA);
         solicitacao.setMotivoRecusa(motivo);
-        emTransacao(() -> {
-            daos.getSolicitacaoExtensaoLocacaoDAO().inserir(solicitacao);
+        this.emTransacao(() -> {
+            this.daos.getSolicitacaoExtensaoLocacaoDAO().inserir(solicitacao);
             if (motivo == null) {
                 locacao.setDevolucaoPrevista(novaDevolucao);
-                daos.getLocacaoDAO().atualizar(locacao);
-                daos.getContratoDAO().buscarPorLocacao(locacao.getId()).ifPresent(contrato -> {
-                    contrato.setValorEstimado(calculoTarifa.estimarValorLocacao(calculoTarifa.obterGrupoTarifado(locacao),
+                this.daos.getLocacaoDAO().atualizar(locacao);
+                this.daos.getContratoDAO().buscarPorLocacao(locacao.getId()).ifPresent(contrato -> {
+                    contrato.setValorEstimado(this.calculoTarifa.estimarValorLocacao(this.calculoTarifa.obterGrupoTarifado(locacao),
                             inicioDaLocacao(locacao), novaDevolucao));
-                    daos.getContratoDAO().atualizar(contrato);
+                    this.daos.getContratoDAO().atualizar(contrato);
                 });
             }
-            auditar("EXTENSAO_LOCACAO", "solicitacao_extensao_locacao", solicitacao.getId(),
+            this.auditar("EXTENSAO_LOCACAO", "solicitacao_extensao_locacao", solicitacao.getId(),
                     "Locação " + locacao.getId() + ": " + solicitacao.getStatus() + (motivo == null ? "" : " - " + motivo));
         });
-        notificarObservadores();
+        this.notificarObservadores();
         return solicitacao;
     }
 
     /**
-     * Rotina de verificação de atrasos (diagrama 08, RN39, RN40, RF49, RF50).
+     * Rotina de verificação de atrasos.
      * <p>
      * Para cada locação cujo carro não voltou até o fim do dia previsto, registra
      * o contato com o cliente (no máximo um por dia) e, quando o atraso atinge o
@@ -125,33 +127,33 @@ public class AtrasoExtensaoModel extends ModeloBase {
      */
     public RelatorioRotina verificarAtrasos() {
         RelatorioRotina relatorio = new RelatorioRotina("Verificação de atrasos");
-        int diasAcionamento = parametros.inteiro(Parametros.DIAS_ATRASO_ACIONAMENTO);
-        LocalDateTime agora = agora();
+        int diasAcionamento = this.parametros.inteiro(Parametros.DIAS_ATRASO_ACIONAMENTO);
+        LocalDateTime agora = this.agora();
         boolean houveRegistro = false;
-        for (Locacao locacao : daos.getLocacaoDAO().listarPorStatus(StatusLocacao.EM_ANDAMENTO)) {
-            if (locacao.getDevolucaoReal() != null || !hoje().isAfter(locacao.getDevolucaoPrevista().toLocalDate())
-                    || possuiExtensaoPendente(locacao.getId())) {
+        for (Locacao locacao : this.daos.getLocacaoDAO().listarPorStatus(StatusLocacao.EM_ANDAMENTO)) {
+            if (locacao.getDevolucaoReal() != null || !this.hoje().isAfter(locacao.getDevolucaoPrevista().toLocalDate())
+                    || this.possuiExtensaoPendente(locacao.getId())) {
                 continue;
             }
-            LocacaoEmCurso emCurso = LocacaoEmCurso.montar(daos, locacao, agora);
-            Long clienteId = buscarContrato(locacao.getId()).getClientePrincipalId();
+            LocacaoEmCurso emCurso = LocacaoEmCurso.montar(this.daos, locacao, agora);
+            Long clienteId = this.buscarContrato(locacao.getId()).getClientePrincipalId();
             StringBuilder linha = new StringBuilder("Locação ").append(locacao.getId())
                     .append(" (").append(emCurso.cliente()).append(", ").append(emCurso.carro()).append("): ")
                     .append("atraso de ").append(descreverAtraso(emCurso));
-            boolean notificar = !notificadaHoje(locacao.getId());
-            boolean acionar = emCurso.diasAtraso() >= diasAcionamento && !possuiAcionamento(locacao.getId());
+            boolean notificar = !this.notificadaHoje(locacao.getId());
+            boolean acionar = emCurso.diasAtraso() >= diasAcionamento && !this.possuiAcionamento(locacao.getId());
             if (notificar || acionar) {
-                emTransacao(() -> {
+                this.emTransacao(() -> {
                     if (notificar) {
-                        gravarOcorrencia(clienteId, locacao.getId(), TipoOcorrencia.NOTIFICACAO_ATRASO,
+                        this.gravarOcorrencia(clienteId, locacao.getId(), TipoOcorrencia.NOTIFICACAO_ATRASO,
                                 "Cliente notificado do atraso de " + descreverAtraso(emCurso) + " na devolução prevista para "
                                         + locacao.getDevolucaoPrevista().format(FORMATO_DATA_HORA) + ".");
-                        auditar("NOTIFICACAO_ATRASO", "locacao", locacao.getId(), null);
+                        this.auditar("NOTIFICACAO_ATRASO", "locacao", locacao.getId(), null);
                     }
                     if (acionar) {
-                        gravarOcorrencia(clienteId, locacao.getId(), TipoOcorrencia.ACIONAMENTO_SEGURADORA_POLICIA,
+                        this.gravarOcorrencia(clienteId, locacao.getId(), TipoOcorrencia.ACIONAMENTO_SEGURADORA_POLICIA,
                                 "Seguradora e polícia acionadas após " + emCurso.diasAtraso() + " dia(s) de atraso sem extensão.");
-                        auditar("ACIONAMENTO_SEGURADORA_POLICIA", "locacao", locacao.getId(), "Registrado pela rotina");
+                        this.auditar("ACIONAMENTO_SEGURADORA_POLICIA", "locacao", locacao.getId(), "Registrado pela rotina");
                     }
                 });
                 houveRegistro = true;
@@ -165,30 +167,30 @@ public class AtrasoExtensaoModel extends ModeloBase {
             relatorio.adicionar(linha.toString());
         }
         if (houveRegistro) {
-            notificarObservadores();
+            this.notificarObservadores();
         }
         return relatorio;
     }
 
     /**
-     * Registra um contato feito pelo agente com o cliente de uma locação (RF49).
+     * Registra um contato feito pelo agente com o cliente de uma locação.
      *
      * @param locacaoId locação
      * @param descricao resumo do contato
      */
     public void registrarContatoCliente(Long locacaoId, String descricao) {
         String texto = exigirTexto(descricao, "o resumo do contato com o cliente");
-        Locacao locacao = buscarLocacaoAtiva(locacaoId);
-        Long clienteId = buscarContrato(locacao.getId()).getClientePrincipalId();
-        emTransacao(() -> {
-            gravarOcorrencia(clienteId, locacao.getId(), TipoOcorrencia.NOTIFICACAO_ATRASO, texto);
-            auditar("CONTATO_CLIENTE", "locacao", locacao.getId(), texto);
+        Locacao locacao = this.buscarLocacaoAtiva(locacaoId);
+        Long clienteId = this.buscarContrato(locacao.getId()).getClientePrincipalId();
+        this.emTransacao(() -> {
+            this.gravarOcorrencia(clienteId, locacao.getId(), TipoOcorrencia.NOTIFICACAO_ATRASO, texto);
+            this.auditar("CONTATO_CLIENTE", "locacao", locacao.getId(), texto);
         });
-        notificarObservadores();
+        this.notificarObservadores();
     }
 
     /**
-     * Registra o acionamento da seguradora e da polícia feito pelo gerente (RN40, RF50).
+     * Registra o acionamento da seguradora e da polícia feito pelo gerente.
      * <p>
      * Exige que o atraso tenha atingido o número de dias configurado e que o
      * acionamento ainda não tenha sido registrado para a locação.
@@ -196,67 +198,73 @@ public class AtrasoExtensaoModel extends ModeloBase {
      * @param locacaoId locação atrasada
      */
     public void registrarAcionamento(Long locacaoId) {
-        exigirGerente("registrar o acionamento de seguradora e polícia");
-        Locacao locacao = buscarLocacaoAtiva(locacaoId);
-        int diasAcionamento = parametros.inteiro(Parametros.DIAS_ATRASO_ACIONAMENTO);
-        LocacaoEmCurso emCurso = LocacaoEmCurso.montar(daos, locacao, agora());
+        this.exigirGerente("registrar o acionamento de seguradora e polícia");
+        Locacao locacao = this.buscarLocacaoAtiva(locacaoId);
+        int diasAcionamento = this.parametros.inteiro(Parametros.DIAS_ATRASO_ACIONAMENTO);
+        LocacaoEmCurso emCurso = LocacaoEmCurso.montar(this.daos, locacao, this.agora());
         if (emCurso.diasAtraso() < diasAcionamento) {
             throw new RegraNegocioException("O acionamento só é feito após " + diasAcionamento
                     + " dias de atraso; esta locação tem " + emCurso.diasAtraso() + ".");
         }
-        if (possuiAcionamento(locacao.getId())) {
+        if (this.possuiAcionamento(locacao.getId())) {
             throw new RegraNegocioException("O acionamento de seguradora e polícia já foi registrado para esta locação.");
         }
-        Long clienteId = buscarContrato(locacao.getId()).getClientePrincipalId();
-        emTransacao(() -> {
-            gravarOcorrencia(clienteId, locacao.getId(), TipoOcorrencia.ACIONAMENTO_SEGURADORA_POLICIA,
+        Long clienteId = this.buscarContrato(locacao.getId()).getClientePrincipalId();
+        this.emTransacao(() -> {
+            this.gravarOcorrencia(clienteId, locacao.getId(), TipoOcorrencia.ACIONAMENTO_SEGURADORA_POLICIA,
                     "Gerente acionou seguradora e polícia após " + emCurso.diasAtraso() + " dia(s) de atraso.");
-            auditar("ACIONAMENTO_SEGURADORA_POLICIA", "locacao", locacao.getId(), "Registrado pelo gerente");
+            this.auditar("ACIONAMENTO_SEGURADORA_POLICIA", "locacao", locacao.getId(), "Registrado pelo gerente");
         });
-        notificarObservadores();
+        this.notificarObservadores();
     }
 
     /**
-     * Procura motivo para recusar a extensão (RN38).
+     * Procura motivo para recusar a extensão.
      *
      * @param locacao       locação
      * @param novaDevolucao nova data pedida
      * @return motivo da recusa, ou nulo se a extensão pode ser concedida
      */
     private String motivoRecusa(Locacao locacao, LocalDateTime novaDevolucao) {
-        if (daos.getManutencaoDAO().existeManutencaoAbertaDoCarroAte(locacao.getCarroId(), novaDevolucao)) {
+        if (this.daos.getManutencaoDAO().existeManutencaoAbertaDoCarroAte(locacao.getCarroId(), novaDevolucao)) {
             return "O carro tem manutenção programada para o período solicitado.";
         }
-        if (daos.getAlocacaoReservaDAO().existeReservaAlocadaAoCarroComRetiradaAte(locacao.getCarroId(), novaDevolucao)) {
+        if (this.daos.getAlocacaoReservaDAO().existeReservaAlocadaAoCarroComRetiradaAte(locacao.getCarroId(), novaDevolucao)) {
             return "O carro está alocado a outra reserva com retirada antes da nova data.";
         }
         return null;
     }
 
     /**
+     * Verifica se há pedido de extensão ainda sem decisão.
+     *
      * @param locacaoId locação
      * @return {@code true} se há pedido de extensão ainda sem decisão
      */
     private boolean possuiExtensaoPendente(Long locacaoId) {
-        return daos.getSolicitacaoExtensaoLocacaoDAO().listarPorLocacao(locacaoId).stream()
+        return this.daos.getSolicitacaoExtensaoLocacaoDAO().listarPorLocacao(locacaoId).stream()
                 .anyMatch(s -> s.getStatus() == StatusExtensao.PENDENTE);
     }
 
     /**
+     * Verifica se o cliente já foi notificado do atraso hoje.
+     *
      * @param locacaoId locação
-     * @return {@code true} se o cliente já foi notificado do atraso hoje (RN39)
+     * @return {@code true} se o cliente já foi notificado do atraso hoje
      */
     private boolean notificadaHoje(Long locacaoId) {
-        return daos.getOcorrenciaClienteDAO().listarPorLocacaoETipo(locacaoId, TipoOcorrencia.NOTIFICACAO_ATRASO).stream()
-                .anyMatch(o -> o.getDataHora().toLocalDate().equals(hoje()));
+        return this.daos.getOcorrenciaClienteDAO().listarPorLocacaoETipo(locacaoId, TipoOcorrencia.NOTIFICACAO_ATRASO).stream()
+                .anyMatch(o -> o.getDataHora().toLocalDate().equals(this.hoje()));
     }
 
     /**
+     * Verifica se o acionamento de seguradora e polícia já foi registrado.
+     *
      * @param locacaoId locação
-     * @return {@code true} se o acionamento de seguradora e polícia já foi registrado (RN40)
+     * @return {@code true} se o acionamento de seguradora e polícia já foi registrado
      */
     private boolean possuiAcionamento(Long locacaoId) {
-        return !daos.getOcorrenciaClienteDAO()
+        return !this.daos.getOcorrenciaClienteDAO()
                 .listarPorLocacaoETipo(locacaoId, TipoOcorrencia.ACIONAMENTO_SEGURADORA_POLICIA).isEmpty();
     }
 
@@ -268,7 +276,7 @@ public class AtrasoExtensaoModel extends ModeloBase {
      */
     private Locacao buscarLocacaoAtiva(Long locacaoId) {
         exigir(locacaoId, "a locação");
-        Locacao locacao = daos.getLocacaoDAO().buscarPorId(locacaoId)
+        Locacao locacao = this.daos.getLocacaoDAO().buscarPorId(locacaoId)
                 .orElseThrow(() -> new RegraNegocioException("Locação não encontrada."));
         if (locacao.getStatus() != StatusLocacao.EM_ANDAMENTO || locacao.getDevolucaoReal() != null) {
             throw new RegraNegocioException("A locação não está em andamento com o carro em posse do cliente.");
@@ -277,11 +285,13 @@ public class AtrasoExtensaoModel extends ModeloBase {
     }
 
     /**
+     * Busca contrato da locação.
+     *
      * @param locacaoId locação
      * @return contrato da locação
      */
     private Contrato buscarContrato(Long locacaoId) {
-        return daos.getContratoDAO().buscarPorLocacao(locacaoId)
+        return this.daos.getContratoDAO().buscarPorLocacao(locacaoId)
                 .orElseThrow(() -> new RegraNegocioException("Contrato da locação não encontrado."));
     }
 
@@ -299,11 +309,13 @@ public class AtrasoExtensaoModel extends ModeloBase {
         ocorrencia.setLocacaoId(locacaoId);
         ocorrencia.setTipo(tipo);
         ocorrencia.setDescricao(descricao.length() > 1000 ? descricao.substring(0, 1000) : descricao);
-        ocorrencia.setDataHora(agora());
-        daos.getOcorrenciaClienteDAO().inserir(ocorrencia);
+        ocorrencia.setDataHora(this.agora());
+        this.daos.getOcorrenciaClienteDAO().inserir(ocorrencia);
     }
 
     /**
+     * Obtém atraso em dias e horas, como "2 dia(s) e 5 hora(s)".
+     *
      * @param emCurso locação atrasada
      * @return atraso em dias e horas, como "2 dia(s) e 5 hora(s)"
      */
@@ -312,6 +324,8 @@ public class AtrasoExtensaoModel extends ModeloBase {
     }
 
     /**
+     * Obtém retirada efetiva, ou a prevista se a efetiva não estiver registrada.
+     *
      * @param locacao locação
      * @return retirada efetiva, ou a prevista se a efetiva não estiver registrada
      */

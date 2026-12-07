@@ -49,7 +49,7 @@ public interface ManutencaoDAO {
     void excluir(Long id);
 
     /**
-     * Verifica se o carro tem manutenção agendada ou em andamento que começa até o limite (RN38).
+     * Verifica se o carro tem manutenção agendada ou em andamento que começa até o limite.
      *
      * @param carroId carro
      * @param limite  data e hora limite do início previsto
@@ -74,7 +74,7 @@ public interface ManutencaoDAO {
     List<Manutencao> listarPorStatus(StatusManutencao status);
 
     /**
-     * Lista as revisões agendadas do carro que se sobrepõem ao período (RN07).
+     * Lista as revisões agendadas do carro que se sobrepõem ao período.
      *
      * @param carroId carro
      * @param inicio  início do período
@@ -84,7 +84,7 @@ public interface ManutencaoDAO {
     List<Manutencao> listarRevisoesAgendadasDoCarroNoPeriodo(Long carroId, LocalDateTime inicio, LocalDateTime fim);
 
     /**
-     * Busca a revisão concluída mais recente do carro (RN29).
+     * Busca a revisão concluída mais recente do carro.
      *
      * @param carroId carro
      * @return a última revisão concluída, se houver

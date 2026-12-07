@@ -17,7 +17,7 @@ public class LocadoraExternaDAOMySQL extends DAOMySQL implements LocadoraExterna
 
     @Override
     public Long inserir(LocadoraExterna locadoraExterna) {
-        Long id = inserirRetornandoId("INSERT INTO locadora_externa (nome, cnpj) VALUES (?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO locadora_externa (nome, cnpj) VALUES (?, ?)",
                 locadoraExterna.getNome(),
                 locadoraExterna.getCnpj());
         locadoraExterna.setId(id);
@@ -26,7 +26,7 @@ public class LocadoraExternaDAOMySQL extends DAOMySQL implements LocadoraExterna
 
     @Override
     public void atualizar(LocadoraExterna locadoraExterna) {
-        executar("UPDATE locadora_externa SET nome = ?, cnpj = ? WHERE id = ?",
+        this.executar("UPDATE locadora_externa SET nome = ?, cnpj = ? WHERE id = ?",
                 locadoraExterna.getNome(),
                 locadoraExterna.getCnpj(),
                 locadoraExterna.getId());
@@ -34,17 +34,17 @@ public class LocadoraExternaDAOMySQL extends DAOMySQL implements LocadoraExterna
 
     @Override
     public Optional<LocadoraExterna> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<LocadoraExterna> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM locadora_externa WHERE id = ?", id);
+        this.executar("DELETE FROM locadora_externa WHERE id = ?", id);
     }
 
     /**

@@ -17,7 +17,7 @@ public class ClienteDAOMySQL extends DAOMySQL implements ClienteDAO {
 
     @Override
     public Long inserir(Cliente cliente) {
-        Long id = inserirRetornandoId("INSERT INTO cliente (nome, cpf, data_nascimento, email, telefone) VALUES (?, ?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO cliente (nome, cpf, data_nascimento, email, telefone) VALUES (?, ?, ?, ?, ?)",
                 cliente.getNome(),
                 cliente.getCpf(),
                 cliente.getDataNascimento(),
@@ -29,7 +29,7 @@ public class ClienteDAOMySQL extends DAOMySQL implements ClienteDAO {
 
     @Override
     public void atualizar(Cliente cliente) {
-        executar("UPDATE cliente SET nome = ?, cpf = ?, data_nascimento = ?, email = ?, telefone = ? WHERE id = ?",
+        this.executar("UPDATE cliente SET nome = ?, cpf = ?, data_nascimento = ?, email = ?, telefone = ? WHERE id = ?",
                 cliente.getNome(),
                 cliente.getCpf(),
                 cliente.getDataNascimento(),
@@ -40,28 +40,28 @@ public class ClienteDAOMySQL extends DAOMySQL implements ClienteDAO {
 
     @Override
     public Optional<Cliente> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<Cliente> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM cliente WHERE id = ?", id);
+        this.executar("DELETE FROM cliente WHERE id = ?", id);
     }
 
     @Override
     public Optional<Cliente> buscarPorCpf(String cpf) {
-        return consultarUm(SELECT + " WHERE cpf = ?", this::mapear, cpf);
+        return this.consultarUm(SELECT + " WHERE cpf = ?", this::mapear, cpf);
     }
 
     @Override
     public List<Cliente> pesquisar(String texto) {
         String filtro = "%" + (texto == null ? "" : texto.trim()) + "%";
-        return consultar(SELECT + " WHERE nome LIKE ? OR cpf LIKE ? ORDER BY nome", this::mapear, filtro, filtro);
+        return this.consultar(SELECT + " WHERE nome LIKE ? OR cpf LIKE ? ORDER BY nome", this::mapear, filtro, filtro);
     }
 
     /**

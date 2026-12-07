@@ -29,13 +29,17 @@ public class MovimentoPontos {
     private LocalDateTime validadeEm;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -43,13 +47,17 @@ public class MovimentoPontos {
     }
 
     /**
+     * Obtém o valor de {@link #clienteFidelidadeId}.
+     *
      * @return conta de pontos
      */
     public Long getClienteFidelidadeId() {
-        return clienteFidelidadeId;
+        return this.clienteFidelidadeId;
     }
 
     /**
+     * Define o valor de {@link #clienteFidelidadeId}.
+     *
      * @param clienteFidelidadeId conta de pontos
      */
     public void setClienteFidelidadeId(Long clienteFidelidadeId) {
@@ -57,13 +65,17 @@ public class MovimentoPontos {
     }
 
     /**
+     * Obtém o valor de {@link #locacaoId}.
+     *
      * @return locação de origem ou de resgate
      */
     public Long getLocacaoId() {
-        return locacaoId;
+        return this.locacaoId;
     }
 
     /**
+     * Define o valor de {@link #locacaoId}.
+     *
      * @param locacaoId locação de origem ou de resgate
      */
     public void setLocacaoId(Long locacaoId) {
@@ -71,13 +83,17 @@ public class MovimentoPontos {
     }
 
     /**
+     * Obtém o valor de {@link #reservaId}.
+     *
      * @return reserva da locação grátis, quando houver
      */
     public Long getReservaId() {
-        return reservaId;
+        return this.reservaId;
     }
 
     /**
+     * Define o valor de {@link #reservaId}.
+     *
      * @param reservaId reserva da locação grátis, quando houver
      */
     public void setReservaId(Long reservaId) {
@@ -85,13 +101,17 @@ public class MovimentoPontos {
     }
 
     /**
+     * Obtém o valor de {@link #tipo}.
+     *
      * @return natureza da movimentação
      */
     public TipoMovimentoPontos getTipo() {
-        return tipo;
+        return this.tipo;
     }
 
     /**
+     * Define o valor de {@link #tipo}.
+     *
      * @param tipo natureza da movimentação
      */
     public void setTipo(TipoMovimentoPontos tipo) {
@@ -99,13 +119,17 @@ public class MovimentoPontos {
     }
 
     /**
+     * Obtém o valor de {@link #pontos}.
+     *
      * @return crédito positivo ou débito negativo
      */
     public Integer getPontos() {
-        return pontos;
+        return this.pontos;
     }
 
     /**
+     * Define o valor de {@link #pontos}.
+     *
      * @param pontos crédito positivo ou débito negativo
      */
     public void setPontos(Integer pontos) {
@@ -113,13 +137,17 @@ public class MovimentoPontos {
     }
 
     /**
+     * Obtém o valor de {@link #ocorridoEm}.
+     *
      * @return hora do evento
      */
     public LocalDateTime getOcorridoEm() {
-        return ocorridoEm;
+        return this.ocorridoEm;
     }
 
     /**
+     * Define o valor de {@link #ocorridoEm}.
+     *
      * @param ocorridoEm hora do evento
      */
     public void setOcorridoEm(LocalDateTime ocorridoEm) {
@@ -127,13 +155,17 @@ public class MovimentoPontos {
     }
 
     /**
+     * Obtém o valor de {@link #validadeEm}.
+     *
      * @return validade de um lote ganho
      */
     public LocalDateTime getValidadeEm() {
-        return validadeEm;
+        return this.validadeEm;
     }
 
     /**
+     * Define o valor de {@link #validadeEm}.
+     *
      * @param validadeEm validade de um lote ganho
      */
     public void setValidadeEm(LocalDateTime validadeEm) {
@@ -148,16 +180,16 @@ public class MovimentoPontos {
         if (!(o instanceof MovimentoPontos outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return "MovimentoPontos #" + id;
+        return "MovimentoPontos #" + this.id;
     }
 }

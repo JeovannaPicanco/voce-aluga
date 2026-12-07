@@ -58,7 +58,7 @@ public interface LocacaoDAO {
 
     /**
      * Verifica se o cliente, como motorista principal ou autorizado, tem locação
-     * programada ou em andamento que se sobrepõe ao período (RN16).
+     * programada ou em andamento que se sobrepõe ao período.
      *
      * @param clienteId cliente
      * @param inicio    início do período
@@ -85,7 +85,7 @@ public interface LocacaoDAO {
 
     /**
      * Conta as locações programadas ou em andamento de carros de um grupo retirados
-     * em uma filial cujo período se sobrepõe ao intervalo (RF38). Locações ligadas a
+     * em uma filial cujo período se sobrepõe ao intervalo. Locações ligadas a
      * reservas ainda não atendidas não são contadas, pois a reserva já ocupa a capacidade.
      *
      * @param filialRetiradaId filial de retirada

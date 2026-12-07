@@ -18,7 +18,7 @@ public class VistoriaCarroDAOMySQL extends DAOMySQL implements VistoriaCarroDAO 
 
     @Override
     public Long inserir(VistoriaCarro vistoriaCarro) {
-        Long id = inserirRetornandoId("INSERT INTO vistoria_carro (locacao_id, carro_id, funcionario_id, tipo, realizada_em, condicoes, aprovada) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO vistoria_carro (locacao_id, carro_id, funcionario_id, tipo, realizada_em, condicoes, aprovada) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 vistoriaCarro.getLocacaoId(),
                 vistoriaCarro.getCarroId(),
                 vistoriaCarro.getFuncionarioId(),
@@ -32,7 +32,7 @@ public class VistoriaCarroDAOMySQL extends DAOMySQL implements VistoriaCarroDAO 
 
     @Override
     public void atualizar(VistoriaCarro vistoriaCarro) {
-        executar("UPDATE vistoria_carro SET locacao_id = ?, carro_id = ?, funcionario_id = ?, tipo = ?, realizada_em = ?, condicoes = ?, aprovada = ? WHERE id = ?",
+        this.executar("UPDATE vistoria_carro SET locacao_id = ?, carro_id = ?, funcionario_id = ?, tipo = ?, realizada_em = ?, condicoes = ?, aprovada = ? WHERE id = ?",
                 vistoriaCarro.getLocacaoId(),
                 vistoriaCarro.getCarroId(),
                 vistoriaCarro.getFuncionarioId(),
@@ -45,17 +45,17 @@ public class VistoriaCarroDAOMySQL extends DAOMySQL implements VistoriaCarroDAO 
 
     @Override
     public Optional<VistoriaCarro> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<VistoriaCarro> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM vistoria_carro WHERE id = ?", id);
+        this.executar("DELETE FROM vistoria_carro WHERE id = ?", id);
     }
 
     /**

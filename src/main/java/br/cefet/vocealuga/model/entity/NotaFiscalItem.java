@@ -25,13 +25,17 @@ public class NotaFiscalItem {
     private Boolean elegivelPontos;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -39,13 +43,17 @@ public class NotaFiscalItem {
     }
 
     /**
+     * Obtém o valor de {@link #notaFiscalId}.
+     *
      * @return nota que contém o item
      */
     public Long getNotaFiscalId() {
-        return notaFiscalId;
+        return this.notaFiscalId;
     }
 
     /**
+     * Define o valor de {@link #notaFiscalId}.
+     *
      * @param notaFiscalId nota que contém o item
      */
     public void setNotaFiscalId(Long notaFiscalId) {
@@ -53,13 +61,17 @@ public class NotaFiscalItem {
     }
 
     /**
+     * Obtém o valor de {@link #tipo}.
+     *
      * @return classificação de cobrança
      */
     public TipoItemNotaFiscal getTipo() {
-        return tipo;
+        return this.tipo;
     }
 
     /**
+     * Define o valor de {@link #tipo}.
+     *
      * @param tipo classificação de cobrança
      */
     public void setTipo(TipoItemNotaFiscal tipo) {
@@ -67,13 +79,17 @@ public class NotaFiscalItem {
     }
 
     /**
+     * Obtém o valor de {@link #descricao}.
+     *
      * @return descrição legível
      */
     public String getDescricao() {
-        return descricao;
+        return this.descricao;
     }
 
     /**
+     * Define o valor de {@link #descricao}.
+     *
      * @param descricao descrição legível
      */
     public void setDescricao(String descricao) {
@@ -81,13 +97,17 @@ public class NotaFiscalItem {
     }
 
     /**
+     * Obtém o valor de {@link #valor}.
+     *
      * @return valor cobrado
      */
     public BigDecimal getValor() {
-        return valor;
+        return this.valor;
     }
 
     /**
+     * Define o valor de {@link #valor}.
+     *
      * @param valor valor cobrado
      */
     public void setValor(BigDecimal valor) {
@@ -95,13 +115,17 @@ public class NotaFiscalItem {
     }
 
     /**
+     * Obtém o valor de {@link #elegivelPontos}.
+     *
      * @return somente custo básico pode ser pago com pontos
      */
     public Boolean getElegivelPontos() {
-        return elegivelPontos;
+        return this.elegivelPontos;
     }
 
     /**
+     * Define o valor de {@link #elegivelPontos}.
+     *
      * @param elegivelPontos somente custo básico pode ser pago com pontos
      */
     public void setElegivelPontos(Boolean elegivelPontos) {
@@ -116,16 +140,16 @@ public class NotaFiscalItem {
         if (!(o instanceof NotaFiscalItem outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return "NotaFiscalItem #" + id;
+        return "NotaFiscalItem #" + this.id;
     }
 }

@@ -25,8 +25,8 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 
 /**
- * Controlador da visão de entrega do carro (diagrama 05) e de registro do não
- * comparecimento na retirada (diagrama 06).
+ * Controlador da visão de entrega do carro e de registro do não
+ * comparecimento na retirada.
  */
 public class EntregaController extends ControladorTela implements Observador {
 
@@ -35,30 +35,54 @@ public class EntregaController extends ControladorTela implements Observador {
     /** Model do não comparecimento. */
     private final NaoComparecimentoModel naoComparecimento;
 
+    /** Tabela de reservas alocadas até hoje e locações programadas. */
     @FXML private TableView<EntregaPendente> tabelaPendentes;
+    /** Coluna "Origem" de {@link #tabelaPendentes}. */
     @FXML private TableColumn<EntregaPendente, String> colunaOrigem;
+    /** Coluna "Cliente" de {@link #tabelaPendentes}. */
     @FXML private TableColumn<EntregaPendente, String> colunaCliente;
+    /** Coluna "Carro" de {@link #tabelaPendentes}. */
     @FXML private TableColumn<EntregaPendente, String> colunaCarro;
+    /** Coluna "Retirada" de {@link #tabelaPendentes}. */
     @FXML private TableColumn<EntregaPendente, String> colunaRetirada;
+    /** Coluna "Valor estimado" de {@link #tabelaPendentes}. */
     @FXML private TableColumn<EntregaPendente, String> colunaValor;
 
+    /** Rótulo com o cliente da entrega selecionada. */
     @FXML private Label rotuloCliente;
+    /** Rótulo com o carro da entrega selecionada. */
     @FXML private Label rotuloCarro;
+    /** Rótulo com o valor estimado da entrega selecionada. */
     @FXML private Label rotuloValor;
+    /** Seletor "Cliente cadastrado". */
     @FXML private ComboBox<Cliente> campoAdicional;
+    /** Lista de motoristas autorizados. */
     @FXML private ListView<Cliente> listaAdicionais;
+    /** Seletor "Motorista responsável". */
     @FXML private ComboBox<Cliente> campoResponsavel;
+    /** Seletor "2. Cartão garantidor". */
     @FXML private ComboBox<CartaoCredito> campoCartao;
+    /** Caixa de seleção "Não aparenta estar alcoolizado, drogado ou incapaz de dirigir". */
     @FXML private CheckBox campoApto;
+    /** Caixa de seleção "Pneus". */
     @FXML private CheckBox campoPneus;
+    /** Caixa de seleção "Freios". */
     @FXML private CheckBox campoFreios;
+    /** Caixa de seleção "Luzes". */
     @FXML private CheckBox campoLuzes;
+    /** Caixa de seleção "Escapamento". */
     @FXML private CheckBox campoEscapamento;
+    /** Caixa de seleção "Limpadores". */
     @FXML private CheckBox campoLimpadores;
+    /** Caixa de seleção "Limpeza". */
     @FXML private CheckBox campoLimpeza;
+    /** Caixa de seleção "Tanque cheio". */
     @FXML private CheckBox campoTanque;
+    /** Caixa de seleção "Óleo e água". */
     @FXML private CheckBox campoOleoAgua;
+    /** Caixa de seleção "Conformidade legal". */
     @FXML private CheckBox campoConformidade;
+    /** Área de texto "Observações da vistoria". */
     @FXML private TextArea campoObservacoes;
 
     /** Entrega pendente selecionada na lista. */
@@ -67,6 +91,8 @@ public class EntregaController extends ControladorTela implements Observador {
     private Cliente principal;
 
     /**
+     * Cria o controlador com os Models e o seletor de visões informados.
+     *
      * @param modelos   Models da aplicação
      * @param navegador seletor de visões
      */
@@ -80,17 +106,17 @@ public class EntregaController extends ControladorTela implements Observador {
      */
     @FXML
     private void initialize() {
-        coluna(colunaOrigem, EntregaPendente::origem);
-        coluna(colunaCliente, EntregaPendente::cliente);
-        coluna(colunaCarro, EntregaPendente::carro);
-        coluna(colunaRetirada, e -> formatar(e.retiradaPrevista()));
-        coluna(colunaValor, e -> moeda(e.valorEstimado()));
-        tabelaPendentes.getSelectionModel().selectedItemProperty().addListener((obs, antes, item) -> selecionar(item));
-        model.adicionarObservador(this);
-        naoComparecimento.adicionarObservador(this);
-        executar(() -> campoAdicional.setItems(FXCollections.observableArrayList(model.listarClientes())));
-        carregarPendentes();
-        selecionar(null);
+        coluna(this.colunaOrigem, EntregaPendente::origem);
+        coluna(this.colunaCliente, EntregaPendente::cliente);
+        coluna(this.colunaCarro, EntregaPendente::carro);
+        coluna(this.colunaRetirada, e -> formatar(e.retiradaPrevista()));
+        coluna(this.colunaValor, e -> moeda(e.valorEstimado()));
+        this.tabelaPendentes.getSelectionModel().selectedItemProperty().addListener((obs, antes, item) -> this.selecionar(item));
+        this.model.adicionarObservador(this);
+        this.naoComparecimento.adicionarObservador(this);
+        this.executar(() -> this.campoAdicional.setItems(FXCollections.observableArrayList(this.model.listarClientes())));
+        this.carregarPendentes();
+        this.selecionar(null);
     }
 
     /**
@@ -98,8 +124,8 @@ public class EntregaController extends ControladorTela implements Observador {
      */
     @Override
     public void aoSair() {
-        model.removerObservador(this);
-        naoComparecimento.removerObservador(this);
+        this.model.removerObservador(this);
+        this.naoComparecimento.removerObservador(this);
     }
 
     /**
@@ -109,7 +135,7 @@ public class EntregaController extends ControladorTela implements Observador {
      */
     @Override
     public void atualizar(Observavel origem) {
-        carregarPendentes();
+        this.carregarPendentes();
     }
 
     /**
@@ -117,24 +143,24 @@ public class EntregaController extends ControladorTela implements Observador {
      */
     @FXML
     private void carregarPendentes() {
-        executar(() -> tabelaPendentes.setItems(FXCollections.observableArrayList(model.listarEntregasPendentes())));
+        this.executar(() -> this.tabelaPendentes.setItems(FXCollections.observableArrayList(this.model.listarEntregasPendentes())));
     }
 
     /**
-     * Acrescenta o cliente escolhido como motorista adicional autorizado (RF31).
+     * Acrescenta o cliente escolhido como motorista adicional autorizado.
      */
     @FXML
     private void adicionarMotorista() {
-        Cliente cliente = campoAdicional.getValue();
-        if (cliente == null || principal == null) {
-            avisar("Selecione uma entrega e o cliente a autorizar.");
+        Cliente cliente = this.campoAdicional.getValue();
+        if (cliente == null || this.principal == null) {
+            this.avisar("Selecione uma entrega e o cliente a autorizar.");
             return;
         }
-        boolean repetido = Objects.equals(cliente.getId(), principal.getId())
-                || listaAdicionais.getItems().stream().anyMatch(c -> Objects.equals(c.getId(), cliente.getId()));
+        boolean repetido = Objects.equals(cliente.getId(), this.principal.getId())
+                || this.listaAdicionais.getItems().stream().anyMatch(c -> Objects.equals(c.getId(), cliente.getId()));
         if (!repetido) {
-            listaAdicionais.getItems().add(cliente);
-            atualizarMotoristas();
+            this.listaAdicionais.getItems().add(cliente);
+            this.atualizarMotoristas();
         }
     }
 
@@ -143,10 +169,10 @@ public class EntregaController extends ControladorTela implements Observador {
      */
     @FXML
     private void removerMotorista() {
-        Cliente cliente = listaAdicionais.getSelectionModel().getSelectedItem();
+        Cliente cliente = this.listaAdicionais.getSelectionModel().getSelectedItem();
         if (cliente != null) {
-            listaAdicionais.getItems().remove(cliente);
-            atualizarMotoristas();
+            this.listaAdicionais.getItems().remove(cliente);
+            this.atualizarMotoristas();
         }
     }
 
@@ -155,49 +181,49 @@ public class EntregaController extends ControladorTela implements Observador {
      */
     @FXML
     private void liberarCarro() {
-        if (selecionada == null) {
-            avisar("Selecione a reserva ou locação a entregar.");
+        if (this.selecionada == null) {
+            this.avisar("Selecione a reserva ou locação a entregar.");
             return;
         }
         Locacao[] entregue = new Locacao[1];
-        boolean concluida = executar(() -> {
-            Cliente responsavel = campoResponsavel.getValue();
-            CartaoCredito cartao = campoCartao.getValue();
-            entregue[0] = model.realizarEntrega(new DadosEntrega(
-                    selecionada.reservaId(),
-                    selecionada.locacaoId(),
-                    listaAdicionais.getItems().stream().map(Cliente::getId).toList(),
+        boolean concluida = this.executar(() -> {
+            Cliente responsavel = this.campoResponsavel.getValue();
+            CartaoCredito cartao = this.campoCartao.getValue();
+            entregue[0] = this.model.realizarEntrega(new DadosEntrega(
+                    this.selecionada.reservaId(),
+                    this.selecionada.locacaoId(),
+                    this.listaAdicionais.getItems().stream().map(Cliente::getId).toList(),
                     responsavel == null ? null : responsavel.getId(),
                     cartao == null ? null : cartao.getId(),
-                    campoApto.isSelected(),
-                    new ChecklistVistoria(campoPneus.isSelected(), campoFreios.isSelected(), campoLuzes.isSelected(),
-                            campoEscapamento.isSelected(), campoLimpadores.isSelected(), campoLimpeza.isSelected(),
-                            campoTanque.isSelected(), campoOleoAgua.isSelected(), campoConformidade.isSelected()),
-                    campoObservacoes.getText()));
+                    this.campoApto.isSelected(),
+                    new ChecklistVistoria(this.campoPneus.isSelected(), this.campoFreios.isSelected(), this.campoLuzes.isSelected(),
+                            this.campoEscapamento.isSelected(), this.campoLimpadores.isSelected(), this.campoLimpeza.isSelected(),
+                            this.campoTanque.isSelected(), this.campoOleoAgua.isSelected(), this.campoConformidade.isSelected()),
+                    this.campoObservacoes.getText()));
         });
         if (concluida) {
-            informar("Carro liberado. Locação #" + entregue[0].getId() + " em andamento, quilometragem de saída "
+            this.informar("Carro liberado. Locação #" + entregue[0].getId() + " em andamento, quilometragem de saída "
                     + entregue[0].getKmSaida() + " km.");
-            selecionar(null);
+            this.selecionar(null);
         }
     }
 
     /**
-     * Registra o não comparecimento do cliente da reserva selecionada (RF19, RF39, RF40).
+     * Registra o não comparecimento do cliente da reserva selecionada.
      */
     @FXML
     private void registrarNaoComparecimento() {
-        if (selecionada == null || selecionada.reservaId() == null) {
-            avisar("Selecione uma reserva alocada.");
+        if (this.selecionada == null || this.selecionada.reservaId() == null) {
+            this.avisar("Selecione uma reserva alocada.");
             return;
         }
-        if (!confirmar("Registrar o não comparecimento do cliente da reserva #" + selecionada.reservaId() + "?")) {
+        if (!this.confirmar("Registrar o não comparecimento do cliente da reserva #" + this.selecionada.reservaId() + "?")) {
             return;
         }
         String[] resultado = new String[1];
-        if (executar(() -> resultado[0] = naoComparecimento.registrarNaoComparecimento(selecionada.reservaId()))) {
-            informar(resultado[0]);
-            selecionar(null);
+        if (this.executar(() -> resultado[0] = this.naoComparecimento.registrarNaoComparecimento(this.selecionada.reservaId()))) {
+            this.informar(resultado[0]);
+            this.selecionar(null);
         }
     }
 
@@ -207,22 +233,22 @@ public class EntregaController extends ControladorTela implements Observador {
      * @param item entrega pendente selecionada, ou nulo
      */
     private void selecionar(EntregaPendente item) {
-        selecionada = item;
-        principal = null;
-        listaAdicionais.getItems().clear();
-        campoApto.setSelected(false);
-        for (CheckBox caixa : List.of(campoPneus, campoFreios, campoLuzes, campoEscapamento, campoLimpadores,
-                campoLimpeza, campoTanque, campoOleoAgua, campoConformidade)) {
+        this.selecionada = item;
+        this.principal = null;
+        this.listaAdicionais.getItems().clear();
+        this.campoApto.setSelected(false);
+        for (CheckBox caixa : List.of(this.campoPneus, this.campoFreios, this.campoLuzes, this.campoEscapamento, this.campoLimpadores,
+                this.campoLimpeza, this.campoTanque, this.campoOleoAgua, this.campoConformidade)) {
             caixa.setSelected(false);
         }
-        campoObservacoes.clear();
-        rotuloCliente.setText(item == null ? "-" : item.cliente());
-        rotuloCarro.setText(item == null ? "-" : item.carro());
-        rotuloValor.setText(item == null || item.valorEstimado() == null ? "-" : moeda(item.valorEstimado()));
+        this.campoObservacoes.clear();
+        this.rotuloCliente.setText(item == null ? "-" : item.cliente());
+        this.rotuloCarro.setText(item == null ? "-" : item.carro());
+        this.rotuloValor.setText(item == null || item.valorEstimado() == null ? "-" : moeda(item.valorEstimado()));
         if (item != null && item.clienteId() != null) {
-            executar(() -> principal = model.buscarCliente(item.clienteId()));
+            this.executar(() -> this.principal = this.model.buscarCliente(item.clienteId()));
         }
-        atualizarMotoristas();
+        this.atualizarMotoristas();
     }
 
     /**
@@ -231,21 +257,21 @@ public class EntregaController extends ControladorTela implements Observador {
      */
     private void atualizarMotoristas() {
         List<Cliente> autorizados = new ArrayList<>();
-        if (principal != null) {
-            autorizados.add(principal);
+        if (this.principal != null) {
+            autorizados.add(this.principal);
         }
-        autorizados.addAll(listaAdicionais.getItems());
-        Cliente responsavel = campoResponsavel.getValue();
-        campoResponsavel.setItems(FXCollections.observableArrayList(autorizados));
-        campoResponsavel.setValue(autorizados.stream()
+        autorizados.addAll(this.listaAdicionais.getItems());
+        Cliente responsavel = this.campoResponsavel.getValue();
+        this.campoResponsavel.setItems(FXCollections.observableArrayList(autorizados));
+        this.campoResponsavel.setValue(autorizados.stream()
                 .filter(c -> responsavel != null && Objects.equals(c.getId(), responsavel.getId()))
                 .findFirst()
-                .orElse(principal));
-        executar(() -> {
-            campoCartao.setItems(FXCollections.observableArrayList(
-                    model.listarCartoesDosMotoristas(autorizados.stream().map(Cliente::getId).toList())));
-            if (!campoCartao.getItems().isEmpty()) {
-                campoCartao.setValue(campoCartao.getItems().get(0));
+                .orElse(this.principal));
+        this.executar(() -> {
+            this.campoCartao.setItems(FXCollections.observableArrayList(
+                    this.model.listarCartoesDosMotoristas(autorizados.stream().map(Cliente::getId).toList())));
+            if (!this.campoCartao.getItems().isEmpty()) {
+                this.campoCartao.setValue(this.campoCartao.getItems().get(0));
             }
         });
     }

@@ -49,7 +49,7 @@ public interface FuncionarioDAO {
     /**
      * Busca o funcionário pelo login de acesso.
      *
-     * @param login login informado na tela de entrada
+     * @param login login de acesso informado pelo usuário
      * @return o funcionário, se existir
      */
     Optional<Funcionario> buscarPorLogin(String login);

@@ -15,13 +15,17 @@ public class AtendimentoSolicitacaoCarro {
     private Long transferenciaCarroId;
 
     /**
+     * Obtém o valor de {@link #solicitacaoCarroId}.
+     *
      * @return pedido atendido
      */
     public Long getSolicitacaoCarroId() {
-        return solicitacaoCarroId;
+        return this.solicitacaoCarroId;
     }
 
     /**
+     * Define o valor de {@link #solicitacaoCarroId}.
+     *
      * @param solicitacaoCarroId pedido atendido
      */
     public void setSolicitacaoCarroId(Long solicitacaoCarroId) {
@@ -29,13 +33,17 @@ public class AtendimentoSolicitacaoCarro {
     }
 
     /**
+     * Obtém o valor de {@link #transferenciaCarroId}.
+     *
      * @return movimentação correspondente
      */
     public Long getTransferenciaCarroId() {
-        return transferenciaCarroId;
+        return this.transferenciaCarroId;
     }
 
     /**
+     * Define o valor de {@link #transferenciaCarroId}.
+     *
      * @param transferenciaCarroId movimentação correspondente
      */
     public void setTransferenciaCarroId(Long transferenciaCarroId) {
@@ -50,16 +58,16 @@ public class AtendimentoSolicitacaoCarro {
         if (!(o instanceof AtendimentoSolicitacaoCarro outro)) {
             return false;
         }
-        return Objects.equals(solicitacaoCarroId, outro.solicitacaoCarroId) && Objects.equals(transferenciaCarroId, outro.transferenciaCarroId);
+        return Objects.equals(this.solicitacaoCarroId, outro.solicitacaoCarroId) && Objects.equals(this.transferenciaCarroId, outro.transferenciaCarroId);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(solicitacaoCarroId, transferenciaCarroId);
+        return Objects.hash(this.solicitacaoCarroId, this.transferenciaCarroId);
     }
 
     @Override
     public String toString() {
-        return "AtendimentoSolicitacaoCarro[" + solicitacaoCarroId + ", " + transferenciaCarroId + "]";
+        return "AtendimentoSolicitacaoCarro[" + this.solicitacaoCarroId + ", " + this.transferenciaCarroId + "]";
     }
 }

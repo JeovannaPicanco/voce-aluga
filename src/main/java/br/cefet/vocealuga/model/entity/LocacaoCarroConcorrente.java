@@ -27,13 +27,17 @@ public class LocacaoCarroConcorrente {
     private BigDecimal valor;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -41,13 +45,17 @@ public class LocacaoCarroConcorrente {
     }
 
     /**
+     * Obtém o valor de {@link #locacaoId}.
+     *
      * @return locação atendida pelo carro externo
      */
     public Long getLocacaoId() {
-        return locacaoId;
+        return this.locacaoId;
     }
 
     /**
+     * Define o valor de {@link #locacaoId}.
+     *
      * @param locacaoId locação atendida pelo carro externo
      */
     public void setLocacaoId(Long locacaoId) {
@@ -55,13 +63,17 @@ public class LocacaoCarroConcorrente {
     }
 
     /**
+     * Obtém o valor de {@link #carroId}.
+     *
      * @return veículo do concorrente cadastrado em carro
      */
     public Long getCarroId() {
-        return carroId;
+        return this.carroId;
     }
 
     /**
+     * Define o valor de {@link #carroId}.
+     *
      * @param carroId veículo do concorrente cadastrado em carro
      */
     public void setCarroId(Long carroId) {
@@ -69,13 +81,17 @@ public class LocacaoCarroConcorrente {
     }
 
     /**
+     * Obtém o valor de {@link #locadoraExternaId}.
+     *
      * @return empresa fornecedora
      */
     public Long getLocadoraExternaId() {
-        return locadoraExternaId;
+        return this.locadoraExternaId;
     }
 
     /**
+     * Define o valor de {@link #locadoraExternaId}.
+     *
      * @param locadoraExternaId empresa fornecedora
      */
     public void setLocadoraExternaId(Long locadoraExternaId) {
@@ -83,13 +99,17 @@ public class LocacaoCarroConcorrente {
     }
 
     /**
+     * Obtém o valor de {@link #gerenteId}.
+     *
      * @return gerente que autorizou
      */
     public Long getGerenteId() {
-        return gerenteId;
+        return this.gerenteId;
     }
 
     /**
+     * Define o valor de {@link #gerenteId}.
+     *
      * @param gerenteId gerente que autorizou
      */
     public void setGerenteId(Long gerenteId) {
@@ -97,13 +117,17 @@ public class LocacaoCarroConcorrente {
     }
 
     /**
+     * Obtém o valor de {@link #contratadaEm}.
+     *
      * @return momento do acordo
      */
     public LocalDateTime getContratadaEm() {
-        return contratadaEm;
+        return this.contratadaEm;
     }
 
     /**
+     * Define o valor de {@link #contratadaEm}.
+     *
      * @param contratadaEm momento do acordo
      */
     public void setContratadaEm(LocalDateTime contratadaEm) {
@@ -111,13 +135,17 @@ public class LocacaoCarroConcorrente {
     }
 
     /**
+     * Obtém o valor de {@link #valor}.
+     *
      * @return custo contratado
      */
     public BigDecimal getValor() {
-        return valor;
+        return this.valor;
     }
 
     /**
+     * Define o valor de {@link #valor}.
+     *
      * @param valor custo contratado
      */
     public void setValor(BigDecimal valor) {
@@ -132,16 +160,16 @@ public class LocacaoCarroConcorrente {
         if (!(o instanceof LocacaoCarroConcorrente outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return "LocacaoCarroConcorrente #" + id;
+        return "LocacaoCarroConcorrente #" + this.id;
     }
 }

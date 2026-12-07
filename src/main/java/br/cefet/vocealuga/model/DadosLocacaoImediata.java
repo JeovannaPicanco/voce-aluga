@@ -3,7 +3,7 @@ package br.cefet.vocealuga.model;
 import java.time.LocalDateTime;
 
 /**
- * Dados informados pelo agente para registrar uma locação imediata, sem reserva (RF02).
+ * Dados informados pelo agente para registrar uma locação imediata, sem reserva.
  * <p>
  * A retirada é sempre o momento do registro.
  *

@@ -24,7 +24,9 @@ public enum StatusPreAutorizacao {
     private final String descricao;
 
     /**
-     * @param descricao texto exibido nas telas
+     * Cria a constante com a descrição informada.
+     *
+     * @param descricao {@link #descricao}
      */
     StatusPreAutorizacao(String descricao) {
         this.descricao = descricao;
@@ -36,11 +38,11 @@ public enum StatusPreAutorizacao {
      * @return descrição legível do valor
      */
     public String getDescricao() {
-        return descricao;
+        return this.descricao;
     }
 
     @Override
     public String toString() {
-        return descricao;
+        return this.descricao;
     }
 }

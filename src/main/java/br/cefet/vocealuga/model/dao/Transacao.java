@@ -7,7 +7,7 @@ import java.util.function.Supplier;
  * <p>
  * Todas as operações de DAO executadas dentro da mesma transação são confirmadas
  * juntas ou desfeitas juntas, o que evita deixar reservas, locações, carros e
- * pagamentos em estado inconsistente quando uma operação falha no meio (RNF03).
+ * pagamentos em estado inconsistente quando uma operação falha no meio.
  */
 public interface Transacao {
 

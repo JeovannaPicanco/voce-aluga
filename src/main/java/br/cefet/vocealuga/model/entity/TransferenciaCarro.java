@@ -25,13 +25,17 @@ public class TransferenciaCarro {
     private LocalDateTime ocorridaEm;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -39,13 +43,17 @@ public class TransferenciaCarro {
     }
 
     /**
+     * Obtém o valor de {@link #carroId}.
+     *
      * @return veículo movimentado
      */
     public Long getCarroId() {
-        return carroId;
+        return this.carroId;
     }
 
     /**
+     * Define o valor de {@link #carroId}.
+     *
      * @param carroId veículo movimentado
      */
     public void setCarroId(Long carroId) {
@@ -53,13 +61,17 @@ public class TransferenciaCarro {
     }
 
     /**
+     * Obtém o valor de {@link #filialOrigemId}.
+     *
      * @return origem; nula em compra
      */
     public Long getFilialOrigemId() {
-        return filialOrigemId;
+        return this.filialOrigemId;
     }
 
     /**
+     * Define o valor de {@link #filialOrigemId}.
+     *
      * @param filialOrigemId origem; nula em compra
      */
     public void setFilialOrigemId(Long filialOrigemId) {
@@ -67,13 +79,17 @@ public class TransferenciaCarro {
     }
 
     /**
+     * Obtém o valor de {@link #filialDestinoId}.
+     *
      * @return filial proprietária após o evento
      */
     public Long getFilialDestinoId() {
-        return filialDestinoId;
+        return this.filialDestinoId;
     }
 
     /**
+     * Define o valor de {@link #filialDestinoId}.
+     *
      * @param filialDestinoId filial proprietária após o evento
      */
     public void setFilialDestinoId(Long filialDestinoId) {
@@ -81,13 +97,17 @@ public class TransferenciaCarro {
     }
 
     /**
+     * Obtém o valor de {@link #tipo}.
+     *
      * @return razão da mudança de propriedade
      */
     public TipoTransferencia getTipo() {
-        return tipo;
+        return this.tipo;
     }
 
     /**
+     * Define o valor de {@link #tipo}.
+     *
      * @param tipo razão da mudança de propriedade
      */
     public void setTipo(TipoTransferencia tipo) {
@@ -95,13 +115,17 @@ public class TransferenciaCarro {
     }
 
     /**
+     * Obtém o valor de {@link #ocorridaEm}.
+     *
      * @return instante de transferência de propriedade
      */
     public LocalDateTime getOcorridaEm() {
-        return ocorridaEm;
+        return this.ocorridaEm;
     }
 
     /**
+     * Define o valor de {@link #ocorridaEm}.
+     *
      * @param ocorridaEm instante de transferência de propriedade
      */
     public void setOcorridaEm(LocalDateTime ocorridaEm) {
@@ -116,16 +140,16 @@ public class TransferenciaCarro {
         if (!(o instanceof TransferenciaCarro outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return "TransferenciaCarro #" + id;
+        return "TransferenciaCarro #" + this.id;
     }
 }

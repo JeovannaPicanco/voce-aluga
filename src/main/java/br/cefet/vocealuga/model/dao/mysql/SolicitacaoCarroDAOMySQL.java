@@ -18,7 +18,7 @@ public class SolicitacaoCarroDAOMySQL extends DAOMySQL implements SolicitacaoCar
 
     @Override
     public Long inserir(SolicitacaoCarro solicitacaoCarro) {
-        Long id = inserirRetornandoId("INSERT INTO solicitacao_carro (filial_solicitante_id, grupo_carro_id, gerente_id, quantidade, solicitada_em, status, justificativa) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO solicitacao_carro (filial_solicitante_id, grupo_carro_id, gerente_id, quantidade, solicitada_em, status, justificativa) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 solicitacaoCarro.getFilialSolicitanteId(),
                 solicitacaoCarro.getGrupoCarroId(),
                 solicitacaoCarro.getGerenteId(),
@@ -32,7 +32,7 @@ public class SolicitacaoCarroDAOMySQL extends DAOMySQL implements SolicitacaoCar
 
     @Override
     public void atualizar(SolicitacaoCarro solicitacaoCarro) {
-        executar("UPDATE solicitacao_carro SET filial_solicitante_id = ?, grupo_carro_id = ?, gerente_id = ?, quantidade = ?, solicitada_em = ?, status = ?, justificativa = ? WHERE id = ?",
+        this.executar("UPDATE solicitacao_carro SET filial_solicitante_id = ?, grupo_carro_id = ?, gerente_id = ?, quantidade = ?, solicitada_em = ?, status = ?, justificativa = ? WHERE id = ?",
                 solicitacaoCarro.getFilialSolicitanteId(),
                 solicitacaoCarro.getGrupoCarroId(),
                 solicitacaoCarro.getGerenteId(),
@@ -45,17 +45,17 @@ public class SolicitacaoCarroDAOMySQL extends DAOMySQL implements SolicitacaoCar
 
     @Override
     public Optional<SolicitacaoCarro> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<SolicitacaoCarro> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM solicitacao_carro WHERE id = ?", id);
+        this.executar("DELETE FROM solicitacao_carro WHERE id = ?", id);
     }
 
     /**

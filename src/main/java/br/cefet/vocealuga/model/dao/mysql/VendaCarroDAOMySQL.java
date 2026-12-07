@@ -17,7 +17,7 @@ public class VendaCarroDAOMySQL extends DAOMySQL implements VendaCarroDAO {
 
     @Override
     public Long inserir(VendaCarro vendaCarro) {
-        Long id = inserirRetornandoId("INSERT INTO venda_carro (carro_id, filial_id, vendido_em, quilometragem, valor) VALUES (?, ?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO venda_carro (carro_id, filial_id, vendido_em, quilometragem, valor) VALUES (?, ?, ?, ?, ?)",
                 vendaCarro.getCarroId(),
                 vendaCarro.getFilialId(),
                 vendaCarro.getVendidoEm(),
@@ -29,7 +29,7 @@ public class VendaCarroDAOMySQL extends DAOMySQL implements VendaCarroDAO {
 
     @Override
     public void atualizar(VendaCarro vendaCarro) {
-        executar("UPDATE venda_carro SET carro_id = ?, filial_id = ?, vendido_em = ?, quilometragem = ?, valor = ? WHERE id = ?",
+        this.executar("UPDATE venda_carro SET carro_id = ?, filial_id = ?, vendido_em = ?, quilometragem = ?, valor = ? WHERE id = ?",
                 vendaCarro.getCarroId(),
                 vendaCarro.getFilialId(),
                 vendaCarro.getVendidoEm(),
@@ -40,17 +40,17 @@ public class VendaCarroDAOMySQL extends DAOMySQL implements VendaCarroDAO {
 
     @Override
     public Optional<VendaCarro> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<VendaCarro> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM venda_carro WHERE id = ?", id);
+        this.executar("DELETE FROM venda_carro WHERE id = ?", id);
     }
 
     /**

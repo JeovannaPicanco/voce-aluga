@@ -17,7 +17,7 @@ public class ModeloCarroDAOMySQL extends DAOMySQL implements ModeloCarroDAO {
 
     @Override
     public Long inserir(ModeloCarro modeloCarro) {
-        Long id = inserirRetornandoId("INSERT INTO modelo_carro (grupo_carro_id, nome, compra_autorizada) VALUES (?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO modelo_carro (grupo_carro_id, nome, compra_autorizada) VALUES (?, ?, ?)",
                 modeloCarro.getGrupoCarroId(),
                 modeloCarro.getNome(),
                 modeloCarro.getCompraAutorizada());
@@ -27,7 +27,7 @@ public class ModeloCarroDAOMySQL extends DAOMySQL implements ModeloCarroDAO {
 
     @Override
     public void atualizar(ModeloCarro modeloCarro) {
-        executar("UPDATE modelo_carro SET grupo_carro_id = ?, nome = ?, compra_autorizada = ? WHERE id = ?",
+        this.executar("UPDATE modelo_carro SET grupo_carro_id = ?, nome = ?, compra_autorizada = ? WHERE id = ?",
                 modeloCarro.getGrupoCarroId(),
                 modeloCarro.getNome(),
                 modeloCarro.getCompraAutorizada(),
@@ -36,22 +36,22 @@ public class ModeloCarroDAOMySQL extends DAOMySQL implements ModeloCarroDAO {
 
     @Override
     public Optional<ModeloCarro> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<ModeloCarro> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM modelo_carro WHERE id = ?", id);
+        this.executar("DELETE FROM modelo_carro WHERE id = ?", id);
     }
 
     @Override
     public List<ModeloCarro> listarPorGrupo(Long grupoCarroId) {
-        return consultar(SELECT + " WHERE grupo_carro_id = ? ORDER BY nome", this::mapear, grupoCarroId);
+        return this.consultar(SELECT + " WHERE grupo_carro_id = ? ORDER BY nome", this::mapear, grupoCarroId);
     }
 
     /**

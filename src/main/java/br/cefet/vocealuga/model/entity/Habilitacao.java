@@ -26,13 +26,17 @@ public class Habilitacao {
     private String paisEmissor;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -40,13 +44,17 @@ public class Habilitacao {
     }
 
     /**
+     * Obtém o valor de {@link #clienteId}.
+     *
      * @return titular da habilitação
      */
     public Long getClienteId() {
-        return clienteId;
+        return this.clienteId;
     }
 
     /**
+     * Define o valor de {@link #clienteId}.
+     *
      * @param clienteId titular da habilitação
      */
     public void setClienteId(Long clienteId) {
@@ -54,13 +62,17 @@ public class Habilitacao {
     }
 
     /**
+     * Obtém o valor de {@link #numero}.
+     *
      * @return número do documento
      */
     public String getNumero() {
-        return numero;
+        return this.numero;
     }
 
     /**
+     * Define o valor de {@link #numero}.
+     *
      * @param numero número do documento
      */
     public void setNumero(String numero) {
@@ -68,13 +80,17 @@ public class Habilitacao {
     }
 
     /**
+     * Obtém o valor de {@link #categoria}.
+     *
      * @return categoria de habilitação
      */
     public String getCategoria() {
-        return categoria;
+        return this.categoria;
     }
 
     /**
+     * Define o valor de {@link #categoria}.
+     *
      * @param categoria categoria de habilitação
      */
     public void setCategoria(String categoria) {
@@ -82,13 +98,17 @@ public class Habilitacao {
     }
 
     /**
+     * Obtém o valor de {@link #dataPrimeiraHabilitacao}.
+     *
      * @return data para aferir um ano de licença
      */
     public LocalDate getDataPrimeiraHabilitacao() {
-        return dataPrimeiraHabilitacao;
+        return this.dataPrimeiraHabilitacao;
     }
 
     /**
+     * Define o valor de {@link #dataPrimeiraHabilitacao}.
+     *
      * @param dataPrimeiraHabilitacao data para aferir um ano de licença
      */
     public void setDataPrimeiraHabilitacao(LocalDate dataPrimeiraHabilitacao) {
@@ -96,13 +116,17 @@ public class Habilitacao {
     }
 
     /**
+     * Obtém o valor de {@link #dataValidade}.
+     *
      * @return fim da validade
      */
     public LocalDate getDataValidade() {
-        return dataValidade;
+        return this.dataValidade;
     }
 
     /**
+     * Define o valor de {@link #dataValidade}.
+     *
      * @param dataValidade fim da validade
      */
     public void setDataValidade(LocalDate dataValidade) {
@@ -110,13 +134,17 @@ public class Habilitacao {
     }
 
     /**
+     * Obtém o valor de {@link #paisEmissor}.
+     *
      * @return país emissor
      */
     public String getPaisEmissor() {
-        return paisEmissor;
+        return this.paisEmissor;
     }
 
     /**
+     * Define o valor de {@link #paisEmissor}.
+     *
      * @param paisEmissor país emissor
      */
     public void setPaisEmissor(String paisEmissor) {
@@ -131,16 +159,16 @@ public class Habilitacao {
         if (!(o instanceof Habilitacao outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return "Habilitacao #" + id;
+        return "Habilitacao #" + this.id;
     }
 }

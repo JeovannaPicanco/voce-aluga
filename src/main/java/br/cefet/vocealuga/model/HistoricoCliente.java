@@ -8,7 +8,7 @@ import br.cefet.vocealuga.model.entity.Reserva;
 import java.util.List;
 
 /**
- * Histórico completo de um cliente, consultado antes de aprovar reservas e locações (RF27).
+ * Histórico completo de um cliente, consultado antes de aprovar reservas e locações.
  *
  * @param cliente     dados cadastrais
  * @param reservas    reservas feitas pelo cliente
@@ -20,9 +20,11 @@ public record HistoricoCliente(Cliente cliente, List<Reserva> reservas, List<Loc
                                List<OcorrenciaCliente> ocorrencias, List<ListaNegra> listaNegra) {
 
     /**
+     * Verifica se alguma inclusão na lista negra ainda não foi removida.
+     *
      * @return {@code true} se alguma inclusão na lista negra ainda não foi removida
      */
     public boolean isRestrito() {
-        return listaNegra.stream().anyMatch(item -> item.getDataRemocao() == null);
+        return this.listaNegra.stream().anyMatch(item -> item.getDataRemocao() == null);
     }
 }

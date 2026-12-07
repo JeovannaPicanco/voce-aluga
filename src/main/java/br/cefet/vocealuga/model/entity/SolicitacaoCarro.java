@@ -29,13 +29,17 @@ public class SolicitacaoCarro {
     private String justificativa;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -43,13 +47,17 @@ public class SolicitacaoCarro {
     }
 
     /**
+     * Obtém o valor de {@link #filialSolicitanteId}.
+     *
      * @return unidade que necessita dos carros
      */
     public Long getFilialSolicitanteId() {
-        return filialSolicitanteId;
+        return this.filialSolicitanteId;
     }
 
     /**
+     * Define o valor de {@link #filialSolicitanteId}.
+     *
      * @param filialSolicitanteId unidade que necessita dos carros
      */
     public void setFilialSolicitanteId(Long filialSolicitanteId) {
@@ -57,13 +65,17 @@ public class SolicitacaoCarro {
     }
 
     /**
+     * Obtém o valor de {@link #grupoCarroId}.
+     *
      * @return grupo solicitado
      */
     public Long getGrupoCarroId() {
-        return grupoCarroId;
+        return this.grupoCarroId;
     }
 
     /**
+     * Define o valor de {@link #grupoCarroId}.
+     *
      * @param grupoCarroId grupo solicitado
      */
     public void setGrupoCarroId(Long grupoCarroId) {
@@ -71,13 +83,17 @@ public class SolicitacaoCarro {
     }
 
     /**
+     * Obtém o valor de {@link #gerenteId}.
+     *
      * @return gerente responsável
      */
     public Long getGerenteId() {
-        return gerenteId;
+        return this.gerenteId;
     }
 
     /**
+     * Define o valor de {@link #gerenteId}.
+     *
      * @param gerenteId gerente responsável
      */
     public void setGerenteId(Long gerenteId) {
@@ -85,13 +101,17 @@ public class SolicitacaoCarro {
     }
 
     /**
+     * Obtém o valor de {@link #quantidade}.
+     *
      * @return número solicitado
      */
     public Integer getQuantidade() {
-        return quantidade;
+        return this.quantidade;
     }
 
     /**
+     * Define o valor de {@link #quantidade}.
+     *
      * @param quantidade número solicitado
      */
     public void setQuantidade(Integer quantidade) {
@@ -99,13 +119,17 @@ public class SolicitacaoCarro {
     }
 
     /**
+     * Obtém o valor de {@link #solicitadaEm}.
+     *
      * @return momento do pedido
      */
     public LocalDateTime getSolicitadaEm() {
-        return solicitadaEm;
+        return this.solicitadaEm;
     }
 
     /**
+     * Define o valor de {@link #solicitadaEm}.
+     *
      * @param solicitadaEm momento do pedido
      */
     public void setSolicitadaEm(LocalDateTime solicitadaEm) {
@@ -113,13 +137,17 @@ public class SolicitacaoCarro {
     }
 
     /**
+     * Obtém o valor de {@link #status}.
+     *
      * @return andamento
      */
     public StatusSolicitacaoCarro getStatus() {
-        return status;
+        return this.status;
     }
 
     /**
+     * Define o valor de {@link #status}.
+     *
      * @param status andamento
      */
     public void setStatus(StatusSolicitacaoCarro status) {
@@ -127,13 +155,17 @@ public class SolicitacaoCarro {
     }
 
     /**
+     * Obtém o valor de {@link #justificativa}.
+     *
      * @return motivo da necessidade
      */
     public String getJustificativa() {
-        return justificativa;
+        return this.justificativa;
     }
 
     /**
+     * Define o valor de {@link #justificativa}.
+     *
      * @param justificativa motivo da necessidade
      */
     public void setJustificativa(String justificativa) {
@@ -148,16 +180,16 @@ public class SolicitacaoCarro {
         if (!(o instanceof SolicitacaoCarro outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return "SolicitacaoCarro #" + id;
+        return "SolicitacaoCarro #" + this.id;
     }
 }

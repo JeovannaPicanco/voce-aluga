@@ -18,7 +18,7 @@ public class SolicitacaoExtensaoLocacaoDAOMySQL extends DAOMySQL implements Soli
 
     @Override
     public Long inserir(SolicitacaoExtensaoLocacao solicitacaoExtensaoLocacao) {
-        Long id = inserirRetornandoId("INSERT INTO solicitacao_extensao_locacao (locacao_id, devolucao_anterior, devolucao_solicitada, solicitada_em, decidida_em, status, motivo_recusa) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO solicitacao_extensao_locacao (locacao_id, devolucao_anterior, devolucao_solicitada, solicitada_em, decidida_em, status, motivo_recusa) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 solicitacaoExtensaoLocacao.getLocacaoId(),
                 solicitacaoExtensaoLocacao.getDevolucaoAnterior(),
                 solicitacaoExtensaoLocacao.getDevolucaoSolicitada(),
@@ -32,7 +32,7 @@ public class SolicitacaoExtensaoLocacaoDAOMySQL extends DAOMySQL implements Soli
 
     @Override
     public void atualizar(SolicitacaoExtensaoLocacao solicitacaoExtensaoLocacao) {
-        executar("UPDATE solicitacao_extensao_locacao SET locacao_id = ?, devolucao_anterior = ?, devolucao_solicitada = ?, solicitada_em = ?, decidida_em = ?, status = ?, motivo_recusa = ? WHERE id = ?",
+        this.executar("UPDATE solicitacao_extensao_locacao SET locacao_id = ?, devolucao_anterior = ?, devolucao_solicitada = ?, solicitada_em = ?, decidida_em = ?, status = ?, motivo_recusa = ? WHERE id = ?",
                 solicitacaoExtensaoLocacao.getLocacaoId(),
                 solicitacaoExtensaoLocacao.getDevolucaoAnterior(),
                 solicitacaoExtensaoLocacao.getDevolucaoSolicitada(),
@@ -45,22 +45,22 @@ public class SolicitacaoExtensaoLocacaoDAOMySQL extends DAOMySQL implements Soli
 
     @Override
     public Optional<SolicitacaoExtensaoLocacao> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<SolicitacaoExtensaoLocacao> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM solicitacao_extensao_locacao WHERE id = ?", id);
+        this.executar("DELETE FROM solicitacao_extensao_locacao WHERE id = ?", id);
     }
 
     @Override
     public List<SolicitacaoExtensaoLocacao> listarPorLocacao(Long locacaoId) {
-        return consultar(SELECT + " WHERE locacao_id = ? ORDER BY solicitada_em DESC, id DESC", this::mapear, locacaoId);
+        return this.consultar(SELECT + " WHERE locacao_id = ? ORDER BY solicitada_em DESC, id DESC", this::mapear, locacaoId);
     }
 
     /**

@@ -56,7 +56,7 @@ public interface AlocacaoReservaDAO {
     Optional<AlocacaoReserva> buscarAtivaPorReserva(Long reservaId);
 
     /**
-     * Verifica se o carro está alocado a uma reserva ainda não atendida cuja retirada é anterior ao limite (RN38).
+     * Verifica se o carro está alocado a uma reserva ainda não atendida cuja retirada é anterior ao limite.
      *
      * @param carroId carro
      * @param limite  data e hora limite da retirada prevista

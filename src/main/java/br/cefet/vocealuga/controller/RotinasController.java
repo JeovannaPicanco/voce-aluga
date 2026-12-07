@@ -33,21 +33,35 @@ public class RotinasController extends ControladorTela implements Observador {
     /** Model da alocação, observado por esta visão. */
     private final AlocacaoModel alocacao;
 
+    /** Seletor de data "Retiradas do dia". */
     @FXML private DatePicker campoDataAlocacao;
+    /** Área de texto com o relatório da rotina executada. */
     @FXML private TextArea textoRelatorio;
+    /** Tabela de reservas sem carro. */
     @FXML private TableView<Reserva> tabelaSemCarro;
+    /** Coluna "Reserva" de {@link #tabelaSemCarro}. */
     @FXML private TableColumn<Reserva, String> colunaReserva;
+    /** Coluna "Cliente" de {@link #tabelaSemCarro}. */
     @FXML private TableColumn<Reserva, String> colunaCliente;
+    /** Coluna "Retirada" de {@link #tabelaSemCarro}. */
     @FXML private TableColumn<Reserva, String> colunaRetirada;
+    /** Seletor de data "Nova data". */
     @FXML private DatePicker campoNovaData;
+    /** Campo de texto da hora (HH:mm). */
     @FXML private TextField campoNovaHora;
+    /** Seletor "Locadora". */
     @FXML private ComboBox<LocadoraExterna> campoLocadora;
+    /** Seletor "Modelo". */
     @FXML private ComboBox<ModeloCarro> campoModelo;
+    /** Campo de texto "Placa". */
     @FXML private TextField campoPlaca;
+    /** Campo de texto "Valor contratado". */
     @FXML private TextField campoValor;
 
     /**
-     * @param modelos   Models da aplicação
+     * Cria o controlador com os Models e o seletor de visões informados.
+     *
+     * @param modelos   {@link #modelos}
      * @param navegador seletor de visões
      */
     public RotinasController(Modelos modelos, Navegador navegador) {
@@ -61,72 +75,72 @@ public class RotinasController extends ControladorTela implements Observador {
      */
     @FXML
     private void initialize() {
-        coluna(colunaReserva, r -> "#" + r.getId());
-        coluna(colunaCliente, r -> modelos.getCliente().buscar(r.getClienteId()).getNome());
-        coluna(colunaRetirada, r -> formatar(r.getRetiradaPrevista()));
-        campoDataAlocacao.setValue(LocalDate.now().plusDays(1));
-        tabelaSemCarro.getSelectionModel().selectedItemProperty().addListener((obs, antes, reserva) -> carregarModelos(reserva));
-        executar(() -> campoLocadora.setItems(FXCollections.observableArrayList(alocacao.listarLocadorasExternas())));
-        alocacao.adicionarObservador(this);
-        atualizar(alocacao);
+        coluna(this.colunaReserva, r -> "#" + r.getId());
+        coluna(this.colunaCliente, r -> this.modelos.getCliente().buscar(r.getClienteId()).getNome());
+        coluna(this.colunaRetirada, r -> formatar(r.getRetiradaPrevista()));
+        this.campoDataAlocacao.setValue(LocalDate.now().plusDays(1));
+        this.tabelaSemCarro.getSelectionModel().selectedItemProperty().addListener((obs, antes, reserva) -> this.carregarModelos(reserva));
+        this.executar(() -> this.campoLocadora.setItems(FXCollections.observableArrayList(this.alocacao.listarLocadorasExternas())));
+        this.alocacao.adicionarObservador(this);
+        this.atualizar(this.alocacao);
     }
 
     @Override
     public void aoSair() {
-        alocacao.removerObservador(this);
+        this.alocacao.removerObservador(this);
     }
 
     @Override
     public void atualizar(Observavel origem) {
-        LocalDate data = campoDataAlocacao.getValue();
+        LocalDate data = this.campoDataAlocacao.getValue();
         if (data != null) {
-            executar(() -> tabelaSemCarro.setItems(FXCollections.observableArrayList(alocacao.listarReservasSemCarro(data))));
+            this.executar(() -> this.tabelaSemCarro.setItems(FXCollections.observableArrayList(this.alocacao.listarReservasSemCarro(data))));
         }
     }
 
     /**
-     * Executa a alocação diária para as retiradas da data escolhida (RF03).
+     * Executa a alocação diária para as retiradas da data escolhida.
      */
     @FXML
     private void executarAlocacao() {
-        LocalDate data = campoDataAlocacao.getValue();
+        LocalDate data = this.campoDataAlocacao.getValue();
         if (data == null) {
-            avisar("Informe a data das retiradas.");
+            this.avisar("Informe a data das retiradas.");
             return;
         }
-        rodar(() -> alocacao.executarAlocacao(data));
+        this.rodar(() -> this.alocacao.executarAlocacao(data));
     }
 
     /**
-     * Verifica reservas cujo cliente não compareceu para a retirada (RF19, RF39, RF40).
+     * Verifica reservas cujo cliente não compareceu para a retirada.
      */
     @FXML
     private void verificarNaoComparecimentos() {
-        rodar(() -> modelos.getNaoComparecimento().verificarNaoComparecimentos());
+        this.rodar(() -> this.modelos.getNaoComparecimento().verificarNaoComparecimentos());
     }
 
     /**
-     * Verifica locações em atraso sem pedido de extensão (RF49, RF50).
+     * Verifica locações em atraso sem pedido de extensão.
      */
     @FXML
     private void verificarAtrasos() {
-        rodar(() -> modelos.getAtrasoExtensao().verificarAtrasos());
+        this.rodar(() -> this.modelos.getAtrasoExtensao().verificarAtrasos());
     }
 
     /**
-     * Verifica a necessidade de revisão periódica da frota (RF51).
+     * Verifica a necessidade de revisão periódica da frota.
      */
     @FXML
     private void verificarManutencaoPeriodica() {
-        rodar(() -> modelos.getManutencao().verificarManutencaoPeriodica());
+        this.rodar(() -> this.modelos.getManutencao().verificarManutencaoPeriodica());
     }
 
     /**
-     * Baixa os pontos de fidelidade vencidos (RN24).
+     * Baixa os pontos de fidelidade vencidos.
      */
     @FXML
     private void expirarPontos() {
-        rodar(() -> modelos.getFidelidade().expirarPontos());
+        this.rodar(() -> this.modelos.getFidelidade().expirarPontos());
     }
 
     /**
@@ -134,33 +148,33 @@ public class RotinasController extends ControladorTela implements Observador {
      */
     @FXML
     private void adiarRetirada() {
-        Reserva reserva = reservaSelecionada();
-        if (reserva != null && executar(() ->
-                alocacao.adiarRetirada(reserva.getId(), lerDataHora(campoNovaData, campoNovaHora, "nova retirada")))) {
-            informar("Retirada da reserva #" + reserva.getId() + " adiada.");
+        Reserva reserva = this.reservaSelecionada();
+        if (reserva != null && this.executar(() ->
+                this.alocacao.adiarRetirada(reserva.getId(), this.lerDataHora(this.campoNovaData, this.campoNovaHora, "nova retirada")))) {
+            this.informar("Retirada da reserva #" + reserva.getId() + " adiada.");
         }
     }
 
     /**
-     * Atende a reserva selecionada com um carro alugado de locadora concorrente (RF17).
+     * Atende a reserva selecionada com um carro alugado de locadora concorrente.
      */
     @FXML
     private void atenderComConcorrente() {
-        Reserva reserva = reservaSelecionada();
+        Reserva reserva = this.reservaSelecionada();
         if (reserva == null) {
             return;
         }
-        LocadoraExterna locadora = campoLocadora.getValue();
-        ModeloCarro modelo = campoModelo.getValue();
+        LocadoraExterna locadora = this.campoLocadora.getValue();
+        ModeloCarro modelo = this.campoModelo.getValue();
         if (locadora == null || modelo == null) {
-            avisar("Escolha a locadora e o modelo do carro.");
+            this.avisar("Escolha a locadora e o modelo do carro.");
             return;
         }
-        if (executar(() -> alocacao.atenderComConcorrente(reserva.getId(), locadora.getId(), modelo.getId(),
-                campoPlaca.getText(), lerValor(campoValor, "valor contratado")))) {
-            campoPlaca.clear();
-            campoValor.clear();
-            informar("Reserva #" + reserva.getId() + " atendida com carro de " + locadora.getNome() + ".");
+        if (this.executar(() -> this.alocacao.atenderComConcorrente(reserva.getId(), locadora.getId(), modelo.getId(),
+                this.campoPlaca.getText(), this.lerValor(this.campoValor, "valor contratado")))) {
+            this.campoPlaca.clear();
+            this.campoValor.clear();
+            this.informar("Reserva #" + reserva.getId() + " atendida com carro de " + locadora.getNome() + ".");
         }
     }
 
@@ -170,8 +184,8 @@ public class RotinasController extends ControladorTela implements Observador {
      * @param rotina rotina a executar
      */
     private void rodar(Supplier<RelatorioRotina> rotina) {
-        executar(() -> textoRelatorio.setText(rotina.get().formatar()));
-        atualizar(alocacao);
+        this.executar(() -> this.textoRelatorio.setText(rotina.get().formatar()));
+        this.atualizar(this.alocacao);
     }
 
     /**
@@ -180,20 +194,22 @@ public class RotinasController extends ControladorTela implements Observador {
      * @param reserva reserva selecionada, ou nulo
      */
     private void carregarModelos(Reserva reserva) {
-        campoModelo.getItems().clear();
+        this.campoModelo.getItems().clear();
         if (reserva != null) {
-            executar(() -> campoModelo.setItems(FXCollections.observableArrayList(
-                    alocacao.listarModelosAceitosParaConcorrente(reserva.getId()))));
+            this.executar(() -> this.campoModelo.setItems(FXCollections.observableArrayList(
+                    this.alocacao.listarModelosAceitosParaConcorrente(reserva.getId()))));
         }
     }
 
     /**
+     * Obtém reserva sem carro selecionada, ou nulo após avisar o usuário.
+     *
      * @return reserva sem carro selecionada, ou nulo após avisar o usuário
      */
     private Reserva reservaSelecionada() {
-        Reserva reserva = tabelaSemCarro.getSelectionModel().getSelectedItem();
+        Reserva reserva = this.tabelaSemCarro.getSelectionModel().getSelectedItem();
         if (reserva == null) {
-            avisar("Selecione uma reserva sem carro.");
+            this.avisar("Selecione uma reserva sem carro.");
         }
         return reserva;
     }

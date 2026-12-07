@@ -26,10 +26,6 @@ import java.util.Optional;
 /**
  * Manutenção dos carros: agendamento de serviços, controle de duração e
  * controle de revisão periódica.
- * <p>
- * Implementa os diagramas de atividades 09 (Agendamento de Serviço de
- * Manutenção) e 10 (Controle de Manutenção Periódica), os requisitos RF07,
- * RF08, RF36, RF51 e as regras RN18, RN29 e RN30.
  */
 public class ManutencaoModel extends ModeloBase {
 
@@ -43,6 +39,8 @@ public class ManutencaoModel extends ModeloBase {
     private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     /**
+     * Cria o Model com a fábrica de DAOs, o relógio e a sessão informados.
+     *
      * @param daos    fábrica de DAOs
      * @param relogio relógio de referência
      * @param sessao  sessão do usuário autenticado
@@ -52,7 +50,7 @@ public class ManutencaoModel extends ModeloBase {
     }
 
     /**
-     * Agenda um serviço de manutenção para um carro (RF07, RN18, diagrama 09).
+     * Agenda um serviço de manutenção para um carro.
      * <p>
      * O carro precisa existir e não estar vendido; a estação precisa estar ativa e
      * atender a filial do carro; o carro não pode ter outra manutenção em nenhum dos
@@ -76,7 +74,7 @@ public class ManutencaoModel extends ModeloBase {
         exigir(tipo, "o tipo de manutenção");
         exigir(inicioPrevisto, "o início previsto");
         exigir(fimPrevisto, "o término previsto");
-        Carro carro = daos.getCarroDAO().buscarPorId(carroId)
+        Carro carro = this.daos.getCarroDAO().buscarPorId(carroId)
                 .orElseThrow(() -> new RegraNegocioException("Agendamento recusado: carro inexistente."));
         if (carro.getStatus() == StatusCarro.VENDIDO) {
             throw new RegraNegocioException("Agendamento recusado: o carro " + carro + " já foi vendido.");
@@ -84,23 +82,23 @@ public class ManutencaoModel extends ModeloBase {
         if (fimPrevisto.isBefore(inicioPrevisto)) {
             throw new RegraNegocioException("O término previsto não pode ser anterior ao início.");
         }
-        if (inicioPrevisto.toLocalDate().isBefore(hoje())) {
+        if (inicioPrevisto.toLocalDate().isBefore(this.hoje())) {
             throw new RegraNegocioException("Não é possível agendar manutenção em data passada.");
         }
         if (kmProgramado != null && kmProgramado < 0) {
             throw new RegraNegocioException("A quilometragem programada não pode ser negativa.");
         }
-        EstacaoServico estacao = daos.getEstacaoServicoDAO().buscarPorId(estacaoId)
+        EstacaoServico estacao = this.daos.getEstacaoServicoDAO().buscarPorId(estacaoId)
                 .orElseThrow(() -> new RegraNegocioException("Estação de serviço não encontrada."));
-        if (!estacaoAtendeCarro(estacao, carro)) {
+        if (!this.estacaoAtendeCarro(estacao, carro)) {
             throw new RegraNegocioException("Agendamento recusado: a estação " + estacao.getNome()
                     + " não está disponível para a filial do carro.");
         }
-        if (temManutencaoNosDias(carroId, inicioPrevisto.toLocalDate(), fimPrevisto.toLocalDate())) {
+        if (this.temManutencaoNosDias(carroId, inicioPrevisto.toLocalDate(), fimPrevisto.toLocalDate())) {
             throw new RegraNegocioException("Agendamento recusado: o carro " + carro
                     + " já tem outra manutenção em um dos dias do serviço (RN18).");
         }
-        if (daos.getCarroDAO().existeLocacaoOuAlocacaoDoCarroNoPeriodo(carroId, inicioPrevisto, fimPrevisto)) {
+        if (this.daos.getCarroDAO().existeLocacaoOuAlocacaoDoCarroNoPeriodo(carroId, inicioPrevisto, fimPrevisto)) {
             throw new RegraNegocioException("Agendamento recusado: o carro " + carro
                     + " tem locação ou reserva alocada no período do serviço.");
         }
@@ -112,47 +110,47 @@ public class ManutencaoModel extends ModeloBase {
         manutencao.setInicioPrevisto(inicioPrevisto);
         manutencao.setFimPrevisto(fimPrevisto);
         manutencao.setKmProgramado(kmProgramado);
-        emTransacao(() -> {
-            daos.getManutencaoDAO().inserir(manutencao);
-            if (!inicioPrevisto.toLocalDate().isAfter(hoje())
+        this.emTransacao(() -> {
+            this.daos.getManutencaoDAO().inserir(manutencao);
+            if (!inicioPrevisto.toLocalDate().isAfter(this.hoje())
                     && (carro.getStatus() == StatusCarro.DISPONIVEL || carro.getStatus() == StatusCarro.INDISPONIVEL)) {
                 carro.setStatus(StatusCarro.EM_MANUTENCAO);
-                daos.getCarroDAO().atualizar(carro);
+                this.daos.getCarroDAO().atualizar(carro);
             }
-            auditar("AGENDAMENTO_MANUTENCAO", "manutencao", manutencao.getId(),
+            this.auditar("AGENDAMENTO_MANUTENCAO", "manutencao", manutencao.getId(),
                     tipo + " do carro " + carro + " de " + inicioPrevisto + " a " + fimPrevisto + " na estação " + estacao.getNome());
         });
-        notificarObservadores();
+        this.notificarObservadores();
         return manutencao;
     }
 
     /**
-     * Registra o início efetivo de uma manutenção agendada (RF08).
+     * Registra o início efetivo de uma manutenção agendada.
      *
      * @param manutencaoId manutenção
      */
     public void iniciarManutencao(Long manutencaoId) {
-        Manutencao manutencao = buscar(manutencaoId);
+        Manutencao manutencao = this.buscar(manutencaoId);
         if (manutencao.getStatus() != StatusManutencao.AGENDADA) {
             throw new RegraNegocioException("Somente manutenção agendada pode ser iniciada.");
         }
-        Carro carro = buscarCarro(manutencao.getCarroId());
+        Carro carro = this.buscarCarro(manutencao.getCarroId());
         if (carro.getStatus() == StatusCarro.LOCADO) {
             throw new RegraNegocioException("O carro " + carro + " está locado e não pode entrar em manutenção.");
         }
         manutencao.setStatus(StatusManutencao.EM_ANDAMENTO);
-        manutencao.setInicioReal(agora());
+        manutencao.setInicioReal(this.agora());
         carro.setStatus(StatusCarro.EM_MANUTENCAO);
-        emTransacao(() -> {
-            daos.getManutencaoDAO().atualizar(manutencao);
-            daos.getCarroDAO().atualizar(carro);
-            auditar("INICIO_MANUTENCAO", "manutencao", manutencao.getId(), "Carro " + carro);
+        this.emTransacao(() -> {
+            this.daos.getManutencaoDAO().atualizar(manutencao);
+            this.daos.getCarroDAO().atualizar(carro);
+            this.auditar("INICIO_MANUTENCAO", "manutencao", manutencao.getId(), "Carro " + carro);
         });
-        notificarObservadores();
+        this.notificarObservadores();
     }
 
     /**
-     * Conclui uma manutenção em andamento, registrando duração e quilometragem (RF08).
+     * Conclui uma manutenção em andamento, registrando duração e quilometragem.
      * <p>
      * O término real não pode ser anterior ao início real nem posterior ao momento
      * atual. A quilometragem do carro é atualizada se a leitura for maior, e o carro
@@ -164,37 +162,37 @@ public class ManutencaoModel extends ModeloBase {
      */
     public void concluirManutencao(Long manutencaoId, Integer kmExecucao, LocalDateTime fimReal) {
         exigir(kmExecucao, "a quilometragem de execução");
-        Manutencao manutencao = buscar(manutencaoId);
+        Manutencao manutencao = this.buscar(manutencaoId);
         if (manutencao.getStatus() != StatusManutencao.EM_ANDAMENTO) {
             throw new RegraNegocioException("Somente manutenção em andamento pode ser concluída.");
         }
-        LocalDateTime termino = fimReal == null ? agora() : fimReal;
+        LocalDateTime termino = fimReal == null ? this.agora() : fimReal;
         if (termino.isBefore(manutencao.getInicioReal())) {
             throw new RegraNegocioException("O término real não pode ser anterior ao início real ("
                     + manutencao.getInicioReal().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")) + ").");
         }
-        if (termino.isAfter(agora())) {
+        if (termino.isAfter(this.agora())) {
             throw new RegraNegocioException("O término real não pode estar no futuro.");
         }
         if (kmExecucao < 0) {
             throw new RegraNegocioException("A quilometragem de execução não pode ser negativa.");
         }
-        Carro carro = buscarCarro(manutencao.getCarroId());
+        Carro carro = this.buscarCarro(manutencao.getCarroId());
         manutencao.setStatus(StatusManutencao.CONCLUIDA);
         manutencao.setFimReal(termino);
         manutencao.setKmExecucao(kmExecucao);
         if (carro.getQuilometragemAtual() == null || kmExecucao > carro.getQuilometragemAtual()) {
             carro.setQuilometragemAtual(kmExecucao);
         }
-        emTransacao(() -> {
-            daos.getManutencaoDAO().atualizar(manutencao);
-            liberarCarroSeSemServico(carro, manutencao.getId());
-            daos.getCarroDAO().atualizar(carro);
-            auditar("CONCLUSAO_MANUTENCAO", "manutencao", manutencao.getId(),
+        this.emTransacao(() -> {
+            this.daos.getManutencaoDAO().atualizar(manutencao);
+            this.liberarCarroSeSemServico(carro, manutencao.getId());
+            this.daos.getCarroDAO().atualizar(carro);
+            this.auditar("CONCLUSAO_MANUTENCAO", "manutencao", manutencao.getId(),
                     "Carro " + carro + ", " + kmExecucao + " km, duração de "
                             + ChronoUnit.HOURS.between(manutencao.getInicioReal(), termino) + " h");
         });
-        notificarObservadores();
+        this.notificarObservadores();
     }
 
     /**
@@ -203,24 +201,24 @@ public class ManutencaoModel extends ModeloBase {
      * @param manutencaoId manutenção
      */
     public void cancelarManutencao(Long manutencaoId) {
-        Manutencao manutencao = buscar(manutencaoId);
+        Manutencao manutencao = this.buscar(manutencaoId);
         if (manutencao.getStatus() != StatusManutencao.AGENDADA) {
             throw new RegraNegocioException("Somente manutenção agendada pode ser cancelada; manutenção em andamento deve ser concluída.");
         }
-        Carro carro = buscarCarro(manutencao.getCarroId());
+        Carro carro = this.buscarCarro(manutencao.getCarroId());
         manutencao.setStatus(StatusManutencao.CANCELADA);
-        emTransacao(() -> {
-            daos.getManutencaoDAO().atualizar(manutencao);
-            if (liberarCarroSeSemServico(carro, manutencao.getId())) {
-                daos.getCarroDAO().atualizar(carro);
+        this.emTransacao(() -> {
+            this.daos.getManutencaoDAO().atualizar(manutencao);
+            if (this.liberarCarroSeSemServico(carro, manutencao.getId())) {
+                this.daos.getCarroDAO().atualizar(carro);
             }
-            auditar("CANCELAMENTO_MANUTENCAO", "manutencao", manutencao.getId(), "Carro " + carro);
+            this.auditar("CANCELAMENTO_MANUTENCAO", "manutencao", manutencao.getId(), "Carro " + carro);
         });
-        notificarObservadores();
+        this.notificarObservadores();
     }
 
     /**
-     * Rotina de controle de manutenção periódica (RF51, RN29, RN30, diagrama 10).
+     * Rotina de controle de manutenção periódica.
      * <p>
      * Para cada carro próprio da frota ativa, verifica se a revisão venceu por tempo
      * ou quilometragem desde a última revisão concluída (ou desde a compra). Havendo
@@ -233,13 +231,13 @@ public class ManutencaoModel extends ModeloBase {
      */
     public RelatorioRotina verificarManutencaoPeriodica() {
         RelatorioRotina relatorio = new RelatorioRotina("Controle de manutenção periódica");
-        int intervaloMeses = parametros.inteiro(Parametros.REVISAO_INTERVALO_MESES);
-        int intervaloKm = parametros.inteiro(Parametros.REVISAO_INTERVALO_KM);
-        int tolerancia = parametros.inteiro(Parametros.TOLERANCIA_ATRASO_REVISAO_PERCENTUAL);
+        int intervaloMeses = this.parametros.inteiro(Parametros.REVISAO_INTERVALO_MESES);
+        int intervaloKm = this.parametros.inteiro(Parametros.REVISAO_INTERVALO_KM);
+        int tolerancia = this.parametros.inteiro(Parametros.TOLERANCIA_ATRASO_REVISAO_PERCENTUAL);
         boolean alterou = false;
-        for (Carro carro : listarCarrosAtivos()) {
-            List<Manutencao> manutencoes = daos.getManutencaoDAO().listarPorCarro(carro.getId());
-            SituacaoRevisaoCarro situacao = calcularSituacao(carro, manutencoes, intervaloMeses, intervaloKm);
+        for (Carro carro : this.listarCarrosAtivos()) {
+            List<Manutencao> manutencoes = this.daos.getManutencaoDAO().listarPorCarro(carro.getId());
+            SituacaoRevisaoCarro situacao = this.calcularSituacao(carro, manutencoes, intervaloMeses, intervaloKm);
             boolean vencida = situacao.kmRestantes() <= 0
                     || (situacao.diasRestantes() != null && situacao.diasRestantes() <= 0);
             Optional<Manutencao> revisaoPendente = pendente(manutencoes, TipoManutencao.REVISAO);
@@ -247,12 +245,12 @@ public class ManutencaoModel extends ModeloBase {
                 relatorio.adicionar("Carro " + carro + ": revisão periódica já agendada para "
                         + revisaoPendente.get().getInicioPrevisto().format(DATA) + ".");
             } else if (vencida) {
-                if (existeFaltaDeCarros(carro) && dentroDaTolerancia(situacao, intervaloKm, tolerancia)) {
+                if (this.existeFaltaDeCarros(carro) && this.dentroDaTolerancia(situacao, intervaloKm, tolerancia)) {
                     relatorio.adicionar("Carro " + carro + ": revisão adiada dentro da tolerância de " + tolerancia
                             + "% por falta de carros do grupo na filial; limite de "
-                            + limiteTolerado(situacao, intervaloKm, tolerancia) + ".");
+                            + this.limiteTolerado(situacao, intervaloKm, tolerancia) + ".");
                 } else {
-                    relatorio.adicionar(agendarRevisaoAutomatica(carro, situacao.proximoKm()));
+                    relatorio.adicionar(this.agendarRevisaoAutomatica(carro, situacao.proximoKm()));
                     alterou = true;
                 }
             }
@@ -261,33 +259,39 @@ public class ManutencaoModel extends ModeloBase {
             }
         }
         if (alterou) {
-            notificarObservadores();
+            this.notificarObservadores();
         }
         return relatorio;
     }
 
     /**
+     * Lista manutenções na situação, pela data de início prevista.
+     *
      * @param status situação desejada; nulo lista todas
      * @return manutenções na situação, pela data de início prevista
      */
     public List<Manutencao> listarManutencoes(StatusManutencao status) {
-        return daos.getManutencaoDAO().listarPorStatus(status);
+        return this.daos.getManutencaoDAO().listarPorStatus(status);
     }
 
     /**
+     * Lista manutenções do carro, da mais recente para a mais antiga.
+     *
      * @param carroId carro
      * @return manutenções do carro, da mais recente para a mais antiga
      */
     public List<Manutencao> listarManutencoesDoCarro(Long carroId) {
-        return daos.getManutencaoDAO().listarPorCarro(carroId);
+        return this.daos.getManutencaoDAO().listarPorCarro(carroId);
     }
 
     /**
+     * Lista estações ativas que atendem a filial.
+     *
      * @param filialId filial
      * @return estações ativas que atendem a filial
      */
     public List<EstacaoServico> listarEstacoesDaFilial(Long filialId) {
-        return daos.getEstacaoServicoDAO().listarAtivasQueAtendemFilial(filialId);
+        return this.daos.getEstacaoServicoDAO().listarAtivasQueAtendemFilial(filialId);
     }
 
     /**
@@ -297,45 +301,49 @@ public class ManutencaoModel extends ModeloBase {
      * @return estações ativas que atendem a filial do carro
      */
     public List<EstacaoServico> listarEstacoesParaCarro(Long carroId) {
-        Long filialId = filialDoCarro(buscarCarro(carroId));
-        return filialId == null ? List.of() : listarEstacoesDaFilial(filialId);
+        Long filialId = filialDoCarro(this.buscarCarro(carroId));
+        return filialId == null ? List.of() : this.listarEstacoesDaFilial(filialId);
     }
 
     /**
+     * Lista todas as estações de serviço, usadas para exibir nomes nas listagens.
+     *
      * @return todas as estações de serviço, usadas para exibir nomes nas listagens
      */
     public List<EstacaoServico> listarEstacoes() {
-        return daos.getEstacaoServicoDAO().listarTodos();
+        return this.daos.getEstacaoServicoDAO().listarTodos();
     }
 
     /**
+     * Lista carros próprios que não foram vendidos.
+     *
      * @return carros próprios que não foram vendidos
      */
     public List<Carro> listarCarrosAtivos() {
-        return daos.getCarroDAO().listarTodos().stream()
+        return this.daos.getCarroDAO().listarTodos().stream()
                 .filter(c -> c.getOrigem() == OrigemCarro.PROPRIO && c.getStatus() != StatusCarro.VENDIDO)
                 .toList();
     }
 
     /**
      * Consulta a situação de revisão de cada carro da frota ativa: data e
-     * quilometragem da última revisão e quanto falta para a próxima (RN29, RNF15).
+     * quilometragem da última revisão e quanto falta para a próxima.
      *
      * @return situação de revisão dos carros
      */
     public List<SituacaoRevisaoCarro> listarSituacaoRevisao() {
-        int intervaloMeses = parametros.inteiro(Parametros.REVISAO_INTERVALO_MESES);
-        int intervaloKm = parametros.inteiro(Parametros.REVISAO_INTERVALO_KM);
+        int intervaloMeses = this.parametros.inteiro(Parametros.REVISAO_INTERVALO_MESES);
+        int intervaloKm = this.parametros.inteiro(Parametros.REVISAO_INTERVALO_KM);
         List<SituacaoRevisaoCarro> situacoes = new ArrayList<>();
-        for (Carro carro : listarCarrosAtivos()) {
-            situacoes.add(calcularSituacao(carro, daos.getManutencaoDAO().listarPorCarro(carro.getId()),
+        for (Carro carro : this.listarCarrosAtivos()) {
+            situacoes.add(this.calcularSituacao(carro, this.daos.getManutencaoDAO().listarPorCarro(carro.getId()),
                     intervaloMeses, intervaloKm));
         }
         return situacoes;
     }
 
     /**
-     * Calcula a referência e o vencimento da revisão de um carro (RN29).
+     * Calcula a referência e o vencimento da revisão de um carro.
      *
      * @param carro          carro
      * @param manutencoes    manutenções do carro
@@ -358,13 +366,13 @@ public class ManutencaoModel extends ModeloBase {
             kmReferencia = ultima.get().getKmExecucao() == null ? 0 : ultima.get().getKmExecucao();
         } else {
             origem = "Compra";
-            dataReferencia = daos.getCompraCarroDAO().buscarPorCarro(carro.getId())
+            dataReferencia = this.daos.getCompraCarroDAO().buscarPorCarro(carro.getId())
                     .map(CompraCarro::getCompradoEm).orElse(null);
             kmReferencia = 0;
         }
         int kmAtual = carro.getQuilometragemAtual() == null ? 0 : carro.getQuilometragemAtual();
         LocalDate proximaData = dataReferencia == null ? null : dataReferencia.plusMonths(intervaloMeses);
-        Long diasRestantes = proximaData == null ? null : ChronoUnit.DAYS.between(hoje(), proximaData);
+        Long diasRestantes = proximaData == null ? null : ChronoUnit.DAYS.between(this.hoje(), proximaData);
         int proximoKm = kmReferencia + intervaloKm;
         int kmRestantes = proximoKm - kmAtual;
         String descricao;
@@ -382,7 +390,7 @@ public class ManutencaoModel extends ModeloBase {
     }
 
     /**
-     * Verifica se falta carro do grupo na filial do carro para atender aluguéis (RN30):
+     * Verifica se falta carro do grupo na filial do carro para atender aluguéis:
      * nenhum carro livre hoje, ou menos livres que a cota do grupo.
      *
      * @param carro carro com revisão vencida
@@ -390,19 +398,19 @@ public class ManutencaoModel extends ModeloBase {
      */
     private boolean existeFaltaDeCarros(Carro carro) {
         Long filialId = filialDoCarro(carro);
-        Optional<ModeloCarro> modelo = daos.getModeloCarroDAO().buscarPorId(carro.getModeloCarroId());
+        Optional<ModeloCarro> modelo = this.daos.getModeloCarroDAO().buscarPorId(carro.getModeloCarroId());
         if (filialId == null || modelo.isEmpty()) {
             return false;
         }
         Long grupoId = modelo.get().getGrupoCarroId();
-        int livres = daos.getCarroDAO().listarLivres(filialId, grupoId, agora(), hoje().plusDays(1).atStartOfDay()).size();
-        int cota = daos.getFilialGrupoCotaDAO().buscar(filialId, grupoId).map(c -> c.getCota()).orElse(0);
+        int livres = this.daos.getCarroDAO().listarLivres(filialId, grupoId, this.agora(), this.hoje().plusDays(1).atStartOfDay()).size();
+        int cota = this.daos.getFilialGrupoCotaDAO().buscar(filialId, grupoId).map(c -> c.getCota()).orElse(0);
         return livres == 0 || livres < cota;
     }
 
     /**
      * Verifica se o atraso da revisão está dentro da tolerância de tempo e de
-     * quilometragem (RN30).
+     * quilometragem.
      *
      * @param situacao    situação de revisão do carro
      * @param intervaloKm intervalo de revisão em quilômetros
@@ -414,10 +422,12 @@ public class ManutencaoModel extends ModeloBase {
         if (situacao.proximaData() == null) {
             return kmDentro;
         }
-        return kmDentro && !hoje().isAfter(dataLimiteTolerada(situacao, tolerancia));
+        return kmDentro && !this.hoje().isAfter(this.dataLimiteTolerada(situacao, tolerancia));
     }
 
     /**
+     * Obtém última data em que a revisão ainda pode ser adiada.
+     *
      * @param situacao   situação de revisão do carro
      * @param tolerancia percentual de tolerância
      * @return última data em que a revisão ainda pode ser adiada
@@ -428,6 +438,8 @@ public class ManutencaoModel extends ModeloBase {
     }
 
     /**
+     * Obtém descrição do limite de adiamento, em data e quilometragem.
+     *
      * @param situacao    situação de revisão do carro
      * @param intervaloKm intervalo de revisão em quilômetros
      * @param tolerancia  percentual de tolerância
@@ -438,12 +450,12 @@ public class ManutencaoModel extends ModeloBase {
         if (situacao.proximaData() == null) {
             return kmLimite + " km";
         }
-        return dataLimiteTolerada(situacao, tolerancia).format(DATA) + " ou " + kmLimite + " km";
+        return this.dataLimiteTolerada(situacao, tolerancia).format(DATA) + " ou " + kmLimite + " km";
     }
 
     /**
      * Agenda a revisão periódica no próximo dia útil livre, na primeira estação
-     * ativa que atende a filial do carro, respeitando a RN18.
+     * ativa que atende a filial do carro, respeitando o limite de uma manutenção por carro por dia.
      *
      * @param carro        carro com revisão vencida
      * @param kmProgramado quilometragem alvo da revisão
@@ -452,16 +464,16 @@ public class ManutencaoModel extends ModeloBase {
     private String agendarRevisaoAutomatica(Carro carro, int kmProgramado) {
         Long filialId = filialDoCarro(carro);
         List<EstacaoServico> estacoes = filialId == null ? List.of()
-                : daos.getEstacaoServicoDAO().listarAtivasQueAtendemFilial(filialId);
+                : this.daos.getEstacaoServicoDAO().listarAtivasQueAtendemFilial(filialId);
         if (estacoes.isEmpty()) {
             return "Carro " + carro + ": revisão vencida, mas não há estação de serviço ativa que atenda a filial do carro.";
         }
-        LocalDate dia = proximoDiaUtil(hoje());
+        LocalDate dia = proximoDiaUtil(this.hoje());
         for (int tentativa = 0; tentativa < DIAS_PROCURA_AGENDA; tentativa++) {
             LocalDateTime inicio = dia.atTime(INICIO_EXPEDIENTE);
             LocalDateTime fim = dia.atTime(FIM_EXPEDIENTE);
-            if (!temManutencaoNosDias(carro.getId(), dia, dia)
-                    && !daos.getCarroDAO().existeLocacaoOuAlocacaoDoCarroNoPeriodo(carro.getId(), inicio, fim)) {
+            if (!this.temManutencaoNosDias(carro.getId(), dia, dia)
+                    && !this.daos.getCarroDAO().existeLocacaoOuAlocacaoDoCarroNoPeriodo(carro.getId(), inicio, fim)) {
                 EstacaoServico estacao = estacoes.get(0);
                 Manutencao revisao = new Manutencao();
                 revisao.setCarroId(carro.getId());
@@ -473,9 +485,9 @@ public class ManutencaoModel extends ModeloBase {
                 revisao.setKmProgramado(kmProgramado);
                 String descricao = "Carro " + carro + ": bloqueado para revisão em " + dia.format(DATA)
                         + " na estação " + estacao.getNome() + ".";
-                emTransacao(() -> {
-                    daos.getManutencaoDAO().inserir(revisao);
-                    auditar("AGENDAMENTO_REVISAO_PERIODICA", "manutencao", revisao.getId(), descricao);
+                this.emTransacao(() -> {
+                    this.daos.getManutencaoDAO().inserir(revisao);
+                    this.auditar("AGENDAMENTO_REVISAO_PERIODICA", "manutencao", revisao.getId(), descricao);
                 });
                 return descricao;
             }
@@ -486,6 +498,8 @@ public class ManutencaoModel extends ModeloBase {
     }
 
     /**
+     * Obtém primeiro dia de segunda a sexta posterior à data.
+     *
      * @param dia data de partida
      * @return primeiro dia de segunda a sexta posterior à data
      */
@@ -499,7 +513,7 @@ public class ManutencaoModel extends ModeloBase {
 
     /**
      * Verifica se o carro já tem manutenção agendada ou em andamento em algum dia do
-     * intervalo (RN18: uma manutenção por carro por dia). Para manutenção em
+     * intervalo (uma manutenção por carro por dia). Para manutenção em
      * andamento que já passou do término previsto, considera-se que ela ocupa até hoje.
      *
      * @param carroId      carro
@@ -508,14 +522,14 @@ public class ManutencaoModel extends ModeloBase {
      * @return {@code true} se há conflito
      */
     private boolean temManutencaoNosDias(Long carroId, LocalDate primeiroDia, LocalDate ultimoDia) {
-        for (Manutencao m : daos.getManutencaoDAO().listarPorCarro(carroId)) {
+        for (Manutencao m : this.daos.getManutencaoDAO().listarPorCarro(carroId)) {
             if (!aberta(m)) {
                 continue;
             }
             LocalDate inicio = m.getInicioPrevisto().toLocalDate();
             LocalDate fim = m.getFimPrevisto().toLocalDate();
-            if (m.getStatus() == StatusManutencao.EM_ANDAMENTO && fim.isBefore(hoje())) {
-                fim = hoje();
+            if (m.getStatus() == StatusManutencao.EM_ANDAMENTO && fim.isBefore(this.hoje())) {
+                fim = this.hoje();
             }
             if (!inicio.isAfter(ultimoDia) && !fim.isBefore(primeiroDia)) {
                 return true;
@@ -536,7 +550,7 @@ public class ManutencaoModel extends ModeloBase {
         if (carro.getStatus() != StatusCarro.EM_MANUTENCAO) {
             return false;
         }
-        boolean outraEmAndamento = daos.getManutencaoDAO().listarPorCarro(carro.getId()).stream()
+        boolean outraEmAndamento = this.daos.getManutencaoDAO().listarPorCarro(carro.getId()).stream()
                 .anyMatch(m -> m.getStatus() == StatusManutencao.EM_ANDAMENTO && !Objects.equals(m.getId(), ignorarId));
         if (outraEmAndamento) {
             return false;
@@ -546,6 +560,8 @@ public class ManutencaoModel extends ModeloBase {
     }
 
     /**
+     * Verifica se a estação está ativa e atende a filial do carro.
+     *
      * @param estacao estação de serviço
      * @param carro   carro a atender
      * @return {@code true} se a estação está ativa e atende a filial do carro
@@ -553,11 +569,13 @@ public class ManutencaoModel extends ModeloBase {
     private boolean estacaoAtendeCarro(EstacaoServico estacao, Carro carro) {
         Long filialId = filialDoCarro(carro);
         return Boolean.TRUE.equals(estacao.getAtiva()) && filialId != null
-                && daos.getEstacaoServicoDAO().listarAtivasQueAtendemFilial(filialId).stream()
+                && this.daos.getEstacaoServicoDAO().listarAtivasQueAtendemFilial(filialId).stream()
                 .anyMatch(e -> Objects.equals(e.getId(), estacao.getId()));
     }
 
     /**
+     * Obtém primeira manutenção agendada ou em andamento do tipo, se houver.
+     *
      * @param manutencoes manutenções do carro
      * @param tipo        tipo procurado
      * @return primeira manutenção agendada ou em andamento do tipo, se houver
@@ -567,6 +585,8 @@ public class ManutencaoModel extends ModeloBase {
     }
 
     /**
+     * Verifica se está agendada ou em andamento.
+     *
      * @param manutencao manutenção
      * @return {@code true} se está agendada ou em andamento
      */
@@ -575,6 +595,8 @@ public class ManutencaoModel extends ModeloBase {
     }
 
     /**
+     * Obtém filial onde o carro está ou, se estiver fora, a filial proprietária.
+     *
      * @param carro carro
      * @return filial onde o carro está ou, se estiver fora, a filial proprietária
      */
@@ -583,21 +605,25 @@ public class ManutencaoModel extends ModeloBase {
     }
 
     /**
+     * Busca a manutenção.
+     *
      * @param id manutenção
      * @return a manutenção
      */
     private Manutencao buscar(Long id) {
         exigir(id, "a manutenção");
-        return daos.getManutencaoDAO().buscarPorId(id)
+        return this.daos.getManutencaoDAO().buscarPorId(id)
                 .orElseThrow(() -> new RegraNegocioException("Manutenção não encontrada."));
     }
 
     /**
+     * Busca o carro.
+     *
      * @param id carro
      * @return o carro
      */
     private Carro buscarCarro(Long id) {
-        return daos.getCarroDAO().buscarPorId(id)
+        return this.daos.getCarroDAO().buscarPorId(id)
                 .orElseThrow(() -> new RegraNegocioException("Carro não encontrado."));
     }
 }

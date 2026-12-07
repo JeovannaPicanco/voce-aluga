@@ -4,7 +4,7 @@ import br.cefet.vocealuga.model.entity.Carro;
 import java.time.LocalDate;
 
 /**
- * Resultado da análise de venda de um carro (RN32, diagrama 13).
+ * Resultado da análise de venda de um carro.
  *
  * @param carro      carro analisado
  * @param compradoEm data da compra; nula se não houver registro de compra

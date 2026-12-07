@@ -57,16 +57,18 @@ public abstract class ControladorTela {
             acao.run();
             return true;
         } catch (RegraNegocioException e) {
-            avisar(e.getMessage());
+            this.avisar(e.getMessage());
         } catch (PersistenciaException e) {
-            erro("Falha ao acessar o banco de dados.\n" + e.getMessage());
+            this.erro("Falha ao acessar o banco de dados.\n" + e.getMessage());
         } catch (RuntimeException e) {
-            erro("Erro inesperado: " + e.getMessage());
+            this.erro("Erro inesperado: " + e.getMessage());
         }
         return false;
     }
 
     /**
+     * Exibe uma mensagem informativa.
+     *
      * @param mensagem texto informativo
      */
     protected void informar(String mensagem) {
@@ -74,6 +76,8 @@ public abstract class ControladorTela {
     }
 
     /**
+     * Exibe um aviso de regra de negócio.
+     *
      * @param mensagem aviso de regra de negócio
      */
     protected void avisar(String mensagem) {
@@ -81,6 +85,8 @@ public abstract class ControladorTela {
     }
 
     /**
+     * Exibe uma mensagem de erro.
+     *
      * @param mensagem descrição do erro
      */
     protected void erro(String mensagem) {
@@ -138,6 +144,8 @@ public abstract class ControladorTela {
     }
 
     /**
+     * Lê o valor monetário digitado no campo.
+     *
      * @param campo campo com valor monetário digitado, aceitando vírgula ou ponto
      * @param nome  nome do campo, usado na mensagem de erro
      * @return valor informado
@@ -155,6 +163,8 @@ public abstract class ControladorTela {
     }
 
     /**
+     * Lê o número inteiro digitado no campo.
+     *
      * @param campo campo com número inteiro
      * @param nome  nome do campo, usado na mensagem de erro
      * @return número informado
@@ -179,6 +189,8 @@ public abstract class ControladorTela {
     }
 
     /**
+     * Formata um valor monetário em reais.
+     *
      * @param valor valor monetário
      * @return valor no formato R$ 1.234,56
      */
@@ -187,6 +199,8 @@ public abstract class ControladorTela {
     }
 
     /**
+     * Formata uma data.
+     *
      * @param data data
      * @return data no formato dd/MM/yyyy
      */
@@ -195,6 +209,8 @@ public abstract class ControladorTela {
     }
 
     /**
+     * Formata uma data e hora.
+     *
      * @param dataHora data e hora
      * @return data e hora no formato dd/MM/yyyy HH:mm
      */

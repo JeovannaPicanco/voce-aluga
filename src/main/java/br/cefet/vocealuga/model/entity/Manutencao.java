@@ -36,13 +36,17 @@ public class Manutencao {
     private Integer kmExecucao;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -50,13 +54,17 @@ public class Manutencao {
     }
 
     /**
+     * Obtém o valor de {@link #carroId}.
+     *
      * @return carro em manutenção
      */
     public Long getCarroId() {
-        return carroId;
+        return this.carroId;
     }
 
     /**
+     * Define o valor de {@link #carroId}.
+     *
      * @param carroId carro em manutenção
      */
     public void setCarroId(Long carroId) {
@@ -64,13 +72,17 @@ public class Manutencao {
     }
 
     /**
+     * Obtém o valor de {@link #estacaoServicoId}.
+     *
      * @return unidade executora
      */
     public Long getEstacaoServicoId() {
-        return estacaoServicoId;
+        return this.estacaoServicoId;
     }
 
     /**
+     * Define o valor de {@link #estacaoServicoId}.
+     *
      * @param estacaoServicoId unidade executora
      */
     public void setEstacaoServicoId(Long estacaoServicoId) {
@@ -78,13 +90,17 @@ public class Manutencao {
     }
 
     /**
+     * Obtém o valor de {@link #tipo}.
+     *
      * @return natureza do serviço
      */
     public TipoManutencao getTipo() {
-        return tipo;
+        return this.tipo;
     }
 
     /**
+     * Define o valor de {@link #tipo}.
+     *
      * @param tipo natureza do serviço
      */
     public void setTipo(TipoManutencao tipo) {
@@ -92,13 +108,17 @@ public class Manutencao {
     }
 
     /**
+     * Obtém o valor de {@link #status}.
+     *
      * @return andamento
      */
     public StatusManutencao getStatus() {
-        return status;
+        return this.status;
     }
 
     /**
+     * Define o valor de {@link #status}.
+     *
      * @param status andamento
      */
     public void setStatus(StatusManutencao status) {
@@ -106,13 +126,17 @@ public class Manutencao {
     }
 
     /**
+     * Obtém o valor de {@link #inicioPrevisto}.
+     *
      * @return data e hora agendadas
      */
     public LocalDateTime getInicioPrevisto() {
-        return inicioPrevisto;
+        return this.inicioPrevisto;
     }
 
     /**
+     * Define o valor de {@link #inicioPrevisto}.
+     *
      * @param inicioPrevisto data e hora agendadas
      */
     public void setInicioPrevisto(LocalDateTime inicioPrevisto) {
@@ -120,13 +144,17 @@ public class Manutencao {
     }
 
     /**
+     * Obtém o valor de {@link #fimPrevisto}.
+     *
      * @return término estimado
      */
     public LocalDateTime getFimPrevisto() {
-        return fimPrevisto;
+        return this.fimPrevisto;
     }
 
     /**
+     * Define o valor de {@link #fimPrevisto}.
+     *
      * @param fimPrevisto término estimado
      */
     public void setFimPrevisto(LocalDateTime fimPrevisto) {
@@ -134,13 +162,17 @@ public class Manutencao {
     }
 
     /**
+     * Obtém o valor de {@link #inicioReal}.
+     *
      * @return início efetivo
      */
     public LocalDateTime getInicioReal() {
-        return inicioReal;
+        return this.inicioReal;
     }
 
     /**
+     * Define o valor de {@link #inicioReal}.
+     *
      * @param inicioReal início efetivo
      */
     public void setInicioReal(LocalDateTime inicioReal) {
@@ -148,13 +180,17 @@ public class Manutencao {
     }
 
     /**
+     * Obtém o valor de {@link #fimReal}.
+     *
      * @return término efetivo
      */
     public LocalDateTime getFimReal() {
-        return fimReal;
+        return this.fimReal;
     }
 
     /**
+     * Define o valor de {@link #fimReal}.
+     *
      * @param fimReal término efetivo
      */
     public void setFimReal(LocalDateTime fimReal) {
@@ -162,13 +198,17 @@ public class Manutencao {
     }
 
     /**
+     * Obtém o valor de {@link #kmProgramado}.
+     *
      * @return quilometragem alvo da revisão
      */
     public Integer getKmProgramado() {
-        return kmProgramado;
+        return this.kmProgramado;
     }
 
     /**
+     * Define o valor de {@link #kmProgramado}.
+     *
      * @param kmProgramado quilometragem alvo da revisão
      */
     public void setKmProgramado(Integer kmProgramado) {
@@ -176,13 +216,17 @@ public class Manutencao {
     }
 
     /**
+     * Obtém o valor de {@link #kmExecucao}.
+     *
      * @return leitura ao concluir
      */
     public Integer getKmExecucao() {
-        return kmExecucao;
+        return this.kmExecucao;
     }
 
     /**
+     * Define o valor de {@link #kmExecucao}.
+     *
      * @param kmExecucao leitura ao concluir
      */
     public void setKmExecucao(Integer kmExecucao) {
@@ -197,16 +241,16 @@ public class Manutencao {
         if (!(o instanceof Manutencao outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return "Manutencao #" + id;
+        return "Manutencao #" + this.id;
     }
 }

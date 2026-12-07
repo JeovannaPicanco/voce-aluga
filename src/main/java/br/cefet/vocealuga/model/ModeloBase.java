@@ -12,9 +12,9 @@ import java.util.function.Supplier;
 /**
  * Base dos Models da aplicação.
  * <p>
- * Reúne o que todo Model usa: a fábrica de DAOs, o relógio, a sessão do usuário,
+ * Reúne o que os Models compartilham: a fábrica de DAOs, o relógio, a sessão do usuário,
  * o registro de auditoria e o controle de transação. Por estender
- * {@link Observavel}, todo Model pode notificar as visões interessadas quando
+ * {@link Observavel}, cada Model pode notificar as visões interessadas quando
  * seu estado muda.
  */
 public abstract class ModeloBase extends Observavel {
@@ -29,9 +29,11 @@ public abstract class ModeloBase extends Observavel {
     protected final Parametros parametros;
 
     /**
-     * @param daos    fábrica de DAOs
-     * @param relogio relógio de referência; em testes pode ser fixo
-     * @param sessao  sessão do usuário autenticado
+     * Cria o Model com a fábrica de DAOs, o relógio e a sessão informados.
+     *
+     * @param daos    {@link #daos}
+     * @param relogio {@link #relogio}
+     * @param sessao  {@link #sessao}
      */
     protected ModeloBase(DAOFactory daos, Clock relogio, Sessao sessao) {
         this.daos = daos;
@@ -41,17 +43,21 @@ public abstract class ModeloBase extends Observavel {
     }
 
     /**
+     * Obtém data e hora atuais, sem frações de segundo.
+     *
      * @return data e hora atuais, sem frações de segundo
      */
     protected LocalDateTime agora() {
-        return LocalDateTime.now(relogio).truncatedTo(ChronoUnit.SECONDS);
+        return LocalDateTime.now(this.relogio).truncatedTo(ChronoUnit.SECONDS);
     }
 
     /**
+     * Obtém data atual.
+     *
      * @return data atual
      */
     protected LocalDate hoje() {
-        return LocalDate.now(relogio);
+        return LocalDate.now(this.relogio);
     }
 
     /**
@@ -60,7 +66,7 @@ public abstract class ModeloBase extends Observavel {
      * @param operacao trabalho a executar
      */
     protected void emTransacao(Runnable operacao) {
-        daos.getTransacao().executar(operacao);
+        this.daos.getTransacao().executar(operacao);
     }
 
     /**
@@ -71,22 +77,22 @@ public abstract class ModeloBase extends Observavel {
      * @return resultado da operação
      */
     protected <T> T emTransacao(Supplier<T> operacao) {
-        return daos.getTransacao().executarComResultado(operacao);
+        return this.daos.getTransacao().executarComResultado(operacao);
     }
 
     /**
-     * Garante que o usuário autenticado é gerente (RNF02).
+     * Garante que o usuário autenticado é gerente.
      *
      * @param operacao descrição da operação, usada na mensagem de recusa
      */
     protected void exigirGerente(String operacao) {
-        if (!sessao.isGerente()) {
+        if (!this.sessao.isGerente()) {
             throw new RegraNegocioException("Somente o gerente da filial pode " + operacao + ".");
         }
     }
 
     /**
-     * Registra uma operação relevante na auditoria (RNF04).
+     * Registra uma operação relevante na auditoria.
      *
      * @param operacao   nome da operação
      * @param entidade   tabela afetada
@@ -95,13 +101,13 @@ public abstract class ModeloBase extends Observavel {
      */
     protected void auditar(String operacao, String entidade, Long entidadeId, String detalhe) {
         Auditoria registro = new Auditoria();
-        registro.setFuncionarioId(sessao.getUsuarioId());
+        registro.setFuncionarioId(this.sessao.getUsuarioId());
         registro.setOperacao(operacao);
         registro.setEntidade(entidade);
         registro.setEntidadeId(entidadeId);
         registro.setDetalhe(detalhe != null && detalhe.length() > 1000 ? detalhe.substring(0, 1000) : detalhe);
-        registro.setRealizadaEm(agora());
-        daos.getAuditoriaDAO().inserir(registro);
+        registro.setRealizadaEm(this.agora());
+        this.daos.getAuditoriaDAO().inserir(registro);
     }
 
     /**

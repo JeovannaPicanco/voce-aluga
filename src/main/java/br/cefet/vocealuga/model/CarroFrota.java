@@ -5,7 +5,7 @@ import br.cefet.vocealuga.model.entity.GrupoCarro;
 import br.cefet.vocealuga.model.entity.ModeloCarro;
 
 /**
- * Linha da consulta de frota (RF37, RNF15): o carro com modelo, grupo e filiais.
+ * Linha da consulta de frota: o carro com modelo, grupo e filiais.
  *
  * @param carro              carro
  * @param modelo             modelo do carro

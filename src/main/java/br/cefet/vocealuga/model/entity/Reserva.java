@@ -35,13 +35,17 @@ public class Reserva {
     private LocalDateTime criadaEm;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -49,13 +53,17 @@ public class Reserva {
     }
 
     /**
+     * Obtém o valor de {@link #clienteId}.
+     *
      * @return cliente solicitante
      */
     public Long getClienteId() {
-        return clienteId;
+        return this.clienteId;
     }
 
     /**
+     * Define o valor de {@link #clienteId}.
+     *
      * @param clienteId cliente solicitante
      */
     public void setClienteId(Long clienteId) {
@@ -63,13 +71,17 @@ public class Reserva {
     }
 
     /**
+     * Obtém o valor de {@link #filialRetiradaId}.
+     *
      * @return filial prevista para retirada
      */
     public Long getFilialRetiradaId() {
-        return filialRetiradaId;
+        return this.filialRetiradaId;
     }
 
     /**
+     * Define o valor de {@link #filialRetiradaId}.
+     *
      * @param filialRetiradaId filial prevista para retirada
      */
     public void setFilialRetiradaId(Long filialRetiradaId) {
@@ -77,13 +89,17 @@ public class Reserva {
     }
 
     /**
+     * Obtém o valor de {@link #filialDevolucaoPrevistaId}.
+     *
      * @return filial prevista para devolução
      */
     public Long getFilialDevolucaoPrevistaId() {
-        return filialDevolucaoPrevistaId;
+        return this.filialDevolucaoPrevistaId;
     }
 
     /**
+     * Define o valor de {@link #filialDevolucaoPrevistaId}.
+     *
      * @param filialDevolucaoPrevistaId filial prevista para devolução
      */
     public void setFilialDevolucaoPrevistaId(Long filialDevolucaoPrevistaId) {
@@ -91,13 +107,17 @@ public class Reserva {
     }
 
     /**
+     * Obtém o valor de {@link #grupoCarroId}.
+     *
      * @return grupo solicitado; A quando omitido
      */
     public Long getGrupoCarroId() {
-        return grupoCarroId;
+        return this.grupoCarroId;
     }
 
     /**
+     * Define o valor de {@link #grupoCarroId}.
+     *
      * @param grupoCarroId grupo solicitado; A quando omitido
      */
     public void setGrupoCarroId(Long grupoCarroId) {
@@ -105,13 +125,17 @@ public class Reserva {
     }
 
     /**
+     * Obtém o valor de {@link #modeloCarroId}.
+     *
      * @return preferência opcional de modelo
      */
     public Long getModeloCarroId() {
-        return modeloCarroId;
+        return this.modeloCarroId;
     }
 
     /**
+     * Define o valor de {@link #modeloCarroId}.
+     *
      * @param modeloCarroId preferência opcional de modelo
      */
     public void setModeloCarroId(Long modeloCarroId) {
@@ -119,13 +143,17 @@ public class Reserva {
     }
 
     /**
+     * Obtém o valor de {@link #retiradaPrevista}.
+     *
      * @return horário combinado de coleta
      */
     public LocalDateTime getRetiradaPrevista() {
-        return retiradaPrevista;
+        return this.retiradaPrevista;
     }
 
     /**
+     * Define o valor de {@link #retiradaPrevista}.
+     *
      * @param retiradaPrevista horário combinado de coleta
      */
     public void setRetiradaPrevista(LocalDateTime retiradaPrevista) {
@@ -133,13 +161,17 @@ public class Reserva {
     }
 
     /**
+     * Obtém o valor de {@link #devolucaoPrevista}.
+     *
      * @return horário previsto de retorno
      */
     public LocalDateTime getDevolucaoPrevista() {
-        return devolucaoPrevista;
+        return this.devolucaoPrevista;
     }
 
     /**
+     * Define o valor de {@link #devolucaoPrevista}.
+     *
      * @param devolucaoPrevista horário previsto de retorno
      */
     public void setDevolucaoPrevista(LocalDateTime devolucaoPrevista) {
@@ -147,13 +179,17 @@ public class Reserva {
     }
 
     /**
+     * Obtém o valor de {@link #garantidaCartao}.
+     *
      * @return indica reserva garantida por cartão
      */
     public Boolean getGarantidaCartao() {
-        return garantidaCartao;
+        return this.garantidaCartao;
     }
 
     /**
+     * Define o valor de {@link #garantidaCartao}.
+     *
      * @param garantidaCartao indica reserva garantida por cartão
      */
     public void setGarantidaCartao(Boolean garantidaCartao) {
@@ -161,13 +197,17 @@ public class Reserva {
     }
 
     /**
+     * Obtém o valor de {@link #status}.
+     *
      * @return estado da reserva
      */
     public StatusReserva getStatus() {
-        return status;
+        return this.status;
     }
 
     /**
+     * Define o valor de {@link #status}.
+     *
      * @param status estado da reserva
      */
     public void setStatus(StatusReserva status) {
@@ -175,13 +215,17 @@ public class Reserva {
     }
 
     /**
+     * Obtém o valor de {@link #criadaEm}.
+     *
      * @return registro do pedido
      */
     public LocalDateTime getCriadaEm() {
-        return criadaEm;
+        return this.criadaEm;
     }
 
     /**
+     * Define o valor de {@link #criadaEm}.
+     *
      * @param criadaEm registro do pedido
      */
     public void setCriadaEm(LocalDateTime criadaEm) {
@@ -196,16 +240,16 @@ public class Reserva {
         if (!(o instanceof Reserva outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return "Reserva #" + id;
+        return "Reserva #" + this.id;
     }
 }

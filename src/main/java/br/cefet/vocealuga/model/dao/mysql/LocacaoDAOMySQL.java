@@ -19,7 +19,7 @@ public class LocacaoDAOMySQL extends DAOMySQL implements LocacaoDAO {
 
     @Override
     public Long inserir(Locacao locacao) {
-        Long id = inserirRetornandoId("INSERT INTO locacao (reserva_id, carro_id, filial_retirada_id, filial_devolucao_prevista_id, filial_devolucao_real_id, retirada_prevista, retirada_real, devolucao_prevista, devolucao_real, km_saida, km_retorno, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO locacao (reserva_id, carro_id, filial_retirada_id, filial_devolucao_prevista_id, filial_devolucao_real_id, retirada_prevista, retirada_real, devolucao_prevista, devolucao_real, km_saida, km_retorno, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 locacao.getReservaId(),
                 locacao.getCarroId(),
                 locacao.getFilialRetiradaId(),
@@ -38,7 +38,7 @@ public class LocacaoDAOMySQL extends DAOMySQL implements LocacaoDAO {
 
     @Override
     public void atualizar(Locacao locacao) {
-        executar("UPDATE locacao SET reserva_id = ?, carro_id = ?, filial_retirada_id = ?, filial_devolucao_prevista_id = ?, filial_devolucao_real_id = ?, retirada_prevista = ?, retirada_real = ?, devolucao_prevista = ?, devolucao_real = ?, km_saida = ?, km_retorno = ?, status = ? WHERE id = ?",
+        this.executar("UPDATE locacao SET reserva_id = ?, carro_id = ?, filial_retirada_id = ?, filial_devolucao_prevista_id = ?, filial_devolucao_real_id = ?, retirada_prevista = ?, retirada_real = ?, devolucao_prevista = ?, devolucao_real = ?, km_saida = ?, km_retorno = ?, status = ? WHERE id = ?",
                 locacao.getReservaId(),
                 locacao.getCarroId(),
                 locacao.getFilialRetiradaId(),
@@ -56,29 +56,29 @@ public class LocacaoDAOMySQL extends DAOMySQL implements LocacaoDAO {
 
     @Override
     public Optional<Locacao> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<Locacao> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM locacao WHERE id = ?", id);
+        this.executar("DELETE FROM locacao WHERE id = ?", id);
     }
 
     @Override
     public List<Locacao> listarPorCliente(Long clienteId) {
-        return consultar(SELECT + " WHERE id IN (SELECT locacao_id FROM contrato WHERE cliente_principal_id = ?"
+        return this.consultar(SELECT + " WHERE id IN (SELECT locacao_id FROM contrato WHERE cliente_principal_id = ?"
                 + " UNION SELECT locacao_id FROM assinatura_autorizacao_locacao WHERE cliente_id = ?)"
                 + " ORDER BY retirada_prevista DESC", this::mapear, clienteId, clienteId);
     }
 
     @Override
     public boolean existeLocacaoDoClienteNoPeriodo(Long clienteId, LocalDateTime inicio, LocalDateTime fim) {
-        return consultarNumero("SELECT COUNT(*) FROM locacao l"
+        return this.consultarNumero("SELECT COUNT(*) FROM locacao l"
                 + " WHERE l.status IN ('PROGRAMADA', 'EM_ANDAMENTO')"
                 + " AND l.retirada_prevista < ?"
                 + " AND (COALESCE(l.devolucao_real, l.devolucao_prevista) > ?"
@@ -90,17 +90,17 @@ public class LocacaoDAOMySQL extends DAOMySQL implements LocacaoDAO {
 
     @Override
     public Optional<Locacao> buscarPorReserva(Long reservaId) {
-        return consultarUm(SELECT + " WHERE reserva_id = ?", this::mapear, reservaId);
+        return this.consultarUm(SELECT + " WHERE reserva_id = ?", this::mapear, reservaId);
     }
 
     @Override
     public List<Locacao> listarPorStatus(StatusLocacao status) {
-        return consultar(SELECT + " WHERE status = ? ORDER BY retirada_prevista", this::mapear, status);
+        return this.consultar(SELECT + " WHERE status = ? ORDER BY retirada_prevista", this::mapear, status);
     }
 
     @Override
     public int contarOcupandoCapacidadeNoPeriodo(Long filialRetiradaId, Long grupoCarroId, LocalDateTime inicio, LocalDateTime fim) {
-        return (int) consultarNumero("SELECT COUNT(*) FROM locacao l"
+        return (int) this.consultarNumero("SELECT COUNT(*) FROM locacao l"
                 + " JOIN carro c ON c.id = l.carro_id JOIN modelo_carro m ON m.id = c.modelo_carro_id"
                 + " WHERE l.filial_retirada_id = ? AND m.grupo_carro_id = ?"
                 + " AND l.status IN ('PROGRAMADA', 'EM_ANDAMENTO')"

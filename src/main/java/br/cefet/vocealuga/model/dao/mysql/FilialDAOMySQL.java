@@ -17,7 +17,7 @@ public class FilialDAOMySQL extends DAOMySQL implements FilialDAO {
 
     @Override
     public Long inserir(Filial filial) {
-        Long id = inserirRetornandoId("INSERT INTO filial (nome, cidade, pais, ativa) VALUES (?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO filial (nome, cidade, pais, ativa) VALUES (?, ?, ?, ?)",
                 filial.getNome(),
                 filial.getCidade(),
                 filial.getPais(),
@@ -28,7 +28,7 @@ public class FilialDAOMySQL extends DAOMySQL implements FilialDAO {
 
     @Override
     public void atualizar(Filial filial) {
-        executar("UPDATE filial SET nome = ?, cidade = ?, pais = ?, ativa = ? WHERE id = ?",
+        this.executar("UPDATE filial SET nome = ?, cidade = ?, pais = ?, ativa = ? WHERE id = ?",
                 filial.getNome(),
                 filial.getCidade(),
                 filial.getPais(),
@@ -38,17 +38,17 @@ public class FilialDAOMySQL extends DAOMySQL implements FilialDAO {
 
     @Override
     public Optional<Filial> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<Filial> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM filial WHERE id = ?", id);
+        this.executar("DELETE FROM filial WHERE id = ?", id);
     }
 
     /**

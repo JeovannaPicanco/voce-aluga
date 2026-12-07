@@ -22,7 +22,7 @@ import javafx.scene.control.TextField;
 
 /**
  * Controlador da visão financeira: notas com saldo pendente, seus itens e
- * pagamentos, registro de pagamento (RF23) e de problema de pagamento (RF24).
+ * pagamentos, registro de pagamento e de problema de pagamento.
  */
 public class FinanceiroController extends ControladorTela implements Observador {
 
@@ -31,36 +31,61 @@ public class FinanceiroController extends ControladorTela implements Observador 
     /** Model de devolução, observado para listar novas notas. */
     private final DevolucaoModel devolucao;
 
+    /** Tabela de notas de locações devolvidas aguardando pagamento. */
     @FXML private TableView<SituacaoFinanceira> tabelaNotas;
+    /** Coluna "Locação" de {@link #tabelaNotas}. */
     @FXML private TableColumn<SituacaoFinanceira, String> colunaLocacao;
+    /** Coluna "Nota" de {@link #tabelaNotas}. */
     @FXML private TableColumn<SituacaoFinanceira, String> colunaNota;
+    /** Coluna "Cliente" de {@link #tabelaNotas}. */
     @FXML private TableColumn<SituacaoFinanceira, String> colunaCliente;
+    /** Coluna "Total" de {@link #tabelaNotas}. */
     @FXML private TableColumn<SituacaoFinanceira, String> colunaTotal;
+    /** Coluna "Pago" de {@link #tabelaNotas}. */
     @FXML private TableColumn<SituacaoFinanceira, String> colunaPago;
+    /** Coluna "Pontos" de {@link #tabelaNotas}. */
     @FXML private TableColumn<SituacaoFinanceira, String> colunaPontos;
+    /** Coluna "Saldo" de {@link #tabelaNotas}. */
     @FXML private TableColumn<SituacaoFinanceira, String> colunaSaldo;
 
+    /** Rótulo com a nota selecionada. */
     @FXML private Label rotuloSelecionada;
+    /** Tabela de itens da nota selecionada. */
     @FXML private TableView<NotaFiscalItem> tabelaItens;
+    /** Coluna "Tipo" de {@link #tabelaItens}. */
     @FXML private TableColumn<NotaFiscalItem, String> colunaItemTipo;
+    /** Coluna "Descrição" de {@link #tabelaItens}. */
     @FXML private TableColumn<NotaFiscalItem, String> colunaItemDescricao;
+    /** Coluna "Valor" de {@link #tabelaItens}. */
     @FXML private TableColumn<NotaFiscalItem, String> colunaItemValor;
+    /** Coluna "Aceita pontos" de {@link #tabelaItens}. */
     @FXML private TableColumn<NotaFiscalItem, String> colunaItemPontos;
+    /** Tabela de pagamentos da nota selecionada. */
     @FXML private TableView<Pagamento> tabelaPagamentos;
+    /** Coluna "Data" de {@link #tabelaPagamentos}. */
     @FXML private TableColumn<Pagamento, String> colunaPagData;
+    /** Coluna "Forma" de {@link #tabelaPagamentos}. */
     @FXML private TableColumn<Pagamento, String> colunaPagForma;
+    /** Coluna "Valor" de {@link #tabelaPagamentos}. */
     @FXML private TableColumn<Pagamento, String> colunaPagValor;
+    /** Coluna "Situação" de {@link #tabelaPagamentos}. */
     @FXML private TableColumn<Pagamento, String> colunaPagStatus;
 
+    /** Seletor "Forma de pagamento". */
     @FXML private ComboBox<FormaPagamento> campoForma;
+    /** Seletor "Cartão do cliente". */
     @FXML private ComboBox<CartaoCredito> campoCartao;
+    /** Campo de texto "Valor". */
     @FXML private TextField campoValor;
+    /** Área de texto "Descrição do problema". */
     @FXML private TextArea campoProblema;
 
     /** Nota escolhida na lista; nula quando nenhuma está selecionada. */
     private SituacaoFinanceira selecionada;
 
     /**
+     * Cria o controlador com os Models e o seletor de visões informados.
+     *
      * @param modelos   Models da aplicação
      * @param navegador seletor de visões
      */
@@ -74,29 +99,29 @@ public class FinanceiroController extends ControladorTela implements Observador 
      */
     @FXML
     private void initialize() {
-        coluna(colunaLocacao, s -> String.valueOf(s.locacao().getId()));
-        coluna(colunaNota, s -> s.nota().getNumero() == null ? "" : s.nota().getNumero());
-        coluna(colunaCliente, SituacaoFinanceira::cliente);
-        coluna(colunaTotal, s -> moeda(s.total()));
-        coluna(colunaPago, s -> moeda(s.pago()));
-        coluna(colunaPontos, s -> moeda(s.pontos()));
-        coluna(colunaSaldo, s -> moeda(s.saldo()));
-        coluna(colunaItemTipo, i -> i.getTipo().toString());
-        coluna(colunaItemDescricao, NotaFiscalItem::getDescricao);
-        coluna(colunaItemValor, i -> moeda(i.getValor()));
-        coluna(colunaItemPontos, i -> Boolean.TRUE.equals(i.getElegivelPontos()) ? "Sim" : "Não");
-        coluna(colunaPagData, p -> formatar(p.getPagoEm()));
-        coluna(colunaPagForma, p -> p.getForma().toString());
-        coluna(colunaPagValor, p -> moeda(p.getValor()));
-        coluna(colunaPagStatus, p -> p.getStatus().toString());
-        campoForma.setItems(FXCollections.observableArrayList(FormaPagamento.values()));
-        campoForma.setValue(FormaPagamento.DINHEIRO);
-        campoCartao.disableProperty().bind(campoForma.valueProperty().isNotEqualTo(FormaPagamento.CARTAO_CREDITO));
-        tabelaNotas.getSelectionModel().selectedItemProperty().addListener((obs, antes, nota) -> selecionar(nota));
-        model.adicionarObservador(this);
-        devolucao.adicionarObservador(this);
-        carregar();
-        selecionar(null);
+        coluna(this.colunaLocacao, s -> String.valueOf(s.locacao().getId()));
+        coluna(this.colunaNota, s -> s.nota().getNumero() == null ? "" : s.nota().getNumero());
+        coluna(this.colunaCliente, SituacaoFinanceira::cliente);
+        coluna(this.colunaTotal, s -> moeda(s.total()));
+        coluna(this.colunaPago, s -> moeda(s.pago()));
+        coluna(this.colunaPontos, s -> moeda(s.pontos()));
+        coluna(this.colunaSaldo, s -> moeda(s.saldo()));
+        coluna(this.colunaItemTipo, i -> i.getTipo().toString());
+        coluna(this.colunaItemDescricao, NotaFiscalItem::getDescricao);
+        coluna(this.colunaItemValor, i -> moeda(i.getValor()));
+        coluna(this.colunaItemPontos, i -> Boolean.TRUE.equals(i.getElegivelPontos()) ? "Sim" : "Não");
+        coluna(this.colunaPagData, p -> formatar(p.getPagoEm()));
+        coluna(this.colunaPagForma, p -> p.getForma().toString());
+        coluna(this.colunaPagValor, p -> moeda(p.getValor()));
+        coluna(this.colunaPagStatus, p -> p.getStatus().toString());
+        this.campoForma.setItems(FXCollections.observableArrayList(FormaPagamento.values()));
+        this.campoForma.setValue(FormaPagamento.DINHEIRO);
+        this.campoCartao.disableProperty().bind(this.campoForma.valueProperty().isNotEqualTo(FormaPagamento.CARTAO_CREDITO));
+        this.tabelaNotas.getSelectionModel().selectedItemProperty().addListener((obs, antes, nota) -> this.selecionar(nota));
+        this.model.adicionarObservador(this);
+        this.devolucao.adicionarObservador(this);
+        this.carregar();
+        this.selecionar(null);
     }
 
     /**
@@ -104,8 +129,8 @@ public class FinanceiroController extends ControladorTela implements Observador 
      */
     @Override
     public void aoSair() {
-        model.removerObservador(this);
-        devolucao.removerObservador(this);
+        this.model.removerObservador(this);
+        this.devolucao.removerObservador(this);
     }
 
     /**
@@ -115,60 +140,60 @@ public class FinanceiroController extends ControladorTela implements Observador 
      */
     @Override
     public void atualizar(Observavel origem) {
-        Long locacaoId = selecionada == null ? null : selecionada.locacao().getId();
-        carregar();
+        Long locacaoId = this.selecionada == null ? null : this.selecionada.locacao().getId();
+        this.carregar();
         if (locacaoId != null) {
-            tabelaNotas.getItems().stream()
+            this.tabelaNotas.getItems().stream()
                     .filter(s -> s.locacao().getId().equals(locacaoId))
                     .findFirst()
-                    .ifPresent(s -> tabelaNotas.getSelectionModel().select(s));
+                    .ifPresent(s -> this.tabelaNotas.getSelectionModel().select(s));
         }
     }
 
     /**
-     * Registra o pagamento informado (RF23).
+     * Registra o pagamento informado.
      */
     @FXML
     private void registrarPagamento() {
-        if (!exigirSelecao()) {
+        if (!this.exigirSelecao()) {
             return;
         }
-        executar(() -> {
-            FormaPagamento forma = campoForma.getValue();
-            Long cartaoId = forma == FormaPagamento.CARTAO_CREDITO && campoCartao.getValue() != null
-                    ? campoCartao.getValue().getId() : null;
-            ResultadoPagamento resultado = model.registrarPagamento(selecionada.locacao().getId(), forma, cartaoId,
-                    lerValor(campoValor, "valor do pagamento"));
-            informar(resultado.locacaoEncerrada()
+        this.executar(() -> {
+            FormaPagamento forma = this.campoForma.getValue();
+            Long cartaoId = forma == FormaPagamento.CARTAO_CREDITO && this.campoCartao.getValue() != null
+                    ? this.campoCartao.getValue().getId() : null;
+            ResultadoPagamento resultado = this.model.registrarPagamento(this.selecionada.locacao().getId(), forma, cartaoId,
+                    this.lerValor(this.campoValor, "valor do pagamento"));
+            this.informar(resultado.locacaoEncerrada()
                     ? "Pagamento confirmado. Locação quitada e encerrada."
                     : "Pagamento confirmado. Saldo restante: " + moeda(resultado.saldoRestante()) + ".");
         });
     }
 
     /**
-     * Encerra a locação selecionada quando o saldo já está zerado (RF34).
+     * Encerra a locação selecionada quando o saldo já está zerado.
      */
     @FXML
     private void encerrarQuitada() {
-        if (!exigirSelecao()) {
+        if (!this.exigirSelecao()) {
             return;
         }
-        if (executar(() -> model.encerrarLocacaoQuitada(selecionada.locacao().getId()))) {
-            informar("Locação encerrada.");
+        if (this.executar(() -> this.model.encerrarLocacaoQuitada(this.selecionada.locacao().getId()))) {
+            this.informar("Locação encerrada.");
         }
     }
 
     /**
-     * Registra um problema de pagamento no histórico do cliente (RF24).
+     * Registra um problema de pagamento no histórico do cliente.
      */
     @FXML
     private void registrarProblema() {
-        if (!exigirSelecao()) {
+        if (!this.exigirSelecao()) {
             return;
         }
-        if (executar(() -> model.registrarProblemaPagamento(selecionada.locacao().getId(), campoProblema.getText()))) {
-            campoProblema.clear();
-            informar("Problema de pagamento registrado no histórico do cliente.");
+        if (this.executar(() -> this.model.registrarProblemaPagamento(this.selecionada.locacao().getId(), this.campoProblema.getText()))) {
+            this.campoProblema.clear();
+            this.informar("Problema de pagamento registrado no histórico do cliente.");
         }
     }
 
@@ -176,7 +201,7 @@ public class FinanceiroController extends ControladorTela implements Observador 
      * Recarrega a lista de notas com saldo pendente.
      */
     private void carregar() {
-        executar(() -> tabelaNotas.setItems(FXCollections.observableArrayList(model.listarNotasPendentes())));
+        this.executar(() -> this.tabelaNotas.setItems(FXCollections.observableArrayList(this.model.listarNotasPendentes())));
     }
 
     /**
@@ -185,31 +210,33 @@ public class FinanceiroController extends ControladorTela implements Observador 
      * @param situacao nota escolhida, ou nula
      */
     private void selecionar(SituacaoFinanceira situacao) {
-        selecionada = situacao;
+        this.selecionada = situacao;
         if (situacao == null) {
-            rotuloSelecionada.setText("Selecione uma nota");
-            tabelaItens.getItems().clear();
-            tabelaPagamentos.getItems().clear();
-            campoCartao.getItems().clear();
-            campoValor.clear();
+            this.rotuloSelecionada.setText("Selecione uma nota");
+            this.tabelaItens.getItems().clear();
+            this.tabelaPagamentos.getItems().clear();
+            this.campoCartao.getItems().clear();
+            this.campoValor.clear();
             return;
         }
-        rotuloSelecionada.setText("Locação " + situacao.locacao().getId() + " - " + situacao.cliente()
+        this.rotuloSelecionada.setText("Locação " + situacao.locacao().getId() + " - " + situacao.cliente()
                 + " - saldo " + moeda(situacao.saldo()));
-        campoValor.setText(situacao.saldo().toPlainString());
-        executar(() -> {
-            tabelaItens.setItems(FXCollections.observableArrayList(model.listarItens(situacao.nota().getId())));
-            tabelaPagamentos.setItems(FXCollections.observableArrayList(model.listarPagamentos(situacao.nota().getId())));
-            campoCartao.setItems(FXCollections.observableArrayList(model.listarCartoesParaPagamento(situacao.locacao().getId())));
+        this.campoValor.setText(situacao.saldo().toPlainString());
+        this.executar(() -> {
+            this.tabelaItens.setItems(FXCollections.observableArrayList(this.model.listarItens(situacao.nota().getId())));
+            this.tabelaPagamentos.setItems(FXCollections.observableArrayList(this.model.listarPagamentos(situacao.nota().getId())));
+            this.campoCartao.setItems(FXCollections.observableArrayList(this.model.listarCartoesParaPagamento(situacao.locacao().getId())));
         });
     }
 
     /**
+     * Verifica se há nota selecionada; caso contrário avisa o usuário.
+     *
      * @return {@code true} se há nota selecionada; caso contrário avisa o usuário
      */
     private boolean exigirSelecao() {
-        if (selecionada == null) {
-            avisar("Selecione uma nota na lista.");
+        if (this.selecionada == null) {
+            this.avisar("Selecione uma nota na lista.");
             return false;
         }
         return true;

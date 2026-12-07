@@ -18,7 +18,9 @@ public enum StatusPagamento {
     private final String descricao;
 
     /**
-     * @param descricao texto exibido nas telas
+     * Cria a constante com a descrição informada.
+     *
+     * @param descricao {@link #descricao}
      */
     StatusPagamento(String descricao) {
         this.descricao = descricao;
@@ -30,11 +32,11 @@ public enum StatusPagamento {
      * @return descrição legível do valor
      */
     public String getDescricao() {
-        return descricao;
+        return this.descricao;
     }
 
     @Override
     public String toString() {
-        return descricao;
+        return this.descricao;
     }
 }

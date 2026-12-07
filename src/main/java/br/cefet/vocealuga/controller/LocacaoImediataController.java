@@ -22,7 +22,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 
 /**
- * Controlador da visão de locação imediata, sem reserva (RF02, diagrama 04).
+ * Controlador da visão de locação imediata, sem reserva.
  */
 public class LocacaoImediataController extends ControladorTela implements Observador {
 
@@ -31,21 +31,34 @@ public class LocacaoImediataController extends ControladorTela implements Observ
     /** Seletor de visões, usado para seguir para a entrega. */
     private final Navegador navegador;
 
+    /** Seletor "Cliente". */
     @FXML private ComboBox<Cliente> campoCliente;
+    /** Seletor "Grupo". */
     @FXML private ComboBox<GrupoCarro> campoGrupo;
+    /** Seletor de data "Devolução prevista". */
     @FXML private DatePicker campoDevolucaoData;
+    /** Campo de texto da hora (HH:mm) de "Devolução prevista". */
     @FXML private TextField campoDevolucaoHora;
+    /** Seletor "Filial de devolução". */
     @FXML private ComboBox<Filial> campoFilialDevolucao;
+    /** Seletor "Cartão garantidor". */
     @FXML private ComboBox<CartaoCredito> campoCartao;
+    /** Tabela de carros livres do grupo. */
     @FXML private TableView<CarroDisponivel> tabelaCarros;
+    /** Coluna "Placa" de {@link #tabelaCarros}. */
     @FXML private TableColumn<CarroDisponivel, String> colunaPlaca;
+    /** Coluna "Modelo" de {@link #tabelaCarros}. */
     @FXML private TableColumn<CarroDisponivel, String> colunaModelo;
+    /** Coluna "Km" de {@link #tabelaCarros}. */
     @FXML private TableColumn<CarroDisponivel, String> colunaKm;
+    /** Rótulo com o resultado do registro da locação. */
     @FXML private Label rotuloResultado;
 
     /**
+     * Cria o controlador com os Models e o seletor de visões informados.
+     *
      * @param modelos   Models da aplicação
-     * @param navegador seletor de visões
+     * @param navegador {@link #navegador}
      */
     public LocacaoImediataController(Modelos modelos, Navegador navegador) {
         this.model = modelos.getLocacao();
@@ -57,12 +70,12 @@ public class LocacaoImediataController extends ControladorTela implements Observ
      */
     @FXML
     private void initialize() {
-        coluna(colunaPlaca, c -> c.carro().toString());
-        coluna(colunaModelo, CarroDisponivel::modelo);
-        coluna(colunaKm, c -> String.valueOf(c.carro().getQuilometragemAtual()));
-        campoCliente.valueProperty().addListener((obs, antes, cliente) -> carregarCartoes(cliente));
-        model.adicionarObservador(this);
-        carregarListas();
+        coluna(this.colunaPlaca, c -> c.carro().toString());
+        coluna(this.colunaModelo, CarroDisponivel::modelo);
+        coluna(this.colunaKm, c -> String.valueOf(c.carro().getQuilometragemAtual()));
+        this.campoCliente.valueProperty().addListener((obs, antes, cliente) -> this.carregarCartoes(cliente));
+        this.model.adicionarObservador(this);
+        this.carregarListas();
     }
 
     /**
@@ -70,7 +83,7 @@ public class LocacaoImediataController extends ControladorTela implements Observ
      */
     @Override
     public void aoSair() {
-        model.removerObservador(this);
+        this.model.removerObservador(this);
     }
 
     /**
@@ -80,27 +93,27 @@ public class LocacaoImediataController extends ControladorTela implements Observ
      */
     @Override
     public void atualizar(Observavel origem) {
-        Cliente cliente = campoCliente.getValue();
-        carregarListas();
+        Cliente cliente = this.campoCliente.getValue();
+        this.carregarListas();
         if (cliente != null) {
-            campoCliente.getItems().stream()
+            this.campoCliente.getItems().stream()
                     .filter(c -> Objects.equals(c.getId(), cliente.getId()))
                     .findFirst()
-                    .ifPresent(campoCliente::setValue);
+                    .ifPresent(this.campoCliente::setValue);
         }
     }
 
     /**
-     * Mostra os carros do grupo livres na filial até a devolução prevista (RF30).
+     * Mostra os carros do grupo livres na filial até a devolução prevista.
      */
     @FXML
     private void verCarros() {
-        executar(() -> {
-            GrupoCarro grupo = campoGrupo.getValue();
-            tabelaCarros.setItems(FXCollections.observableArrayList(model.simularDisponibilidade(null,
-                    grupo == null ? null : grupo.getId(), lerDataHora(campoDevolucaoData, campoDevolucaoHora, "devolução"))));
-            if (tabelaCarros.getItems().isEmpty()) {
-                avisar("Indisponibilidade para aluguel imediato: não há carro livre do grupo na filial para o período.");
+        this.executar(() -> {
+            GrupoCarro grupo = this.campoGrupo.getValue();
+            this.tabelaCarros.setItems(FXCollections.observableArrayList(this.model.simularDisponibilidade(null,
+                    grupo == null ? null : grupo.getId(), this.lerDataHora(this.campoDevolucaoData, this.campoDevolucaoHora, "devolução"))));
+            if (this.tabelaCarros.getItems().isEmpty()) {
+                this.avisar("Indisponibilidade para aluguel imediato: não há carro livre do grupo na filial para o período.");
             }
         });
     }
@@ -111,27 +124,27 @@ public class LocacaoImediataController extends ControladorTela implements Observ
     @FXML
     private void registrar() {
         Locacao[] registrada = new Locacao[1];
-        if (!executar(() -> {
-            Cliente cliente = campoCliente.getValue();
-            GrupoCarro grupo = campoGrupo.getValue();
-            Filial devolucao = campoFilialDevolucao.getValue();
-            CartaoCredito cartao = campoCartao.getValue();
-            registrada[0] = model.registrarLocacaoImediata(new DadosLocacaoImediata(
+        if (!this.executar(() -> {
+            Cliente cliente = this.campoCliente.getValue();
+            GrupoCarro grupo = this.campoGrupo.getValue();
+            Filial devolucao = this.campoFilialDevolucao.getValue();
+            CartaoCredito cartao = this.campoCartao.getValue();
+            registrada[0] = this.model.registrarLocacaoImediata(new DadosLocacaoImediata(
                     cliente == null ? null : cliente.getId(),
                     null,
                     devolucao == null ? null : devolucao.getId(),
                     grupo == null ? null : grupo.getId(),
-                    lerDataHora(campoDevolucaoData, campoDevolucaoHora, "devolução"),
+                    this.lerDataHora(this.campoDevolucaoData, this.campoDevolucaoHora, "devolução"),
                     cartao == null ? null : cartao.getId()));
         })) {
             return;
         }
         Locacao locacao = registrada[0];
-        rotuloResultado.setText("Locação #" + locacao.getId() + " registrada com o carro #" + locacao.getCarroId()
-                + ". Valor estimado: " + moeda(model.valorEstimado(locacao.getId())));
-        tabelaCarros.getItems().clear();
-        if (confirmar("Locação imediata #" + locacao.getId() + " registrada.\nDeseja seguir para a entrega do carro?")) {
-            navegador.exibir("entrega.fxml");
+        this.rotuloResultado.setText("Locação #" + locacao.getId() + " registrada com o carro #" + locacao.getCarroId()
+                + ". Valor estimado: " + moeda(this.model.valorEstimado(locacao.getId())));
+        this.tabelaCarros.getItems().clear();
+        if (this.confirmar("Locação imediata #" + locacao.getId() + " registrada.\nDeseja seguir para a entrega do carro?")) {
+            this.navegador.exibir("entrega.fxml");
         }
     }
 
@@ -139,26 +152,28 @@ public class LocacaoImediataController extends ControladorTela implements Observ
      * Carrega clientes, grupos e filiais nas listas de seleção.
      */
     private void carregarListas() {
-        executar(() -> {
-            campoCliente.setItems(FXCollections.observableArrayList(model.listarClientes()));
-            campoGrupo.setItems(FXCollections.observableArrayList(model.listarGrupos()));
-            campoFilialDevolucao.setItems(FXCollections.observableArrayList(model.listarFiliais()));
-            Long filialAgente = model.filialDaSessao();
-            campoFilialDevolucao.getItems().stream()
+        this.executar(() -> {
+            this.campoCliente.setItems(FXCollections.observableArrayList(this.model.listarClientes()));
+            this.campoGrupo.setItems(FXCollections.observableArrayList(this.model.listarGrupos()));
+            this.campoFilialDevolucao.setItems(FXCollections.observableArrayList(this.model.listarFiliais()));
+            Long filialAgente = this.model.filialDaSessao();
+            this.campoFilialDevolucao.getItems().stream()
                     .filter(f -> Objects.equals(f.getId(), filialAgente))
                     .findFirst()
-                    .ifPresent(campoFilialDevolucao::setValue);
+                    .ifPresent(this.campoFilialDevolucao::setValue);
         });
     }
 
     /**
+     * Carrega os cartões do cliente selecionado.
+     *
      * @param cliente cliente selecionado
      */
     private void carregarCartoes(Cliente cliente) {
-        executar(() -> {
-            campoCartao.setItems(FXCollections.observableArrayList(model.listarCartoes(cliente == null ? null : cliente.getId())));
-            if (!campoCartao.getItems().isEmpty()) {
-                campoCartao.setValue(campoCartao.getItems().get(0));
+        this.executar(() -> {
+            this.campoCartao.setItems(FXCollections.observableArrayList(this.model.listarCartoes(cliente == null ? null : cliente.getId())));
+            if (!this.campoCartao.getItems().isEmpty()) {
+                this.campoCartao.setValue(this.campoCartao.getItems().get(0));
             }
         });
     }

@@ -20,7 +20,7 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 
 /**
- * Controlador da visão de extensão e atraso (diagrama 08): pedidos de extensão
+ * Controlador da visão de extensão e atraso: pedidos de extensão
  * por telefone, contatos com o cliente e acionamento de seguradora e polícia.
  */
 public class ExtensaoController extends ControladorTela implements Observador {
@@ -32,30 +32,50 @@ public class ExtensaoController extends ControladorTela implements Observador {
     /** Indica se o usuário autenticado é gerente. */
     private final boolean gerente;
 
+    /** Caixa de seleção "Somente atrasadas". */
     @FXML private CheckBox campoSomenteAtrasadas;
+    /** Tabela de locações em andamento. */
     @FXML private TableView<LocacaoEmCurso> tabelaLocacoes;
+    /** Coluna "Nº" de {@link #tabelaLocacoes}. */
     @FXML private TableColumn<LocacaoEmCurso, String> colunaLocacao;
+    /** Coluna "Cliente" de {@link #tabelaLocacoes}. */
     @FXML private TableColumn<LocacaoEmCurso, String> colunaCliente;
+    /** Coluna "Carro" de {@link #tabelaLocacoes}. */
     @FXML private TableColumn<LocacaoEmCurso, String> colunaCarro;
+    /** Coluna "Devolução prevista" de {@link #tabelaLocacoes}. */
     @FXML private TableColumn<LocacaoEmCurso, String> colunaPrevista;
+    /** Coluna "Atraso" de {@link #tabelaLocacoes}. */
     @FXML private TableColumn<LocacaoEmCurso, String> colunaAtraso;
 
+    /** Rótulo com a locação selecionada. */
     @FXML private Label rotuloSelecionada;
+    /** Seletor de data "Nova devolução". */
     @FXML private DatePicker campoNovaData;
+    /** Campo de texto da hora (HH:mm). */
     @FXML private TextField campoNovaHora;
+    /** Área de texto "Resumo do contato". */
     @FXML private TextArea campoContato;
+    /** Botão "Registrar acionamento de seguradora e polícia". */
     @FXML private Button botaoAcionamento;
+    /** Tabela de pedidos de extensão da locação. */
     @FXML private TableView<SolicitacaoExtensaoLocacao> tabelaSolicitacoes;
+    /** Coluna "Pedido em" de {@link #tabelaSolicitacoes}. */
     @FXML private TableColumn<SolicitacaoExtensaoLocacao, String> colunaSolData;
+    /** Coluna "Prazo anterior" de {@link #tabelaSolicitacoes}. */
     @FXML private TableColumn<SolicitacaoExtensaoLocacao, String> colunaSolAnterior;
+    /** Coluna "Prazo pedido" de {@link #tabelaSolicitacoes}. */
     @FXML private TableColumn<SolicitacaoExtensaoLocacao, String> colunaSolPedida;
+    /** Coluna "Situação" de {@link #tabelaSolicitacoes}. */
     @FXML private TableColumn<SolicitacaoExtensaoLocacao, String> colunaSolStatus;
+    /** Coluna "Motivo da recusa" de {@link #tabelaSolicitacoes}. */
     @FXML private TableColumn<SolicitacaoExtensaoLocacao, String> colunaSolMotivo;
 
     /** Locação escolhida na lista; nula quando nenhuma está selecionada. */
     private LocacaoEmCurso selecionada;
 
     /**
+     * Cria o controlador com os Models e o seletor de visões informados.
+     *
      * @param modelos   Models da aplicação
      * @param navegador seletor de visões
      */
@@ -70,23 +90,23 @@ public class ExtensaoController extends ControladorTela implements Observador {
      */
     @FXML
     private void initialize() {
-        coluna(colunaLocacao, l -> String.valueOf(l.locacao().getId()));
-        coluna(colunaCliente, LocacaoEmCurso::cliente);
-        coluna(colunaCarro, LocacaoEmCurso::carro);
-        coluna(colunaPrevista, l -> formatar(l.locacao().getDevolucaoPrevista()));
-        coluna(colunaAtraso, l -> l.atrasada() ? l.diasAtraso() + " d " + l.horasAtraso() % 24 + " h" : "No prazo");
-        coluna(colunaSolData, s -> formatar(s.getSolicitadaEm()));
-        coluna(colunaSolAnterior, s -> formatar(s.getDevolucaoAnterior()));
-        coluna(colunaSolPedida, s -> formatar(s.getDevolucaoSolicitada()));
-        coluna(colunaSolStatus, s -> s.getStatus().toString());
-        coluna(colunaSolMotivo, s -> s.getMotivoRecusa() == null ? "" : s.getMotivoRecusa());
-        botaoAcionamento.setVisible(gerente);
-        botaoAcionamento.setManaged(gerente);
-        tabelaLocacoes.getSelectionModel().selectedItemProperty().addListener((obs, antes, locacao) -> selecionar(locacao));
-        model.adicionarObservador(this);
-        devolucao.adicionarObservador(this);
-        carregar();
-        selecionar(null);
+        coluna(this.colunaLocacao, l -> String.valueOf(l.locacao().getId()));
+        coluna(this.colunaCliente, LocacaoEmCurso::cliente);
+        coluna(this.colunaCarro, LocacaoEmCurso::carro);
+        coluna(this.colunaPrevista, l -> formatar(l.locacao().getDevolucaoPrevista()));
+        coluna(this.colunaAtraso, l -> l.atrasada() ? l.diasAtraso() + " d " + l.horasAtraso() % 24 + " h" : "No prazo");
+        coluna(this.colunaSolData, s -> formatar(s.getSolicitadaEm()));
+        coluna(this.colunaSolAnterior, s -> formatar(s.getDevolucaoAnterior()));
+        coluna(this.colunaSolPedida, s -> formatar(s.getDevolucaoSolicitada()));
+        coluna(this.colunaSolStatus, s -> s.getStatus().toString());
+        coluna(this.colunaSolMotivo, s -> s.getMotivoRecusa() == null ? "" : s.getMotivoRecusa());
+        this.botaoAcionamento.setVisible(this.gerente);
+        this.botaoAcionamento.setManaged(this.gerente);
+        this.tabelaLocacoes.getSelectionModel().selectedItemProperty().addListener((obs, antes, locacao) -> this.selecionar(locacao));
+        this.model.adicionarObservador(this);
+        this.devolucao.adicionarObservador(this);
+        this.carregar();
+        this.selecionar(null);
     }
 
     /**
@@ -94,8 +114,8 @@ public class ExtensaoController extends ControladorTela implements Observador {
      */
     @Override
     public void aoSair() {
-        model.removerObservador(this);
-        devolucao.removerObservador(this);
+        this.model.removerObservador(this);
+        this.devolucao.removerObservador(this);
     }
 
     /**
@@ -105,13 +125,13 @@ public class ExtensaoController extends ControladorTela implements Observador {
      */
     @Override
     public void atualizar(Observavel origem) {
-        Long locacaoId = selecionada == null ? null : selecionada.locacao().getId();
-        carregar();
+        Long locacaoId = this.selecionada == null ? null : this.selecionada.locacao().getId();
+        this.carregar();
         if (locacaoId != null) {
-            tabelaLocacoes.getItems().stream()
+            this.tabelaLocacoes.getItems().stream()
                     .filter(l -> l.locacao().getId().equals(locacaoId))
                     .findFirst()
-                    .ifPresent(l -> tabelaLocacoes.getSelectionModel().select(l));
+                    .ifPresent(l -> this.tabelaLocacoes.getSelectionModel().select(l));
         }
     }
 
@@ -120,56 +140,56 @@ public class ExtensaoController extends ControladorTela implements Observador {
      */
     @FXML
     private void filtrar() {
-        carregar();
+        this.carregar();
     }
 
     /**
-     * Registra o pedido de extensão feito por telefone e informa a decisão (RF48).
+     * Registra o pedido de extensão feito por telefone e informa a decisão.
      */
     @FXML
     private void solicitarExtensao() {
-        if (!exigirSelecao()) {
+        if (!this.exigirSelecao()) {
             return;
         }
-        executar(() -> {
-            SolicitacaoExtensaoLocacao solicitacao = model.solicitarExtensao(selecionada.locacao().getId(),
-                    lerDataHora(campoNovaData, campoNovaHora, "nova devolução"));
+        this.executar(() -> {
+            SolicitacaoExtensaoLocacao solicitacao = this.model.solicitarExtensao(this.selecionada.locacao().getId(),
+                    this.lerDataHora(this.campoNovaData, this.campoNovaHora, "nova devolução"));
             if (solicitacao.getStatus() == StatusExtensao.APROVADA) {
-                informar("Extensão aprovada. Nova devolução prevista: " + formatar(solicitacao.getDevolucaoSolicitada()) + ".");
+                this.informar("Extensão aprovada. Nova devolução prevista: " + formatar(solicitacao.getDevolucaoSolicitada()) + ".");
             } else {
-                avisar("Extensão recusada: " + solicitacao.getMotivoRecusa() + "\nA data prevista de devolução foi mantida.");
+                this.avisar("Extensão recusada: " + solicitacao.getMotivoRecusa() + "\nA data prevista de devolução foi mantida.");
             }
         });
     }
 
     /**
-     * Registra o contato feito com o cliente (RF49).
+     * Registra o contato feito com o cliente.
      */
     @FXML
     private void registrarContato() {
-        if (!exigirSelecao()) {
+        if (!this.exigirSelecao()) {
             return;
         }
-        if (executar(() -> model.registrarContatoCliente(selecionada.locacao().getId(), campoContato.getText()))) {
-            campoContato.clear();
-            informar("Contato registrado no histórico do cliente.");
+        if (this.executar(() -> this.model.registrarContatoCliente(this.selecionada.locacao().getId(), this.campoContato.getText()))) {
+            this.campoContato.clear();
+            this.informar("Contato registrado no histórico do cliente.");
         }
     }
 
     /**
-     * Registra o acionamento de seguradora e polícia feito pelo gerente (RF50).
+     * Registra o acionamento de seguradora e polícia feito pelo gerente.
      */
     @FXML
     private void registrarAcionamento() {
-        if (!exigirSelecao()) {
+        if (!this.exigirSelecao()) {
             return;
         }
-        if (!confirmar("Confirmar que a seguradora e a polícia foram acionadas para a locação "
-                + selecionada.locacao().getId() + "?")) {
+        if (!this.confirmar("Confirmar que a seguradora e a polícia foram acionadas para a locação "
+                + this.selecionada.locacao().getId() + "?")) {
             return;
         }
-        if (executar(() -> model.registrarAcionamento(selecionada.locacao().getId()))) {
-            informar("Acionamento registrado.");
+        if (this.executar(() -> this.model.registrarAcionamento(this.selecionada.locacao().getId()))) {
+            this.informar("Acionamento registrado.");
         }
     }
 
@@ -177,8 +197,8 @@ public class ExtensaoController extends ControladorTela implements Observador {
      * Recarrega a lista de locações conforme o filtro.
      */
     private void carregar() {
-        executar(() -> tabelaLocacoes.setItems(FXCollections.observableArrayList(campoSomenteAtrasadas.isSelected()
-                ? model.listarLocacoesEmAtraso() : model.listarLocacoesEmAndamento())));
+        this.executar(() -> this.tabelaLocacoes.setItems(FXCollections.observableArrayList(this.campoSomenteAtrasadas.isSelected()
+                ? this.model.listarLocacoesEmAtraso() : this.model.listarLocacoesEmAndamento())));
     }
 
     /**
@@ -187,28 +207,30 @@ public class ExtensaoController extends ControladorTela implements Observador {
      * @param locacao locação escolhida, ou nula
      */
     private void selecionar(LocacaoEmCurso locacao) {
-        selecionada = locacao;
+        this.selecionada = locacao;
         if (locacao == null) {
-            rotuloSelecionada.setText("Selecione uma locação");
-            tabelaSolicitacoes.getItems().clear();
-            campoNovaData.setValue(null);
-            campoNovaHora.clear();
+            this.rotuloSelecionada.setText("Selecione uma locação");
+            this.tabelaSolicitacoes.getItems().clear();
+            this.campoNovaData.setValue(null);
+            this.campoNovaHora.clear();
             return;
         }
-        rotuloSelecionada.setText("Locação " + locacao.locacao().getId() + " - " + locacao.cliente()
+        this.rotuloSelecionada.setText("Locação " + locacao.locacao().getId() + " - " + locacao.cliente()
                 + " - devolução prevista " + formatar(locacao.locacao().getDevolucaoPrevista()));
-        campoNovaData.setValue(locacao.locacao().getDevolucaoPrevista().toLocalDate().plusDays(1));
-        campoNovaHora.setText(locacao.locacao().getDevolucaoPrevista().format(FORMATO_HORA));
-        executar(() -> tabelaSolicitacoes.setItems(FXCollections.observableArrayList(
-                model.listarSolicitacoes(locacao.locacao().getId()))));
+        this.campoNovaData.setValue(locacao.locacao().getDevolucaoPrevista().toLocalDate().plusDays(1));
+        this.campoNovaHora.setText(locacao.locacao().getDevolucaoPrevista().format(FORMATO_HORA));
+        this.executar(() -> this.tabelaSolicitacoes.setItems(FXCollections.observableArrayList(
+                this.model.listarSolicitacoes(locacao.locacao().getId()))));
     }
 
     /**
+     * Verifica se há locação selecionada; caso contrário avisa o usuário.
+     *
      * @return {@code true} se há locação selecionada; caso contrário avisa o usuário
      */
     private boolean exigirSelecao() {
-        if (selecionada == null) {
-            avisar("Selecione uma locação na lista.");
+        if (this.selecionada == null) {
+            this.avisar("Selecione uma locação na lista.");
             return false;
         }
         return true;

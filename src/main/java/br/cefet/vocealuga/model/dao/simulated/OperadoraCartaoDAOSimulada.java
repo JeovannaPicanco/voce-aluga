@@ -22,7 +22,7 @@ public class OperadoraCartaoDAOSimulada implements OperadoraCartaoDAO {
 
     @Override
     public RespostaOperadora solicitarPreAutorizacao(CartaoCredito cartao, BigDecimal valor) {
-        return avaliar(cartao, "PRE");
+        return this.avaliar(cartao, "PRE");
     }
 
     @Override
@@ -37,7 +37,7 @@ public class OperadoraCartaoDAOSimulada implements OperadoraCartaoDAO {
 
     @Override
     public RespostaOperadora cobrar(CartaoCredito cartao, BigDecimal valor, String descricao) {
-        return avaliar(cartao, "COB");
+        return this.avaliar(cartao, "COB");
     }
 
     /**

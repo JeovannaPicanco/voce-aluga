@@ -28,7 +28,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 
 /**
- * Controlador da visão de cadastros de apoio, exclusiva do gerente (RNF02):
+ * Controlador da visão de cadastros de apoio, exclusiva do gerente:
  * filiais, funcionários, grupos, modelos, cotas, estações de serviço,
  * locadoras externas e parâmetros do sistema.
  */
@@ -42,75 +42,138 @@ public class CadastrosBaseController extends ControladorTela implements Observad
     /** Código de cada grupo pelo identificador, usado nas tabelas. */
     private final Map<Long, String> codigosGrupos = new HashMap<>();
 
+    /** Tabela de filiais. */
     @FXML private TableView<Filial> tabelaFiliais;
+    /** Coluna "Nome" de {@link #tabelaFiliais}. */
     @FXML private TableColumn<Filial, String> colunaFilialNome;
+    /** Coluna "Cidade" de {@link #tabelaFiliais}. */
     @FXML private TableColumn<Filial, String> colunaFilialCidade;
+    /** Coluna "País" de {@link #tabelaFiliais}. */
     @FXML private TableColumn<Filial, String> colunaFilialPais;
+    /** Coluna "Ativa" de {@link #tabelaFiliais}. */
     @FXML private TableColumn<Filial, String> colunaFilialAtiva;
+    /** Campo de texto "Nome". */
     @FXML private TextField campoFilialNome;
+    /** Campo de texto "Cidade". */
     @FXML private TextField campoFilialCidade;
+    /** Campo de texto "País". */
     @FXML private TextField campoFilialPais;
+    /** Caixa de seleção "Ativa". */
     @FXML private CheckBox campoFilialAtiva;
 
+    /** Tabela de funcionários. */
     @FXML private TableView<Funcionario> tabelaFuncionarios;
+    /** Coluna "Nome" de {@link #tabelaFuncionarios}. */
     @FXML private TableColumn<Funcionario, String> colunaFuncionarioNome;
+    /** Coluna "Login" de {@link #tabelaFuncionarios}. */
     @FXML private TableColumn<Funcionario, String> colunaFuncionarioLogin;
+    /** Coluna "Papel" de {@link #tabelaFuncionarios}. */
     @FXML private TableColumn<Funcionario, String> colunaFuncionarioPapel;
+    /** Coluna "Filial" de {@link #tabelaFuncionarios}. */
     @FXML private TableColumn<Funcionario, String> colunaFuncionarioFilial;
+    /** Coluna "Ativo" de {@link #tabelaFuncionarios}. */
     @FXML private TableColumn<Funcionario, String> colunaFuncionarioAtivo;
+    /** Campo de texto "Nome". */
     @FXML private TextField campoFuncionarioNome;
+    /** Campo de texto "Login". */
     @FXML private TextField campoFuncionarioLogin;
+    /** Campo de senha "Senha". */
     @FXML private PasswordField campoFuncionarioSenha;
+    /** Seletor "Papel". */
     @FXML private ComboBox<PapelFuncionario> campoFuncionarioPapel;
+    /** Seletor "Filial". */
     @FXML private ComboBox<Filial> campoFuncionarioFilial;
+    /** Caixa de seleção "Ativo". */
     @FXML private CheckBox campoFuncionarioAtivo;
 
+    /** Tabela de grupos de carro. */
     @FXML private TableView<GrupoCarro> tabelaGrupos;
+    /** Coluna "Código" de {@link #tabelaGrupos}. */
     @FXML private TableColumn<GrupoCarro, String> colunaGrupoCodigo;
+    /** Coluna "Ordem" de {@link #tabelaGrupos}. */
     @FXML private TableColumn<GrupoCarro, String> colunaGrupoOrdem;
+    /** Coluna "Descrição" de {@link #tabelaGrupos}. */
     @FXML private TableColumn<GrupoCarro, String> colunaGrupoDescricao;
+    /** Coluna "Diária" de {@link #tabelaGrupos}. */
     @FXML private TableColumn<GrupoCarro, String> colunaGrupoDiaria;
+    /** Coluna "Hora" de {@link #tabelaGrupos}. */
     @FXML private TableColumn<GrupoCarro, String> colunaGrupoHora;
+    /** Campo de texto "Código". */
     @FXML private TextField campoGrupoCodigo;
+    /** Campo de texto "Ordem upgrade". */
     @FXML private TextField campoGrupoOrdem;
+    /** Campo de texto "Descrição". */
     @FXML private TextField campoGrupoDescricao;
+    /** Campo de texto "Tarifa diária". */
     @FXML private TextField campoGrupoDiaria;
+    /** Campo de texto "Tarifa horária". */
     @FXML private TextField campoGrupoHora;
 
+    /** Tabela de modelos de carro. */
     @FXML private TableView<ModeloCarro> tabelaModelos;
+    /** Coluna "Modelo" de {@link #tabelaModelos}. */
     @FXML private TableColumn<ModeloCarro, String> colunaModeloNome;
+    /** Coluna "Grupo" de {@link #tabelaModelos}. */
     @FXML private TableColumn<ModeloCarro, String> colunaModeloGrupo;
+    /** Coluna "Compra autorizada" de {@link #tabelaModelos}. */
     @FXML private TableColumn<ModeloCarro, String> colunaModeloCompra;
+    /** Campo de texto "Nome". */
     @FXML private TextField campoModeloNome;
+    /** Seletor "Grupo". */
     @FXML private ComboBox<GrupoCarro> campoModeloGrupo;
+    /** Caixa de seleção "Consta da lista de compra autorizada". */
     @FXML private CheckBox campoModeloCompra;
 
+    /** Tabela de cotas de carros por filial e grupo. */
     @FXML private TableView<FilialGrupoCota> tabelaCotas;
+    /** Coluna "Filial" de {@link #tabelaCotas}. */
     @FXML private TableColumn<FilialGrupoCota, String> colunaCotaFilial;
+    /** Coluna "Grupo" de {@link #tabelaCotas}. */
     @FXML private TableColumn<FilialGrupoCota, String> colunaCotaGrupo;
+    /** Coluna "Cota" de {@link #tabelaCotas}. */
     @FXML private TableColumn<FilialGrupoCota, String> colunaCotaValor;
+    /** Seletor "Filial". */
     @FXML private ComboBox<Filial> campoCotaFilial;
+    /** Seletor "Grupo". */
     @FXML private ComboBox<GrupoCarro> campoCotaGrupo;
+    /** Campo de texto "Cota". */
     @FXML private TextField campoCotaValor;
 
+    /** Tabela de estações de serviço. */
     @FXML private TableView<EstacaoServico> tabelaEstacoes;
+    /** Coluna "Nome" de {@link #tabelaEstacoes}. */
     @FXML private TableColumn<EstacaoServico, String> colunaEstacaoNome;
+    /** Coluna "Ativa" de {@link #tabelaEstacoes}. */
     @FXML private TableColumn<EstacaoServico, String> colunaEstacaoAtiva;
+    /** Campo de texto "Nome". */
     @FXML private TextField campoEstacaoNome;
+    /** Caixa de seleção "Ativa". */
     @FXML private CheckBox campoEstacaoAtiva;
+    /** Lista de filiais atendidas. */
     @FXML private ListView<Filial> listaFiliaisEstacao;
+    /** Seletor "Filial". */
     @FXML private ComboBox<Filial> campoEstacaoFilial;
 
+    /** Tabela de filiais atendidas. */
     @FXML private TableView<LocadoraExterna> tabelaLocadoras;
+    /** Coluna "Nome" de {@link #tabelaLocadoras}. */
     @FXML private TableColumn<LocadoraExterna, String> colunaLocadoraNome;
+    /** Coluna "CNPJ" de {@link #tabelaLocadoras}. */
     @FXML private TableColumn<LocadoraExterna, String> colunaLocadoraCnpj;
+    /** Campo de texto "Nome". */
     @FXML private TextField campoLocadoraNome;
+    /** Campo de texto "CNPJ". */
     @FXML private TextField campoLocadoraCnpj;
 
+    /** Tabela de parâmetros do sistema. */
     @FXML private TableView<ParametroSistema> tabelaParametros;
+    /** Coluna "Parâmetro" de {@link #tabelaParametros}. */
     @FXML private TableColumn<ParametroSistema, String> colunaParametroChave;
+    /** Coluna "Valor" de {@link #tabelaParametros}. */
     @FXML private TableColumn<ParametroSistema, String> colunaParametroValor;
+    /** Coluna "Finalidade" de {@link #tabelaParametros}. */
     @FXML private TableColumn<ParametroSistema, String> colunaParametroDescricao;
+    /** Campo de texto "Novo valor". */
     @FXML private TextField campoParametroValor;
 
     /** Filial em edição; nula para inclusão. */
@@ -127,6 +190,8 @@ public class CadastrosBaseController extends ControladorTela implements Observad
     private LocadoraExterna locadoraEditada;
 
     /**
+     * Cria o controlador com os Models e o seletor de visões informados.
+     *
      * @param modelos   Models da aplicação
      * @param navegador seletor de visões
      */
@@ -139,46 +204,46 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @FXML
     private void initialize() {
-        coluna(colunaFilialNome, Filial::getNome);
-        coluna(colunaFilialCidade, Filial::getCidade);
-        coluna(colunaFilialPais, Filial::getPais);
-        coluna(colunaFilialAtiva, f -> simNao(f.getAtiva()));
-        coluna(colunaFuncionarioNome, Funcionario::getNome);
-        coluna(colunaFuncionarioLogin, Funcionario::getLogin);
-        coluna(colunaFuncionarioPapel, f -> f.getPapel().name());
-        coluna(colunaFuncionarioFilial, f -> nomesFiliais.getOrDefault(f.getFilialId(), ""));
-        coluna(colunaFuncionarioAtivo, f -> simNao(f.getAtivo()));
-        coluna(colunaGrupoCodigo, GrupoCarro::getCodigo);
-        coluna(colunaGrupoOrdem, g -> String.valueOf(g.getOrdemUpgrade()));
-        coluna(colunaGrupoDescricao, g -> g.getDescricao() == null ? "" : g.getDescricao());
-        coluna(colunaGrupoDiaria, g -> moeda(g.getTarifaDiaria()));
-        coluna(colunaGrupoHora, g -> moeda(g.getTarifaHora()));
-        coluna(colunaModeloNome, ModeloCarro::getNome);
-        coluna(colunaModeloGrupo, m -> codigosGrupos.getOrDefault(m.getGrupoCarroId(), ""));
-        coluna(colunaModeloCompra, m -> simNao(m.getCompraAutorizada()));
-        coluna(colunaCotaFilial, c -> nomesFiliais.getOrDefault(c.getFilialId(), ""));
-        coluna(colunaCotaGrupo, c -> codigosGrupos.getOrDefault(c.getGrupoCarroId(), ""));
-        coluna(colunaCotaValor, c -> String.valueOf(c.getCota()));
-        coluna(colunaEstacaoNome, EstacaoServico::getNome);
-        coluna(colunaEstacaoAtiva, e -> simNao(e.getAtiva()));
-        coluna(colunaLocadoraNome, LocadoraExterna::getNome);
-        coluna(colunaLocadoraCnpj, l -> l.getCnpj() == null ? "" : l.getCnpj());
-        coluna(colunaParametroChave, ParametroSistema::getChave);
-        coluna(colunaParametroValor, ParametroSistema::getValor);
-        coluna(colunaParametroDescricao, ParametroSistema::getDescricao);
-        campoFuncionarioPapel.setItems(FXCollections.observableArrayList(PapelFuncionario.values()));
+        coluna(this.colunaFilialNome, Filial::getNome);
+        coluna(this.colunaFilialCidade, Filial::getCidade);
+        coluna(this.colunaFilialPais, Filial::getPais);
+        coluna(this.colunaFilialAtiva, f -> simNao(f.getAtiva()));
+        coluna(this.colunaFuncionarioNome, Funcionario::getNome);
+        coluna(this.colunaFuncionarioLogin, Funcionario::getLogin);
+        coluna(this.colunaFuncionarioPapel, f -> f.getPapel().name());
+        coluna(this.colunaFuncionarioFilial, f -> this.nomesFiliais.getOrDefault(f.getFilialId(), ""));
+        coluna(this.colunaFuncionarioAtivo, f -> simNao(f.getAtivo()));
+        coluna(this.colunaGrupoCodigo, GrupoCarro::getCodigo);
+        coluna(this.colunaGrupoOrdem, g -> String.valueOf(g.getOrdemUpgrade()));
+        coluna(this.colunaGrupoDescricao, g -> g.getDescricao() == null ? "" : g.getDescricao());
+        coluna(this.colunaGrupoDiaria, g -> moeda(g.getTarifaDiaria()));
+        coluna(this.colunaGrupoHora, g -> moeda(g.getTarifaHora()));
+        coluna(this.colunaModeloNome, ModeloCarro::getNome);
+        coluna(this.colunaModeloGrupo, m -> this.codigosGrupos.getOrDefault(m.getGrupoCarroId(), ""));
+        coluna(this.colunaModeloCompra, m -> simNao(m.getCompraAutorizada()));
+        coluna(this.colunaCotaFilial, c -> this.nomesFiliais.getOrDefault(c.getFilialId(), ""));
+        coluna(this.colunaCotaGrupo, c -> this.codigosGrupos.getOrDefault(c.getGrupoCarroId(), ""));
+        coluna(this.colunaCotaValor, c -> String.valueOf(c.getCota()));
+        coluna(this.colunaEstacaoNome, EstacaoServico::getNome);
+        coluna(this.colunaEstacaoAtiva, e -> simNao(e.getAtiva()));
+        coluna(this.colunaLocadoraNome, LocadoraExterna::getNome);
+        coluna(this.colunaLocadoraCnpj, l -> l.getCnpj() == null ? "" : l.getCnpj());
+        coluna(this.colunaParametroChave, ParametroSistema::getChave);
+        coluna(this.colunaParametroValor, ParametroSistema::getValor);
+        coluna(this.colunaParametroDescricao, ParametroSistema::getDescricao);
+        this.campoFuncionarioPapel.setItems(FXCollections.observableArrayList(PapelFuncionario.values()));
 
-        tabelaFiliais.getSelectionModel().selectedItemProperty().addListener((obs, antes, f) -> editarFilial(f));
-        tabelaFuncionarios.getSelectionModel().selectedItemProperty().addListener((obs, antes, f) -> editarFuncionario(f));
-        tabelaGrupos.getSelectionModel().selectedItemProperty().addListener((obs, antes, g) -> editarGrupo(g));
-        tabelaModelos.getSelectionModel().selectedItemProperty().addListener((obs, antes, m) -> editarModelo(m));
-        tabelaCotas.getSelectionModel().selectedItemProperty().addListener((obs, antes, c) -> editarCota(c));
-        tabelaEstacoes.getSelectionModel().selectedItemProperty().addListener((obs, antes, e) -> editarEstacao(e));
-        tabelaLocadoras.getSelectionModel().selectedItemProperty().addListener((obs, antes, l) -> editarLocadora(l));
-        tabelaParametros.getSelectionModel().selectedItemProperty().addListener((obs, antes, p) ->
-                campoParametroValor.setText(p == null ? "" : p.getValor()));
-        model.adicionarObservador(this);
-        atualizar(model);
+        this.tabelaFiliais.getSelectionModel().selectedItemProperty().addListener((obs, antes, f) -> this.editarFilial(f));
+        this.tabelaFuncionarios.getSelectionModel().selectedItemProperty().addListener((obs, antes, f) -> this.editarFuncionario(f));
+        this.tabelaGrupos.getSelectionModel().selectedItemProperty().addListener((obs, antes, g) -> this.editarGrupo(g));
+        this.tabelaModelos.getSelectionModel().selectedItemProperty().addListener((obs, antes, m) -> this.editarModelo(m));
+        this.tabelaCotas.getSelectionModel().selectedItemProperty().addListener((obs, antes, c) -> this.editarCota(c));
+        this.tabelaEstacoes.getSelectionModel().selectedItemProperty().addListener((obs, antes, e) -> this.editarEstacao(e));
+        this.tabelaLocadoras.getSelectionModel().selectedItemProperty().addListener((obs, antes, l) -> this.editarLocadora(l));
+        this.tabelaParametros.getSelectionModel().selectedItemProperty().addListener((obs, antes, p) ->
+                this.campoParametroValor.setText(p == null ? "" : p.getValor()));
+        this.model.adicionarObservador(this);
+        this.atualizar(this.model);
     }
 
     /**
@@ -186,7 +251,7 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @Override
     public void aoSair() {
-        model.removerObservador(this);
+        this.model.removerObservador(this);
     }
 
     /**
@@ -196,31 +261,31 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @Override
     public void atualizar(Observavel origem) {
-        Long estacaoId = estacaoEditada == null ? null : estacaoEditada.getId();
-        executar(() -> {
-            List<Filial> filiais = model.listarFiliais();
-            List<GrupoCarro> grupos = model.listarGrupos();
-            nomesFiliais.clear();
-            filiais.forEach(f -> nomesFiliais.put(f.getId(), f.getNome()));
-            codigosGrupos.clear();
-            grupos.forEach(g -> codigosGrupos.put(g.getId(), g.getCodigo()));
-            tabelaFiliais.setItems(FXCollections.observableArrayList(filiais));
-            tabelaFuncionarios.setItems(FXCollections.observableArrayList(model.listarFuncionarios()));
-            tabelaGrupos.setItems(FXCollections.observableArrayList(grupos));
-            tabelaModelos.setItems(FXCollections.observableArrayList(model.listarModelos()));
-            tabelaCotas.setItems(FXCollections.observableArrayList(model.listarCotas()));
-            tabelaEstacoes.setItems(FXCollections.observableArrayList(model.listarEstacoes()));
-            tabelaLocadoras.setItems(FXCollections.observableArrayList(model.listarLocadoras()));
-            tabelaParametros.setItems(FXCollections.observableArrayList(model.listarParametros()));
-            campoFuncionarioFilial.setItems(FXCollections.observableArrayList(filiais));
-            campoCotaFilial.setItems(FXCollections.observableArrayList(filiais));
-            campoEstacaoFilial.setItems(FXCollections.observableArrayList(filiais));
-            campoModeloGrupo.setItems(FXCollections.observableArrayList(grupos));
-            campoCotaGrupo.setItems(FXCollections.observableArrayList(grupos));
-            tabelaEstacoes.getItems().stream()
+        Long estacaoId = this.estacaoEditada == null ? null : this.estacaoEditada.getId();
+        this.executar(() -> {
+            List<Filial> filiais = this.model.listarFiliais();
+            List<GrupoCarro> grupos = this.model.listarGrupos();
+            this.nomesFiliais.clear();
+            filiais.forEach(f -> this.nomesFiliais.put(f.getId(), f.getNome()));
+            this.codigosGrupos.clear();
+            grupos.forEach(g -> this.codigosGrupos.put(g.getId(), g.getCodigo()));
+            this.tabelaFiliais.setItems(FXCollections.observableArrayList(filiais));
+            this.tabelaFuncionarios.setItems(FXCollections.observableArrayList(this.model.listarFuncionarios()));
+            this.tabelaGrupos.setItems(FXCollections.observableArrayList(grupos));
+            this.tabelaModelos.setItems(FXCollections.observableArrayList(this.model.listarModelos()));
+            this.tabelaCotas.setItems(FXCollections.observableArrayList(this.model.listarCotas()));
+            this.tabelaEstacoes.setItems(FXCollections.observableArrayList(this.model.listarEstacoes()));
+            this.tabelaLocadoras.setItems(FXCollections.observableArrayList(this.model.listarLocadoras()));
+            this.tabelaParametros.setItems(FXCollections.observableArrayList(this.model.listarParametros()));
+            this.campoFuncionarioFilial.setItems(FXCollections.observableArrayList(filiais));
+            this.campoCotaFilial.setItems(FXCollections.observableArrayList(filiais));
+            this.campoEstacaoFilial.setItems(FXCollections.observableArrayList(filiais));
+            this.campoModeloGrupo.setItems(FXCollections.observableArrayList(grupos));
+            this.campoCotaGrupo.setItems(FXCollections.observableArrayList(grupos));
+            this.tabelaEstacoes.getItems().stream()
                     .filter(e -> Objects.equals(e.getId(), estacaoId))
                     .findFirst()
-                    .ifPresent(e -> tabelaEstacoes.getSelectionModel().select(e));
+                    .ifPresent(e -> this.tabelaEstacoes.getSelectionModel().select(e));
         });
     }
 
@@ -229,8 +294,8 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @FXML
     private void novaFilial() {
-        tabelaFiliais.getSelectionModel().clearSelection();
-        editarFilial(null);
+        this.tabelaFiliais.getSelectionModel().clearSelection();
+        this.editarFilial(null);
     }
 
     /**
@@ -238,14 +303,14 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @FXML
     private void salvarFilial() {
-        Filial filial = filialEditada == null ? new Filial() : filialEditada;
-        filial.setNome(campoFilialNome.getText());
-        filial.setCidade(campoFilialCidade.getText());
-        filial.setPais(campoFilialPais.getText());
-        filial.setAtiva(campoFilialAtiva.isSelected());
-        if (executar(() -> model.salvarFilial(filial))) {
-            informar("Filial gravada.");
-            novaFilial();
+        Filial filial = this.filialEditada == null ? new Filial() : this.filialEditada;
+        filial.setNome(this.campoFilialNome.getText());
+        filial.setCidade(this.campoFilialCidade.getText());
+        filial.setPais(this.campoFilialPais.getText());
+        filial.setAtiva(this.campoFilialAtiva.isSelected());
+        if (this.executar(() -> this.model.salvarFilial(filial))) {
+            this.informar("Filial gravada.");
+            this.novaFilial();
         }
     }
 
@@ -254,8 +319,8 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @FXML
     private void excluirFilial() {
-        if (filialEditada != null && confirmar("Excluir a filial " + filialEditada.getNome() + "?")) {
-            executar(() -> model.excluirFilial(filialEditada.getId()));
+        if (this.filialEditada != null && this.confirmar("Excluir a filial " + this.filialEditada.getNome() + "?")) {
+            this.executar(() -> this.model.excluirFilial(this.filialEditada.getId()));
         }
     }
 
@@ -264,8 +329,8 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @FXML
     private void novoFuncionario() {
-        tabelaFuncionarios.getSelectionModel().clearSelection();
-        editarFuncionario(null);
+        this.tabelaFuncionarios.getSelectionModel().clearSelection();
+        this.editarFuncionario(null);
     }
 
     /**
@@ -273,15 +338,15 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @FXML
     private void salvarFuncionario() {
-        Funcionario funcionario = funcionarioEditado == null ? new Funcionario() : funcionarioEditado;
-        funcionario.setNome(campoFuncionarioNome.getText());
-        funcionario.setLogin(campoFuncionarioLogin.getText());
-        funcionario.setPapel(campoFuncionarioPapel.getValue());
-        funcionario.setFilialId(campoFuncionarioFilial.getValue() == null ? null : campoFuncionarioFilial.getValue().getId());
-        funcionario.setAtivo(campoFuncionarioAtivo.isSelected());
-        if (executar(() -> model.salvarFuncionario(funcionario, campoFuncionarioSenha.getText()))) {
-            informar("Funcionário gravado.");
-            novoFuncionario();
+        Funcionario funcionario = this.funcionarioEditado == null ? new Funcionario() : this.funcionarioEditado;
+        funcionario.setNome(this.campoFuncionarioNome.getText());
+        funcionario.setLogin(this.campoFuncionarioLogin.getText());
+        funcionario.setPapel(this.campoFuncionarioPapel.getValue());
+        funcionario.setFilialId(this.campoFuncionarioFilial.getValue() == null ? null : this.campoFuncionarioFilial.getValue().getId());
+        funcionario.setAtivo(this.campoFuncionarioAtivo.isSelected());
+        if (this.executar(() -> this.model.salvarFuncionario(funcionario, this.campoFuncionarioSenha.getText()))) {
+            this.informar("Funcionário gravado.");
+            this.novoFuncionario();
         }
     }
 
@@ -290,8 +355,8 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @FXML
     private void excluirFuncionario() {
-        if (funcionarioEditado != null && confirmar("Excluir o funcionário " + funcionarioEditado.getNome() + "?")) {
-            executar(() -> model.excluirFuncionario(funcionarioEditado.getId()));
+        if (this.funcionarioEditado != null && this.confirmar("Excluir o funcionário " + this.funcionarioEditado.getNome() + "?")) {
+            this.executar(() -> this.model.excluirFuncionario(this.funcionarioEditado.getId()));
         }
     }
 
@@ -300,8 +365,8 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @FXML
     private void novoGrupo() {
-        tabelaGrupos.getSelectionModel().clearSelection();
-        editarGrupo(null);
+        this.tabelaGrupos.getSelectionModel().clearSelection();
+        this.editarGrupo(null);
     }
 
     /**
@@ -309,17 +374,17 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @FXML
     private void salvarGrupo() {
-        GrupoCarro grupo = grupoEditado == null ? new GrupoCarro() : grupoEditado;
-        if (executar(() -> {
-            grupo.setCodigo(campoGrupoCodigo.getText());
-            grupo.setOrdemUpgrade(lerInteiro(campoGrupoOrdem, "ordem de upgrade"));
-            grupo.setDescricao(campoGrupoDescricao.getText());
-            grupo.setTarifaDiaria(lerValor(campoGrupoDiaria, "tarifa diária"));
-            grupo.setTarifaHora(lerValor(campoGrupoHora, "tarifa horária"));
-            model.salvarGrupo(grupo);
+        GrupoCarro grupo = this.grupoEditado == null ? new GrupoCarro() : this.grupoEditado;
+        if (this.executar(() -> {
+            grupo.setCodigo(this.campoGrupoCodigo.getText());
+            grupo.setOrdemUpgrade(this.lerInteiro(this.campoGrupoOrdem, "ordem de upgrade"));
+            grupo.setDescricao(this.campoGrupoDescricao.getText());
+            grupo.setTarifaDiaria(this.lerValor(this.campoGrupoDiaria, "tarifa diária"));
+            grupo.setTarifaHora(this.lerValor(this.campoGrupoHora, "tarifa horária"));
+            this.model.salvarGrupo(grupo);
         })) {
-            informar("Grupo gravado.");
-            novoGrupo();
+            this.informar("Grupo gravado.");
+            this.novoGrupo();
         }
     }
 
@@ -328,8 +393,8 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @FXML
     private void excluirGrupo() {
-        if (grupoEditado != null && confirmar("Excluir o grupo " + grupoEditado.getCodigo() + "?")) {
-            executar(() -> model.excluirGrupo(grupoEditado.getId()));
+        if (this.grupoEditado != null && this.confirmar("Excluir o grupo " + this.grupoEditado.getCodigo() + "?")) {
+            this.executar(() -> this.model.excluirGrupo(this.grupoEditado.getId()));
         }
     }
 
@@ -338,22 +403,22 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @FXML
     private void novoModelo() {
-        tabelaModelos.getSelectionModel().clearSelection();
-        editarModelo(null);
+        this.tabelaModelos.getSelectionModel().clearSelection();
+        this.editarModelo(null);
     }
 
     /**
-     * Grava o modelo de carro do formulário (RN31).
+     * Grava o modelo de carro do formulário.
      */
     @FXML
     private void salvarModelo() {
-        ModeloCarro modelo = modeloEditado == null ? new ModeloCarro() : modeloEditado;
-        modelo.setNome(campoModeloNome.getText());
-        modelo.setGrupoCarroId(campoModeloGrupo.getValue() == null ? null : campoModeloGrupo.getValue().getId());
-        modelo.setCompraAutorizada(campoModeloCompra.isSelected());
-        if (executar(() -> model.salvarModelo(modelo))) {
-            informar("Modelo gravado.");
-            novoModelo();
+        ModeloCarro modelo = this.modeloEditado == null ? new ModeloCarro() : this.modeloEditado;
+        modelo.setNome(this.campoModeloNome.getText());
+        modelo.setGrupoCarroId(this.campoModeloGrupo.getValue() == null ? null : this.campoModeloGrupo.getValue().getId());
+        modelo.setCompraAutorizada(this.campoModeloCompra.isSelected());
+        if (this.executar(() -> this.model.salvarModelo(modelo))) {
+            this.informar("Modelo gravado.");
+            this.novoModelo();
         }
     }
 
@@ -362,8 +427,8 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @FXML
     private void excluirModelo() {
-        if (modeloEditado != null && confirmar("Excluir o modelo " + modeloEditado.getNome() + "?")) {
-            executar(() -> model.excluirModelo(modeloEditado.getId()));
+        if (this.modeloEditado != null && this.confirmar("Excluir o modelo " + this.modeloEditado.getNome() + "?")) {
+            this.executar(() -> this.model.excluirModelo(this.modeloEditado.getId()));
         }
     }
 
@@ -372,11 +437,11 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @FXML
     private void salvarCota() {
-        Filial filial = campoCotaFilial.getValue();
-        GrupoCarro grupo = campoCotaGrupo.getValue();
-        if (executar(() -> model.salvarCota(filial == null ? null : filial.getId(), grupo == null ? null : grupo.getId(),
-                lerInteiro(campoCotaValor, "cota")))) {
-            informar("Cota gravada.");
+        Filial filial = this.campoCotaFilial.getValue();
+        GrupoCarro grupo = this.campoCotaGrupo.getValue();
+        if (this.executar(() -> this.model.salvarCota(filial == null ? null : filial.getId(), grupo == null ? null : grupo.getId(),
+                this.lerInteiro(this.campoCotaValor, "cota")))) {
+            this.informar("Cota gravada.");
         }
     }
 
@@ -385,10 +450,10 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @FXML
     private void excluirCota() {
-        Filial filial = campoCotaFilial.getValue();
-        GrupoCarro grupo = campoCotaGrupo.getValue();
-        if (filial != null && grupo != null && confirmar("Excluir a cota do grupo " + grupo.getCodigo() + " em " + filial.getNome() + "?")) {
-            executar(() -> model.excluirCota(filial.getId(), grupo.getId()));
+        Filial filial = this.campoCotaFilial.getValue();
+        GrupoCarro grupo = this.campoCotaGrupo.getValue();
+        if (filial != null && grupo != null && this.confirmar("Excluir a cota do grupo " + grupo.getCodigo() + " em " + filial.getNome() + "?")) {
+            this.executar(() -> this.model.excluirCota(filial.getId(), grupo.getId()));
         }
     }
 
@@ -397,8 +462,8 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @FXML
     private void novaEstacao() {
-        tabelaEstacoes.getSelectionModel().clearSelection();
-        editarEstacao(null);
+        this.tabelaEstacoes.getSelectionModel().clearSelection();
+        this.editarEstacao(null);
     }
 
     /**
@@ -406,11 +471,11 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @FXML
     private void salvarEstacao() {
-        EstacaoServico estacao = estacaoEditada == null ? new EstacaoServico() : estacaoEditada;
-        estacao.setNome(campoEstacaoNome.getText());
-        estacao.setAtiva(campoEstacaoAtiva.isSelected());
-        if (executar(() -> model.salvarEstacao(estacao))) {
-            informar("Estação gravada.");
+        EstacaoServico estacao = this.estacaoEditada == null ? new EstacaoServico() : this.estacaoEditada;
+        estacao.setNome(this.campoEstacaoNome.getText());
+        estacao.setAtiva(this.campoEstacaoAtiva.isSelected());
+        if (this.executar(() -> this.model.salvarEstacao(estacao))) {
+            this.informar("Estação gravada.");
         }
     }
 
@@ -419,8 +484,8 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @FXML
     private void excluirEstacao() {
-        if (estacaoEditada != null && confirmar("Excluir a estação " + estacaoEditada.getNome() + "?")) {
-            executar(() -> model.excluirEstacao(estacaoEditada.getId()));
+        if (this.estacaoEditada != null && this.confirmar("Excluir a estação " + this.estacaoEditada.getNome() + "?")) {
+            this.executar(() -> this.model.excluirEstacao(this.estacaoEditada.getId()));
         }
     }
 
@@ -429,11 +494,11 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @FXML
     private void vincularFilial() {
-        if (estacaoEditada == null || estacaoEditada.getId() == null || campoEstacaoFilial.getValue() == null) {
-            avisar("Selecione a estação e a filial.");
+        if (this.estacaoEditada == null || this.estacaoEditada.getId() == null || this.campoEstacaoFilial.getValue() == null) {
+            this.avisar("Selecione a estação e a filial.");
             return;
         }
-        executar(() -> model.vincularFilialAEstacao(estacaoEditada.getId(), campoEstacaoFilial.getValue().getId()));
+        this.executar(() -> this.model.vincularFilialAEstacao(this.estacaoEditada.getId(), this.campoEstacaoFilial.getValue().getId()));
     }
 
     /**
@@ -441,12 +506,12 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @FXML
     private void desvincularFilial() {
-        Filial filial = listaFiliaisEstacao.getSelectionModel().getSelectedItem();
-        if (estacaoEditada == null || filial == null) {
-            avisar("Selecione a filial atendida na lista.");
+        Filial filial = this.listaFiliaisEstacao.getSelectionModel().getSelectedItem();
+        if (this.estacaoEditada == null || filial == null) {
+            this.avisar("Selecione a filial atendida na lista.");
             return;
         }
-        executar(() -> model.desvincularFilialDaEstacao(estacaoEditada.getId(), filial.getId()));
+        this.executar(() -> this.model.desvincularFilialDaEstacao(this.estacaoEditada.getId(), filial.getId()));
     }
 
     /**
@@ -454,8 +519,8 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @FXML
     private void novaLocadora() {
-        tabelaLocadoras.getSelectionModel().clearSelection();
-        editarLocadora(null);
+        this.tabelaLocadoras.getSelectionModel().clearSelection();
+        this.editarLocadora(null);
     }
 
     /**
@@ -463,12 +528,12 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @FXML
     private void salvarLocadora() {
-        LocadoraExterna locadora = locadoraEditada == null ? new LocadoraExterna() : locadoraEditada;
-        locadora.setNome(campoLocadoraNome.getText());
-        locadora.setCnpj(campoLocadoraCnpj.getText());
-        if (executar(() -> model.salvarLocadora(locadora))) {
-            informar("Locadora gravada.");
-            novaLocadora();
+        LocadoraExterna locadora = this.locadoraEditada == null ? new LocadoraExterna() : this.locadoraEditada;
+        locadora.setNome(this.campoLocadoraNome.getText());
+        locadora.setCnpj(this.campoLocadoraCnpj.getText());
+        if (this.executar(() -> this.model.salvarLocadora(locadora))) {
+            this.informar("Locadora gravada.");
+            this.novaLocadora();
         }
     }
 
@@ -477,8 +542,8 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @FXML
     private void excluirLocadora() {
-        if (locadoraEditada != null && confirmar("Excluir a locadora " + locadoraEditada.getNome() + "?")) {
-            executar(() -> model.excluirLocadora(locadoraEditada.getId()));
+        if (this.locadoraEditada != null && this.confirmar("Excluir a locadora " + this.locadoraEditada.getNome() + "?")) {
+            this.executar(() -> this.model.excluirLocadora(this.locadoraEditada.getId()));
         }
     }
 
@@ -487,106 +552,122 @@ public class CadastrosBaseController extends ControladorTela implements Observad
      */
     @FXML
     private void alterarParametro() {
-        ParametroSistema parametro = tabelaParametros.getSelectionModel().getSelectedItem();
+        ParametroSistema parametro = this.tabelaParametros.getSelectionModel().getSelectedItem();
         if (parametro == null) {
-            avisar("Selecione o parâmetro.");
+            this.avisar("Selecione o parâmetro.");
             return;
         }
-        if (executar(() -> model.alterarParametro(parametro.getChave(), campoParametroValor.getText()))) {
-            informar("Parâmetro " + parametro.getChave() + " alterado.");
+        if (this.executar(() -> this.model.alterarParametro(parametro.getChave(), this.campoParametroValor.getText()))) {
+            this.informar("Parâmetro " + parametro.getChave() + " alterado.");
         }
     }
 
     /**
+     * Carrega a filial no formulário, ou o limpa quando não há filial.
+     *
      * @param filial filial a editar; nula limpa o formulário
      */
     private void editarFilial(Filial filial) {
-        filialEditada = filial;
-        campoFilialNome.setText(filial == null ? "" : filial.getNome());
-        campoFilialCidade.setText(filial == null ? "" : filial.getCidade());
-        campoFilialPais.setText(filial == null ? "Brasil" : filial.getPais());
-        campoFilialAtiva.setSelected(filial == null || Boolean.TRUE.equals(filial.getAtiva()));
+        this.filialEditada = filial;
+        this.campoFilialNome.setText(filial == null ? "" : filial.getNome());
+        this.campoFilialCidade.setText(filial == null ? "" : filial.getCidade());
+        this.campoFilialPais.setText(filial == null ? "Brasil" : filial.getPais());
+        this.campoFilialAtiva.setSelected(filial == null || Boolean.TRUE.equals(filial.getAtiva()));
     }
 
     /**
+     * Carrega o funcionário no formulário, ou o limpa quando não há funcionário.
+     *
      * @param funcionario funcionário a editar; nulo limpa o formulário
      */
     private void editarFuncionario(Funcionario funcionario) {
-        funcionarioEditado = funcionario;
-        campoFuncionarioNome.setText(funcionario == null ? "" : funcionario.getNome());
-        campoFuncionarioLogin.setText(funcionario == null ? "" : funcionario.getLogin());
-        campoFuncionarioSenha.clear();
-        campoFuncionarioPapel.setValue(funcionario == null ? PapelFuncionario.AGENTE : funcionario.getPapel());
-        campoFuncionarioFilial.setValue(funcionario == null ? null : campoFuncionarioFilial.getItems().stream()
+        this.funcionarioEditado = funcionario;
+        this.campoFuncionarioNome.setText(funcionario == null ? "" : funcionario.getNome());
+        this.campoFuncionarioLogin.setText(funcionario == null ? "" : funcionario.getLogin());
+        this.campoFuncionarioSenha.clear();
+        this.campoFuncionarioPapel.setValue(funcionario == null ? PapelFuncionario.AGENTE : funcionario.getPapel());
+        this.campoFuncionarioFilial.setValue(funcionario == null ? null : this.campoFuncionarioFilial.getItems().stream()
                 .filter(f -> Objects.equals(f.getId(), funcionario.getFilialId())).findFirst().orElse(null));
-        campoFuncionarioAtivo.setSelected(funcionario == null || Boolean.TRUE.equals(funcionario.getAtivo()));
+        this.campoFuncionarioAtivo.setSelected(funcionario == null || Boolean.TRUE.equals(funcionario.getAtivo()));
     }
 
     /**
+     * Carrega o grupo no formulário, ou o limpa quando não há grupo.
+     *
      * @param grupo grupo a editar; nulo limpa o formulário
      */
     private void editarGrupo(GrupoCarro grupo) {
-        grupoEditado = grupo;
-        campoGrupoCodigo.setText(grupo == null ? "" : grupo.getCodigo());
-        campoGrupoOrdem.setText(grupo == null ? "" : String.valueOf(grupo.getOrdemUpgrade()));
-        campoGrupoDescricao.setText(grupo == null || grupo.getDescricao() == null ? "" : grupo.getDescricao());
-        campoGrupoDiaria.setText(grupo == null ? "" : grupo.getTarifaDiaria().toPlainString());
-        campoGrupoHora.setText(grupo == null ? "" : grupo.getTarifaHora().toPlainString());
+        this.grupoEditado = grupo;
+        this.campoGrupoCodigo.setText(grupo == null ? "" : grupo.getCodigo());
+        this.campoGrupoOrdem.setText(grupo == null ? "" : String.valueOf(grupo.getOrdemUpgrade()));
+        this.campoGrupoDescricao.setText(grupo == null || grupo.getDescricao() == null ? "" : grupo.getDescricao());
+        this.campoGrupoDiaria.setText(grupo == null ? "" : grupo.getTarifaDiaria().toPlainString());
+        this.campoGrupoHora.setText(grupo == null ? "" : grupo.getTarifaHora().toPlainString());
     }
 
     /**
+     * Carrega o modelo no formulário, ou o limpa quando não há modelo.
+     *
      * @param modelo modelo a editar; nulo limpa o formulário
      */
     private void editarModelo(ModeloCarro modelo) {
-        modeloEditado = modelo;
-        campoModeloNome.setText(modelo == null ? "" : modelo.getNome());
-        campoModeloGrupo.setValue(modelo == null ? null : campoModeloGrupo.getItems().stream()
+        this.modeloEditado = modelo;
+        this.campoModeloNome.setText(modelo == null ? "" : modelo.getNome());
+        this.campoModeloGrupo.setValue(modelo == null ? null : this.campoModeloGrupo.getItems().stream()
                 .filter(g -> Objects.equals(g.getId(), modelo.getGrupoCarroId())).findFirst().orElse(null));
-        campoModeloCompra.setSelected(modelo != null && Boolean.TRUE.equals(modelo.getCompraAutorizada()));
+        this.campoModeloCompra.setSelected(modelo != null && Boolean.TRUE.equals(modelo.getCompraAutorizada()));
     }
 
     /**
+     * Carrega a cota no formulário, ou o mantém quando não há cota.
+     *
      * @param cota cota a editar; nula mantém o formulário
      */
     private void editarCota(FilialGrupoCota cota) {
         if (cota == null) {
             return;
         }
-        campoCotaFilial.setValue(campoCotaFilial.getItems().stream()
+        this.campoCotaFilial.setValue(this.campoCotaFilial.getItems().stream()
                 .filter(f -> Objects.equals(f.getId(), cota.getFilialId())).findFirst().orElse(null));
-        campoCotaGrupo.setValue(campoCotaGrupo.getItems().stream()
+        this.campoCotaGrupo.setValue(this.campoCotaGrupo.getItems().stream()
                 .filter(g -> Objects.equals(g.getId(), cota.getGrupoCarroId())).findFirst().orElse(null));
-        campoCotaValor.setText(String.valueOf(cota.getCota()));
+        this.campoCotaValor.setText(String.valueOf(cota.getCota()));
     }
 
     /**
+     * Carrega a estação no formulário, ou o limpa quando não há estação.
+     *
      * @param estacao estação a editar; nula limpa o formulário
      */
     private void editarEstacao(EstacaoServico estacao) {
-        estacaoEditada = estacao;
-        campoEstacaoNome.setText(estacao == null ? "" : estacao.getNome());
-        campoEstacaoAtiva.setSelected(estacao == null || Boolean.TRUE.equals(estacao.getAtiva()));
-        executar(this::carregarFiliaisDaEstacao);
+        this.estacaoEditada = estacao;
+        this.campoEstacaoNome.setText(estacao == null ? "" : estacao.getNome());
+        this.campoEstacaoAtiva.setSelected(estacao == null || Boolean.TRUE.equals(estacao.getAtiva()));
+        this.executar(this::carregarFiliaisDaEstacao);
     }
 
     /**
      * Exibe as filiais atendidas pela estação em edição.
      */
     private void carregarFiliaisDaEstacao() {
-        listaFiliaisEstacao.setItems(FXCollections.observableArrayList(
-                estacaoEditada == null || estacaoEditada.getId() == null ? List.of() : model.listarFiliaisDaEstacao(estacaoEditada.getId())));
+        this.listaFiliaisEstacao.setItems(FXCollections.observableArrayList(
+                this.estacaoEditada == null || this.estacaoEditada.getId() == null ? List.of() : this.model.listarFiliaisDaEstacao(this.estacaoEditada.getId())));
     }
 
     /**
+     * Carrega a locadora no formulário, ou o limpa quando não há locadora.
+     *
      * @param locadora locadora a editar; nula limpa o formulário
      */
     private void editarLocadora(LocadoraExterna locadora) {
-        locadoraEditada = locadora;
-        campoLocadoraNome.setText(locadora == null ? "" : locadora.getNome());
-        campoLocadoraCnpj.setText(locadora == null || locadora.getCnpj() == null ? "" : locadora.getCnpj());
+        this.locadoraEditada = locadora;
+        this.campoLocadoraNome.setText(locadora == null ? "" : locadora.getNome());
+        this.campoLocadoraCnpj.setText(locadora == null || locadora.getCnpj() == null ? "" : locadora.getCnpj());
     }
 
     /**
+     * Converte o indicador lógico em texto.
+     *
      * @param valor indicador lógico
      * @return "Sim" ou "Não"
      */

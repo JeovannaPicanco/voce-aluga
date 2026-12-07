@@ -23,13 +23,17 @@ public class ClienteFidelidade {
     private StatusClienteFidelidade status;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -37,13 +41,17 @@ public class ClienteFidelidade {
     }
 
     /**
+     * Obtém o valor de {@link #clienteId}.
+     *
      * @return participante
      */
     public Long getClienteId() {
-        return clienteId;
+        return this.clienteId;
     }
 
     /**
+     * Define o valor de {@link #clienteId}.
+     *
      * @param clienteId participante
      */
     public void setClienteId(Long clienteId) {
@@ -51,13 +59,17 @@ public class ClienteFidelidade {
     }
 
     /**
+     * Obtém o valor de {@link #programaFidelidadeId}.
+     *
      * @return programa aplicável
      */
     public Long getProgramaFidelidadeId() {
-        return programaFidelidadeId;
+        return this.programaFidelidadeId;
     }
 
     /**
+     * Define o valor de {@link #programaFidelidadeId}.
+     *
      * @param programaFidelidadeId programa aplicável
      */
     public void setProgramaFidelidadeId(Long programaFidelidadeId) {
@@ -65,13 +77,17 @@ public class ClienteFidelidade {
     }
 
     /**
+     * Obtém o valor de {@link #qualificadoEm}.
+     *
      * @return data da qualificação
      */
     public LocalDateTime getQualificadoEm() {
-        return qualificadoEm;
+        return this.qualificadoEm;
     }
 
     /**
+     * Define o valor de {@link #qualificadoEm}.
+     *
      * @param qualificadoEm data da qualificação
      */
     public void setQualificadoEm(LocalDateTime qualificadoEm) {
@@ -79,13 +95,17 @@ public class ClienteFidelidade {
     }
 
     /**
+     * Obtém o valor de {@link #status}.
+     *
      * @return situação do participante
      */
     public StatusClienteFidelidade getStatus() {
-        return status;
+        return this.status;
     }
 
     /**
+     * Define o valor de {@link #status}.
+     *
      * @param status situação do participante
      */
     public void setStatus(StatusClienteFidelidade status) {
@@ -100,16 +120,16 @@ public class ClienteFidelidade {
         if (!(o instanceof ClienteFidelidade outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return "ClienteFidelidade #" + id;
+        return "ClienteFidelidade #" + this.id;
     }
 }

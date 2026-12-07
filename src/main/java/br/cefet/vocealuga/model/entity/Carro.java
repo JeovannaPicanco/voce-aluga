@@ -31,13 +31,17 @@ public class Carro {
     private StatusCarro status;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -45,13 +49,17 @@ public class Carro {
     }
 
     /**
+     * Obtém o valor de {@link #modeloCarroId}.
+     *
      * @return modelo e, por consequência, grupo
      */
     public Long getModeloCarroId() {
-        return modeloCarroId;
+        return this.modeloCarroId;
     }
 
     /**
+     * Define o valor de {@link #modeloCarroId}.
+     *
      * @param modeloCarroId modelo e, por consequência, grupo
      */
     public void setModeloCarroId(Long modeloCarroId) {
@@ -59,13 +67,17 @@ public class Carro {
     }
 
     /**
+     * Obtém o valor de {@link #placa}.
+     *
      * @return identificação do veículo
      */
     public String getPlaca() {
-        return placa;
+        return this.placa;
     }
 
     /**
+     * Define o valor de {@link #placa}.
+     *
      * @param placa identificação do veículo
      */
     public void setPlaca(String placa) {
@@ -73,13 +85,17 @@ public class Carro {
     }
 
     /**
+     * Obtém o valor de {@link #chassi}.
+     *
      * @return identificação de fabricação
      */
     public String getChassi() {
-        return chassi;
+        return this.chassi;
     }
 
     /**
+     * Define o valor de {@link #chassi}.
+     *
      * @param chassi identificação de fabricação
      */
     public void setChassi(String chassi) {
@@ -87,13 +103,17 @@ public class Carro {
     }
 
     /**
+     * Obtém o valor de {@link #origem}.
+     *
      * @return classificação do veículo
      */
     public OrigemCarro getOrigem() {
-        return origem;
+        return this.origem;
     }
 
     /**
+     * Define o valor de {@link #origem}.
+     *
      * @param origem classificação do veículo
      */
     public void setOrigem(OrigemCarro origem) {
@@ -101,13 +121,17 @@ public class Carro {
     }
 
     /**
+     * Obtém o valor de {@link #filialProprietariaId}.
+     *
      * @return filial proprietária, quando o veículo é próprio
      */
     public Long getFilialProprietariaId() {
-        return filialProprietariaId;
+        return this.filialProprietariaId;
     }
 
     /**
+     * Define o valor de {@link #filialProprietariaId}.
+     *
      * @param filialProprietariaId filial proprietária, quando o veículo é próprio
      */
     public void setFilialProprietariaId(Long filialProprietariaId) {
@@ -115,13 +139,17 @@ public class Carro {
     }
 
     /**
+     * Obtém o valor de {@link #filialPresencaId}.
+     *
      * @return filial onde está fisicamente presente; nulo em trânsito ou locação
      */
     public Long getFilialPresencaId() {
-        return filialPresencaId;
+        return this.filialPresencaId;
     }
 
     /**
+     * Define o valor de {@link #filialPresencaId}.
+     *
      * @param filialPresencaId filial onde está fisicamente presente; nulo em trânsito ou locação
      */
     public void setFilialPresencaId(Long filialPresencaId) {
@@ -129,13 +157,17 @@ public class Carro {
     }
 
     /**
+     * Obtém o valor de {@link #quilometragemAtual}.
+     *
      * @return última leitura consolidada
      */
     public Integer getQuilometragemAtual() {
-        return quilometragemAtual;
+        return this.quilometragemAtual;
     }
 
     /**
+     * Define o valor de {@link #quilometragemAtual}.
+     *
      * @param quilometragemAtual última leitura consolidada
      */
     public void setQuilometragemAtual(Integer quilometragemAtual) {
@@ -143,13 +175,17 @@ public class Carro {
     }
 
     /**
+     * Obtém o valor de {@link #status}.
+     *
      * @return situação operacional atual
      */
     public StatusCarro getStatus() {
-        return status;
+        return this.status;
     }
 
     /**
+     * Define o valor de {@link #status}.
+     *
      * @param status situação operacional atual
      */
     public void setStatus(StatusCarro status) {
@@ -164,16 +200,16 @@ public class Carro {
         if (!(o instanceof Carro outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return (placa != null ? placa : "Carro #" + id);
+        return (this.placa != null ? this.placa : "Carro #" + this.id);
     }
 }

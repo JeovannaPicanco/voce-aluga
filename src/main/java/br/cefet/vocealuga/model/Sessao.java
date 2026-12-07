@@ -12,13 +12,17 @@ public class Sessao {
     private Funcionario usuario;
 
     /**
+     * Obtém o valor de {@link #usuario}.
+     *
      * @return funcionário autenticado, ou nulo se ninguém entrou no sistema
      */
     public Funcionario getUsuario() {
-        return usuario;
+        return this.usuario;
     }
 
     /**
+     * Define o valor de {@link #usuario}.
+     *
      * @param usuario funcionário autenticado; nulo encerra a sessão
      */
     public void setUsuario(Funcionario usuario) {
@@ -26,30 +30,38 @@ public class Sessao {
     }
 
     /**
+     * Verifica se há um funcionário autenticado.
+     *
      * @return {@code true} se há um funcionário autenticado
      */
     public boolean isAutenticada() {
-        return usuario != null;
+        return this.usuario != null;
     }
 
     /**
+     * Verifica se o funcionário autenticado é gerente.
+     *
      * @return {@code true} se o funcionário autenticado é gerente
      */
     public boolean isGerente() {
-        return usuario != null && usuario.getPapel() == PapelFuncionario.GERENTE;
+        return this.usuario != null && this.usuario.getPapel() == PapelFuncionario.GERENTE;
     }
 
     /**
+     * Obtém identificador do funcionário autenticado, ou nulo.
+     *
      * @return identificador do funcionário autenticado, ou nulo
      */
     public Long getUsuarioId() {
-        return usuario == null ? null : usuario.getId();
+        return this.usuario == null ? null : this.usuario.getId();
     }
 
     /**
+     * Obtém filial do funcionário autenticado, ou nulo.
+     *
      * @return filial do funcionário autenticado, ou nulo
      */
     public Long getFilialId() {
-        return usuario == null ? null : usuario.getFilialId();
+        return this.usuario == null ? null : this.usuario.getFilialId();
     }
 }

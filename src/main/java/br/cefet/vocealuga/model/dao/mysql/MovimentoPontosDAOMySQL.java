@@ -18,7 +18,7 @@ public class MovimentoPontosDAOMySQL extends DAOMySQL implements MovimentoPontos
 
     @Override
     public Long inserir(MovimentoPontos movimentoPontos) {
-        Long id = inserirRetornandoId("INSERT INTO movimento_pontos (cliente_fidelidade_id, locacao_id, reserva_id, tipo, pontos, ocorrido_em, validade_em) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO movimento_pontos (cliente_fidelidade_id, locacao_id, reserva_id, tipo, pontos, ocorrido_em, validade_em) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 movimentoPontos.getClienteFidelidadeId(),
                 movimentoPontos.getLocacaoId(),
                 movimentoPontos.getReservaId(),
@@ -32,7 +32,7 @@ public class MovimentoPontosDAOMySQL extends DAOMySQL implements MovimentoPontos
 
     @Override
     public void atualizar(MovimentoPontos movimentoPontos) {
-        executar("UPDATE movimento_pontos SET cliente_fidelidade_id = ?, locacao_id = ?, reserva_id = ?, tipo = ?, pontos = ?, ocorrido_em = ?, validade_em = ? WHERE id = ?",
+        this.executar("UPDATE movimento_pontos SET cliente_fidelidade_id = ?, locacao_id = ?, reserva_id = ?, tipo = ?, pontos = ?, ocorrido_em = ?, validade_em = ? WHERE id = ?",
                 movimentoPontos.getClienteFidelidadeId(),
                 movimentoPontos.getLocacaoId(),
                 movimentoPontos.getReservaId(),
@@ -45,32 +45,32 @@ public class MovimentoPontosDAOMySQL extends DAOMySQL implements MovimentoPontos
 
     @Override
     public Optional<MovimentoPontos> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<MovimentoPontos> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM movimento_pontos WHERE id = ?", id);
+        this.executar("DELETE FROM movimento_pontos WHERE id = ?", id);
     }
 
     @Override
     public List<MovimentoPontos> listarPorClienteFidelidade(Long clienteFidelidadeId) {
-        return consultar(SELECT + " WHERE cliente_fidelidade_id = ? ORDER BY ocorrido_em, id", this::mapear, clienteFidelidadeId);
+        return this.consultar(SELECT + " WHERE cliente_fidelidade_id = ? ORDER BY ocorrido_em, id", this::mapear, clienteFidelidadeId);
     }
 
     @Override
     public List<MovimentoPontos> listarPorLocacao(Long locacaoId) {
-        return consultar(SELECT + " WHERE locacao_id = ? ORDER BY ocorrido_em, id", this::mapear, locacaoId);
+        return this.consultar(SELECT + " WHERE locacao_id = ? ORDER BY ocorrido_em, id", this::mapear, locacaoId);
     }
 
     @Override
     public List<MovimentoPontos> listarPorReserva(Long reservaId) {
-        return consultar(SELECT + " WHERE reserva_id = ? ORDER BY ocorrido_em, id", this::mapear, reservaId);
+        return this.consultar(SELECT + " WHERE reserva_id = ? ORDER BY ocorrido_em, id", this::mapear, reservaId);
     }
 
     /**

@@ -5,7 +5,7 @@ import java.time.LocalDate;
 
 /**
  * Situação da revisão periódica de um carro, exibida nas consultas operacionais
- * de manutenção (RN29, RNF15).
+ * de manutenção.
  *
  * @param carro             carro analisado
  * @param origemReferencia  "Última revisão" ou "Compra", conforme a base do cálculo

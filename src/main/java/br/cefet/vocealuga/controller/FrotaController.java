@@ -27,8 +27,7 @@ import javafx.scene.control.TextField;
 
 /**
  * Controlador da visão de frota, exclusiva do gerente: consulta e
- * disponibilidade (RF37), solicitação e transferência entre filiais (RF04,
- * RF16), compra (RF52), venda (RF53) e análise de cota (RF54).
+ * disponibilidade, solicitação e transferência entre filiais, compra, venda e análise de cota.
  */
 public class FrotaController extends ControladorTela implements Observador {
 
@@ -39,64 +38,118 @@ public class FrotaController extends ControladorTela implements Observador {
     /** Códigos dos grupos, por identificador, para exibir nas tabelas. */
     private final Map<Long, String> grupos = new HashMap<>();
 
+    /** Seletor "Filial". */
     @FXML private ComboBox<Filial> filtroFilial;
+    /** Seletor "Grupo". */
     @FXML private ComboBox<GrupoCarro> filtroGrupo;
+    /** Seletor "Situação". */
     @FXML private ComboBox<StatusCarro> filtroStatus;
+    /** Tabela de carros da frota. */
     @FXML private TableView<CarroFrota> tabelaCarros;
+    /** Coluna "Placa" de {@link #tabelaCarros}. */
     @FXML private TableColumn<CarroFrota, String> colunaPlaca;
+    /** Coluna "Modelo" de {@link #tabelaCarros}. */
     @FXML private TableColumn<CarroFrota, String> colunaModelo;
+    /** Coluna "Grupo" de {@link #tabelaCarros}. */
     @FXML private TableColumn<CarroFrota, String> colunaGrupo;
+    /** Coluna "Km" de {@link #tabelaCarros}. */
     @FXML private TableColumn<CarroFrota, String> colunaKm;
+    /** Coluna "Situação" de {@link #tabelaCarros}. */
     @FXML private TableColumn<CarroFrota, String> colunaStatus;
+    /** Coluna "Filial proprietária" de {@link #tabelaCarros}. */
     @FXML private TableColumn<CarroFrota, String> colunaProprietaria;
+    /** Coluna "Filial de presença" de {@link #tabelaCarros}. */
     @FXML private TableColumn<CarroFrota, String> colunaPresenca;
 
+    /** Seletor "Grupo". */
     @FXML private ComboBox<GrupoCarro> campoSolicitacaoGrupo;
+    /** Campo de texto "Quantidade". */
     @FXML private TextField campoSolicitacaoQuantidade;
+    /** Campo de texto "Justificativa". */
     @FXML private TextField campoSolicitacaoJustificativa;
+    /** Tabela de solicitações de carros. */
     @FXML private TableView<SolicitacaoCarro> tabelaSolicitacoes;
+    /** Coluna "Nº" de {@link #tabelaSolicitacoes}. */
     @FXML private TableColumn<SolicitacaoCarro, String> colunaSolNumero;
+    /** Coluna "Filial" de {@link #tabelaSolicitacoes}. */
     @FXML private TableColumn<SolicitacaoCarro, String> colunaSolFilial;
+    /** Coluna "Grupo" de {@link #tabelaSolicitacoes}. */
     @FXML private TableColumn<SolicitacaoCarro, String> colunaSolGrupo;
+    /** Coluna "Qtd." de {@link #tabelaSolicitacoes}. */
     @FXML private TableColumn<SolicitacaoCarro, String> colunaSolQuantidade;
+    /** Coluna "Situação" de {@link #tabelaSolicitacoes}. */
     @FXML private TableColumn<SolicitacaoCarro, String> colunaSolStatus;
+    /** Coluna "Solicitada em" de {@link #tabelaSolicitacoes}. */
     @FXML private TableColumn<SolicitacaoCarro, String> colunaSolData;
+    /** Coluna "Justificativa" de {@link #tabelaSolicitacoes}. */
     @FXML private TableColumn<SolicitacaoCarro, String> colunaSolJustificativa;
+    /** Seletor "Filial solicitante". */
     @FXML private ComboBox<Filial> campoTransfFilial;
+    /** Seletor "Grupo". */
     @FXML private ComboBox<GrupoCarro> campoTransfGrupo;
+    /** Seletor de data "Retirada esperada". */
     @FXML private DatePicker campoTransfData;
+    /** Campo de texto da hora (HH:mm). */
     @FXML private TextField campoTransfHora;
+    /** Tabela de carros transferíveis de outras filiais. */
     @FXML private TableView<CarroFrota> tabelaTransferiveis;
+    /** Coluna "Placa" de {@link #tabelaTransferiveis}. */
     @FXML private TableColumn<CarroFrota, String> colunaTransfPlaca;
+    /** Coluna "Modelo" de {@link #tabelaTransferiveis}. */
     @FXML private TableColumn<CarroFrota, String> colunaTransfModelo;
+    /** Coluna "Km" de {@link #tabelaTransferiveis}. */
     @FXML private TableColumn<CarroFrota, String> colunaTransfKm;
+    /** Coluna "Filial de origem" de {@link #tabelaTransferiveis}. */
     @FXML private TableColumn<CarroFrota, String> colunaTransfFilial;
 
+    /** Seletor "Filial". */
     @FXML private ComboBox<Filial> campoCompraFilial;
+    /** Seletor "Modelo". */
     @FXML private ComboBox<ModeloCarro> campoCompraModelo;
+    /** Campo de texto "Placa". */
     @FXML private TextField campoCompraPlaca;
+    /** Campo de texto "Chassi". */
     @FXML private TextField campoCompraChassi;
+    /** Campo de texto "Valor". */
     @FXML private TextField campoCompraValor;
+    /** Seletor de data "Data da compra". */
     @FXML private DatePicker campoCompraData;
 
+    /** Tabela de carros com 1 ano de uso ou 40 mil km. */
     @FXML private TableView<AnaliseVendaCarro> tabelaVenda;
+    /** Coluna "Placa" de {@link #tabelaVenda}. */
     @FXML private TableColumn<AnaliseVendaCarro, String> colunaVendaPlaca;
+    /** Coluna "Comprado em" de {@link #tabelaVenda}. */
     @FXML private TableColumn<AnaliseVendaCarro, String> colunaVendaCompra;
+    /** Coluna "Meses de uso" de {@link #tabelaVenda}. */
     @FXML private TableColumn<AnaliseVendaCarro, String> colunaVendaMeses;
+    /** Coluna "Km" de {@link #tabelaVenda}. */
     @FXML private TableColumn<AnaliseVendaCarro, String> colunaVendaKm;
+    /** Coluna "Situação" de {@link #tabelaVenda}. */
     @FXML private TableColumn<AnaliseVendaCarro, String> colunaVendaStatus;
+    /** Campo de texto "Valor da venda". */
     @FXML private TextField campoVendaValor;
+    /** Seletor de data "Data (hoje)". */
     @FXML private DatePicker campoVendaData;
 
+    /** Seletor "Filial". */
     @FXML private ComboBox<Filial> campoCotaFilial;
+    /** Tabela de comparação entre estoque e cota dos grupos da filial. */
     @FXML private TableView<AnaliseCotaGrupo> tabelaCotas;
+    /** Coluna "Grupo" de {@link #tabelaCotas}. */
     @FXML private TableColumn<AnaliseCotaGrupo, String> colunaCotaGrupo;
+    /** Coluna "Cota" de {@link #tabelaCotas}. */
     @FXML private TableColumn<AnaliseCotaGrupo, String> colunaCotaCota;
+    /** Coluna "Estoque" de {@link #tabelaCotas}. */
     @FXML private TableColumn<AnaliseCotaGrupo, String> colunaCotaEstoque;
+    /** Coluna "Ajuste" de {@link #tabelaCotas}. */
     @FXML private TableColumn<AnaliseCotaGrupo, String> colunaCotaAjuste;
+    /** Coluna "Recomendação" de {@link #tabelaCotas}. */
     @FXML private TableColumn<AnaliseCotaGrupo, String> colunaCotaRecomendacao;
 
     /**
+     * Cria o controlador com os Models e o seletor de visões informados.
+     *
      * @param modelos   Models da aplicação
      * @param navegador seletor de visões
      */
@@ -109,52 +162,52 @@ public class FrotaController extends ControladorTela implements Observador {
      */
     @FXML
     private void initialize() {
-        coluna(colunaPlaca, l -> l.carro().toString());
-        coluna(colunaModelo, l -> l.modelo() == null ? "" : l.modelo().getNome());
-        coluna(colunaGrupo, l -> l.grupo() == null ? "" : l.grupo().getCodigo());
-        coluna(colunaKm, l -> String.valueOf(l.carro().getQuilometragemAtual()));
-        coluna(colunaStatus, l -> l.carro().getStatus().toString());
-        coluna(colunaProprietaria, CarroFrota::filialProprietaria);
-        coluna(colunaPresenca, CarroFrota::filialPresenca);
-        coluna(colunaSolNumero, s -> String.valueOf(s.getId()));
-        coluna(colunaSolFilial, s -> filiais.getOrDefault(s.getFilialSolicitanteId(), ""));
-        coluna(colunaSolGrupo, s -> grupos.getOrDefault(s.getGrupoCarroId(), ""));
-        coluna(colunaSolQuantidade, s -> String.valueOf(s.getQuantidade()));
-        coluna(colunaSolStatus, s -> s.getStatus().toString());
-        coluna(colunaSolData, s -> formatar(s.getSolicitadaEm()));
-        coluna(colunaSolJustificativa, s -> s.getJustificativa() == null ? "" : s.getJustificativa());
-        coluna(colunaTransfPlaca, l -> l.carro().toString());
-        coluna(colunaTransfModelo, l -> l.modelo() == null ? "" : l.modelo().getNome());
-        coluna(colunaTransfKm, l -> String.valueOf(l.carro().getQuilometragemAtual()));
-        coluna(colunaTransfFilial, CarroFrota::filialPresenca);
-        coluna(colunaVendaPlaca, a -> a.carro().toString());
-        coluna(colunaVendaCompra, a -> formatar(a.compradoEm()));
-        coluna(colunaVendaMeses, a -> a.mesesUso() == null ? "" : String.valueOf(a.mesesUso()));
-        coluna(colunaVendaKm, a -> String.valueOf(a.carro().getQuilometragemAtual()));
-        coluna(colunaVendaStatus, a -> a.carro().getStatus().toString());
-        coluna(colunaCotaGrupo, a -> a.grupo().toString());
-        coluna(colunaCotaCota, a -> String.valueOf(a.cota()));
-        coluna(colunaCotaEstoque, a -> String.valueOf(a.estoque()));
-        coluna(colunaCotaAjuste, a -> a.ajuste() > 0 ? "+" + a.ajuste() : String.valueOf(a.ajuste()));
-        coluna(colunaCotaRecomendacao, AnaliseCotaGrupo::recomendacao);
-        filtroStatus.setItems(FXCollections.observableArrayList(StatusCarro.values()));
-        tabelaSolicitacoes.getSelectionModel().selectedItemProperty()
-                .addListener((obs, antes, solicitacao) -> preencherBusca(solicitacao));
-        executar(() -> {
-            List<Filial> listaFiliais = model.listarFiliais();
-            List<GrupoCarro> listaGrupos = model.listarGrupos();
-            listaFiliais.forEach(f -> filiais.put(f.getId(), f.getNome()));
-            listaGrupos.forEach(g -> grupos.put(g.getId(), g.getCodigo()));
-            for (ComboBox<Filial> campo : List.of(filtroFilial, campoTransfFilial, campoCompraFilial, campoCotaFilial)) {
+        coluna(this.colunaPlaca, l -> l.carro().toString());
+        coluna(this.colunaModelo, l -> l.modelo() == null ? "" : l.modelo().getNome());
+        coluna(this.colunaGrupo, l -> l.grupo() == null ? "" : l.grupo().getCodigo());
+        coluna(this.colunaKm, l -> String.valueOf(l.carro().getQuilometragemAtual()));
+        coluna(this.colunaStatus, l -> l.carro().getStatus().toString());
+        coluna(this.colunaProprietaria, CarroFrota::filialProprietaria);
+        coluna(this.colunaPresenca, CarroFrota::filialPresenca);
+        coluna(this.colunaSolNumero, s -> String.valueOf(s.getId()));
+        coluna(this.colunaSolFilial, s -> this.filiais.getOrDefault(s.getFilialSolicitanteId(), ""));
+        coluna(this.colunaSolGrupo, s -> this.grupos.getOrDefault(s.getGrupoCarroId(), ""));
+        coluna(this.colunaSolQuantidade, s -> String.valueOf(s.getQuantidade()));
+        coluna(this.colunaSolStatus, s -> s.getStatus().toString());
+        coluna(this.colunaSolData, s -> formatar(s.getSolicitadaEm()));
+        coluna(this.colunaSolJustificativa, s -> s.getJustificativa() == null ? "" : s.getJustificativa());
+        coluna(this.colunaTransfPlaca, l -> l.carro().toString());
+        coluna(this.colunaTransfModelo, l -> l.modelo() == null ? "" : l.modelo().getNome());
+        coluna(this.colunaTransfKm, l -> String.valueOf(l.carro().getQuilometragemAtual()));
+        coluna(this.colunaTransfFilial, CarroFrota::filialPresenca);
+        coluna(this.colunaVendaPlaca, a -> a.carro().toString());
+        coluna(this.colunaVendaCompra, a -> formatar(a.compradoEm()));
+        coluna(this.colunaVendaMeses, a -> a.mesesUso() == null ? "" : String.valueOf(a.mesesUso()));
+        coluna(this.colunaVendaKm, a -> String.valueOf(a.carro().getQuilometragemAtual()));
+        coluna(this.colunaVendaStatus, a -> a.carro().getStatus().toString());
+        coluna(this.colunaCotaGrupo, a -> a.grupo().toString());
+        coluna(this.colunaCotaCota, a -> String.valueOf(a.cota()));
+        coluna(this.colunaCotaEstoque, a -> String.valueOf(a.estoque()));
+        coluna(this.colunaCotaAjuste, a -> a.ajuste() > 0 ? "+" + a.ajuste() : String.valueOf(a.ajuste()));
+        coluna(this.colunaCotaRecomendacao, AnaliseCotaGrupo::recomendacao);
+        this.filtroStatus.setItems(FXCollections.observableArrayList(StatusCarro.values()));
+        this.tabelaSolicitacoes.getSelectionModel().selectedItemProperty()
+                .addListener((obs, antes, solicitacao) -> this.preencherBusca(solicitacao));
+        this.executar(() -> {
+            List<Filial> listaFiliais = this.model.listarFiliais();
+            List<GrupoCarro> listaGrupos = this.model.listarGrupos();
+            listaFiliais.forEach(f -> this.filiais.put(f.getId(), f.getNome()));
+            listaGrupos.forEach(g -> this.grupos.put(g.getId(), g.getCodigo()));
+            for (ComboBox<Filial> campo : List.of(this.filtroFilial, this.campoTransfFilial, this.campoCompraFilial, this.campoCotaFilial)) {
                 campo.setItems(FXCollections.observableArrayList(listaFiliais));
             }
-            for (ComboBox<GrupoCarro> campo : List.of(filtroGrupo, campoSolicitacaoGrupo, campoTransfGrupo)) {
+            for (ComboBox<GrupoCarro> campo : List.of(this.filtroGrupo, this.campoSolicitacaoGrupo, this.campoTransfGrupo)) {
                 campo.setItems(FXCollections.observableArrayList(listaGrupos));
             }
-            campoCompraModelo.setItems(FXCollections.observableArrayList(model.listarModelosAutorizados()));
+            this.campoCompraModelo.setItems(FXCollections.observableArrayList(this.model.listarModelosAutorizados()));
         });
-        model.adicionarObservador(this);
-        atualizar(model);
+        this.model.adicionarObservador(this);
+        this.atualizar(this.model);
     }
 
     /**
@@ -162,7 +215,7 @@ public class FrotaController extends ControladorTela implements Observador {
      */
     @Override
     public void aoSair() {
-        model.removerObservador(this);
+        this.model.removerObservador(this);
     }
 
     /**
@@ -173,26 +226,26 @@ public class FrotaController extends ControladorTela implements Observador {
      */
     @Override
     public void atualizar(Observavel origem) {
-        executar(() -> {
-            pesquisar();
-            tabelaSolicitacoes.setItems(FXCollections.observableArrayList(model.listarSolicitacoes(false)));
-            tabelaVenda.setItems(FXCollections.observableArrayList(model.listarElegiveisVenda()));
-            tabelaTransferiveis.getItems().clear();
-            if (campoCotaFilial.getValue() != null) {
-                analisarCotas();
+        this.executar(() -> {
+            this.pesquisar();
+            this.tabelaSolicitacoes.setItems(FXCollections.observableArrayList(this.model.listarSolicitacoes(false)));
+            this.tabelaVenda.setItems(FXCollections.observableArrayList(this.model.listarElegiveisVenda()));
+            this.tabelaTransferiveis.getItems().clear();
+            if (this.campoCotaFilial.getValue() != null) {
+                this.analisarCotas();
             }
         });
     }
 
     /**
-     * Consulta a frota com os filtros escolhidos (RF37).
+     * Consulta a frota com os filtros escolhidos.
      */
     @FXML
     private void pesquisar() {
-        executar(() -> tabelaCarros.setItems(FXCollections.observableArrayList(model.consultarFrota(
-                filtroFilial.getValue() == null ? null : filtroFilial.getValue().getId(),
-                filtroGrupo.getValue() == null ? null : filtroGrupo.getValue().getId(),
-                filtroStatus.getValue()))));
+        this.executar(() -> this.tabelaCarros.setItems(FXCollections.observableArrayList(this.model.consultarFrota(
+                this.filtroFilial.getValue() == null ? null : this.filtroFilial.getValue().getId(),
+                this.filtroGrupo.getValue() == null ? null : this.filtroGrupo.getValue().getId(),
+                this.filtroStatus.getValue()))));
     }
 
     /**
@@ -200,10 +253,10 @@ public class FrotaController extends ControladorTela implements Observador {
      */
     @FXML
     private void limparFiltros() {
-        filtroFilial.setValue(null);
-        filtroGrupo.setValue(null);
-        filtroStatus.setValue(null);
-        pesquisar();
+        this.filtroFilial.setValue(null);
+        this.filtroGrupo.setValue(null);
+        this.filtroStatus.setValue(null);
+        this.pesquisar();
     }
 
     /**
@@ -211,7 +264,7 @@ public class FrotaController extends ControladorTela implements Observador {
      */
     @FXML
     private void tornarDisponivel() {
-        carroSelecionado().ifPresent(l -> executar(() -> model.alterarDisponibilidade(l.carro().getId(), StatusCarro.DISPONIVEL)));
+        this.carroSelecionado().ifPresent(l -> this.executar(() -> this.model.alterarDisponibilidade(l.carro().getId(), StatusCarro.DISPONIVEL)));
     }
 
     /**
@@ -219,32 +272,32 @@ public class FrotaController extends ControladorTela implements Observador {
      */
     @FXML
     private void tornarIndisponivel() {
-        carroSelecionado().ifPresent(l -> executar(() -> model.alterarDisponibilidade(l.carro().getId(), StatusCarro.INDISPONIVEL)));
+        this.carroSelecionado().ifPresent(l -> this.executar(() -> this.model.alterarDisponibilidade(l.carro().getId(), StatusCarro.INDISPONIVEL)));
     }
 
     /**
-     * Exibe a análise de venda do carro selecionado (RN32).
+     * Exibe a análise de venda do carro selecionado.
      */
     @FXML
     private void analisarVenda() {
-        carroSelecionado().ifPresent(l -> executar(() -> informar(model.analisarVenda(l.carro().getId()).motivo())));
+        this.carroSelecionado().ifPresent(l -> this.executar(() -> this.informar(this.model.analisarVenda(l.carro().getId()).motivo())));
     }
 
     /**
-     * Registra a solicitação de carros da filial do gerente (RF16).
+     * Registra a solicitação de carros da filial do gerente.
      */
     @FXML
     private void solicitar() {
-        GrupoCarro grupo = campoSolicitacaoGrupo.getValue();
+        GrupoCarro grupo = this.campoSolicitacaoGrupo.getValue();
         if (grupo == null) {
-            avisar("Selecione o grupo.");
+            this.avisar("Selecione o grupo.");
             return;
         }
-        if (executar(() -> model.solicitarCarros(grupo.getId(),
-                lerInteiro(campoSolicitacaoQuantidade, "quantidade"), campoSolicitacaoJustificativa.getText()))) {
-            campoSolicitacaoQuantidade.clear();
-            campoSolicitacaoJustificativa.clear();
-            informar("Solicitação registrada.");
+        if (this.executar(() -> this.model.solicitarCarros(grupo.getId(),
+                this.lerInteiro(this.campoSolicitacaoQuantidade, "quantidade"), this.campoSolicitacaoJustificativa.getText()))) {
+            this.campoSolicitacaoQuantidade.clear();
+            this.campoSolicitacaoJustificativa.clear();
+            this.informar("Solicitação registrada.");
         }
     }
 
@@ -253,107 +306,107 @@ public class FrotaController extends ControladorTela implements Observador {
      */
     @FXML
     private void cancelarSolicitacao() {
-        SolicitacaoCarro solicitacao = tabelaSolicitacoes.getSelectionModel().getSelectedItem();
+        SolicitacaoCarro solicitacao = this.tabelaSolicitacoes.getSelectionModel().getSelectedItem();
         if (solicitacao == null) {
-            avisar("Selecione uma solicitação.");
+            this.avisar("Selecione uma solicitação.");
             return;
         }
-        if (confirmar("Cancelar a solicitação nº " + solicitacao.getId() + "?")) {
-            executar(() -> model.cancelarSolicitacao(solicitacao.getId()));
+        if (this.confirmar("Cancelar a solicitação nº " + solicitacao.getId() + "?")) {
+            this.executar(() -> this.model.cancelarSolicitacao(solicitacao.getId()));
         }
     }
 
     /**
-     * Procura carros de outras filiais que podem ser transferidos (diagrama 11).
+     * Procura carros de outras filiais que podem ser transferidos.
      */
     @FXML
     private void buscarTransferiveis() {
-        Filial filial = campoTransfFilial.getValue();
-        GrupoCarro grupo = campoTransfGrupo.getValue();
+        Filial filial = this.campoTransfFilial.getValue();
+        GrupoCarro grupo = this.campoTransfGrupo.getValue();
         if (filial == null || grupo == null) {
-            avisar("Selecione a filial solicitante e o grupo.");
+            this.avisar("Selecione a filial solicitante e o grupo.");
             return;
         }
-        executar(() -> {
-            LocalDateTime retirada = lerDataHora(campoTransfData, campoTransfHora, "retirada esperada");
-            List<CarroFrota> carros = model.consultarCarrosTransferiveis(filial.getId(), grupo.getId(), retirada);
-            tabelaTransferiveis.setItems(FXCollections.observableArrayList(carros));
+        this.executar(() -> {
+            LocalDateTime retirada = this.lerDataHora(this.campoTransfData, this.campoTransfHora, "retirada esperada");
+            List<CarroFrota> carros = this.model.consultarCarrosTransferiveis(filial.getId(), grupo.getId(), retirada);
+            this.tabelaTransferiveis.setItems(FXCollections.observableArrayList(carros));
             if (carros.isEmpty()) {
-                informar("Nenhum carro transferível encontrado: a transferência não é possível.");
+                this.informar("Nenhum carro transferível encontrado: a transferência não é possível.");
             }
         });
     }
 
     /**
      * Transfere o carro escolhido para a filial solicitante, associando a
-     * solicitação selecionada, se houver (RF04, RN13).
+     * solicitação selecionada, se houver.
      */
     @FXML
     private void transferir() {
-        CarroFrota linha = tabelaTransferiveis.getSelectionModel().getSelectedItem();
-        Filial destino = campoTransfFilial.getValue();
+        CarroFrota linha = this.tabelaTransferiveis.getSelectionModel().getSelectedItem();
+        Filial destino = this.campoTransfFilial.getValue();
         if (linha == null || destino == null) {
-            avisar("Selecione o carro transferível e a filial recebedora.");
+            this.avisar("Selecione o carro transferível e a filial recebedora.");
             return;
         }
-        SolicitacaoCarro solicitacao = tabelaSolicitacoes.getSelectionModel().getSelectedItem();
+        SolicitacaoCarro solicitacao = this.tabelaSolicitacoes.getSelectionModel().getSelectedItem();
         Long solicitacaoId = solicitacao != null && solicitacao.getFilialSolicitanteId().equals(destino.getId())
                 ? solicitacao.getId() : null;
-        if (confirmar("Transferir o carro " + linha.carro() + " para a filial " + destino.getNome() + "?")
-                && executar(() -> model.transferirCarro(linha.carro().getId(), destino.getId(), solicitacaoId))) {
-            informar("Transferência registrada. O carro passa a pertencer à filial " + destino.getNome() + ".");
+        if (this.confirmar("Transferir o carro " + linha.carro() + " para a filial " + destino.getNome() + "?")
+                && this.executar(() -> this.model.transferirCarro(linha.carro().getId(), destino.getId(), solicitacaoId))) {
+            this.informar("Transferência registrada. O carro passa a pertencer à filial " + destino.getNome() + ".");
         }
     }
 
     /**
-     * Compra um carro de modelo autorizado (RF52, RN31).
+     * Compra um carro de modelo autorizado.
      */
     @FXML
     private void comprar() {
-        Filial filial = campoCompraFilial.getValue();
-        ModeloCarro modelo = campoCompraModelo.getValue();
+        Filial filial = this.campoCompraFilial.getValue();
+        ModeloCarro modelo = this.campoCompraModelo.getValue();
         if (filial == null || modelo == null) {
-            avisar("Selecione a filial e o modelo.");
+            this.avisar("Selecione a filial e o modelo.");
             return;
         }
-        if (executar(() -> model.comprarCarro(filial.getId(), modelo.getId(), campoCompraPlaca.getText(),
-                campoCompraChassi.getText(), lerValor(campoCompraValor, "valor"), campoCompraData.getValue()))) {
-            campoCompraPlaca.clear();
-            campoCompraChassi.clear();
-            campoCompraValor.clear();
-            informar("Carro incluído na frota da filial " + filial.getNome() + ".");
+        if (this.executar(() -> this.model.comprarCarro(filial.getId(), modelo.getId(), this.campoCompraPlaca.getText(),
+                this.campoCompraChassi.getText(), this.lerValor(this.campoCompraValor, "valor"), this.campoCompraData.getValue()))) {
+            this.campoCompraPlaca.clear();
+            this.campoCompraChassi.clear();
+            this.campoCompraValor.clear();
+            this.informar("Carro incluído na frota da filial " + filial.getNome() + ".");
         }
     }
 
     /**
-     * Vende o carro elegível selecionado (RF53, RN32).
+     * Vende o carro elegível selecionado.
      */
     @FXML
     private void vender() {
-        AnaliseVendaCarro analise = tabelaVenda.getSelectionModel().getSelectedItem();
+        AnaliseVendaCarro analise = this.tabelaVenda.getSelectionModel().getSelectedItem();
         if (analise == null) {
-            avisar("Selecione um carro elegível para venda.");
+            this.avisar("Selecione um carro elegível para venda.");
             return;
         }
-        if (confirmar("Vender o carro " + analise.carro() + "? Ele será removido da frota ativa.")
-                && executar(() -> model.venderCarro(analise.carro().getId(), lerValor(campoVendaValor, "valor"),
-                campoVendaData.getValue()))) {
-            campoVendaValor.clear();
-            informar("Venda registrada.");
+        if (this.confirmar("Vender o carro " + analise.carro() + "? Ele será removido da frota ativa.")
+                && this.executar(() -> this.model.venderCarro(analise.carro().getId(), this.lerValor(this.campoVendaValor, "valor"),
+                this.campoVendaData.getValue()))) {
+            this.campoVendaValor.clear();
+            this.informar("Venda registrada.");
         }
     }
 
     /**
-     * Compara estoque e cota dos grupos da filial escolhida (RF54, RN33).
+     * Compara estoque e cota dos grupos da filial escolhida.
      */
     @FXML
     private void analisarCotas() {
-        Filial filial = campoCotaFilial.getValue();
+        Filial filial = this.campoCotaFilial.getValue();
         if (filial == null) {
-            avisar("Selecione a filial.");
+            this.avisar("Selecione a filial.");
             return;
         }
-        executar(() -> tabelaCotas.setItems(FXCollections.observableArrayList(model.analisarCotas(filial.getId()))));
+        this.executar(() -> this.tabelaCotas.setItems(FXCollections.observableArrayList(this.model.analisarCotas(filial.getId()))));
     }
 
     /**
@@ -365,19 +418,21 @@ public class FrotaController extends ControladorTela implements Observador {
         if (solicitacao == null) {
             return;
         }
-        campoTransfFilial.getItems().stream().filter(f -> f.getId().equals(solicitacao.getFilialSolicitanteId()))
-                .findFirst().ifPresent(campoTransfFilial::setValue);
-        campoTransfGrupo.getItems().stream().filter(g -> g.getId().equals(solicitacao.getGrupoCarroId()))
-                .findFirst().ifPresent(campoTransfGrupo::setValue);
+        this.campoTransfFilial.getItems().stream().filter(f -> f.getId().equals(solicitacao.getFilialSolicitanteId()))
+                .findFirst().ifPresent(this.campoTransfFilial::setValue);
+        this.campoTransfGrupo.getItems().stream().filter(g -> g.getId().equals(solicitacao.getGrupoCarroId()))
+                .findFirst().ifPresent(this.campoTransfGrupo::setValue);
     }
 
     /**
+     * Obtém linha selecionada na consulta de frota, avisando se não houver.
+     *
      * @return linha selecionada na consulta de frota, avisando se não houver
      */
     private Optional<CarroFrota> carroSelecionado() {
-        CarroFrota linha = tabelaCarros.getSelectionModel().getSelectedItem();
+        CarroFrota linha = this.tabelaCarros.getSelectionModel().getSelectedItem();
         if (linha == null) {
-            avisar("Selecione um carro na tabela.");
+            this.avisar("Selecione um carro na tabela.");
         }
         return Optional.ofNullable(linha);
     }

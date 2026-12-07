@@ -18,7 +18,7 @@ public class TransferenciaCarroDAOMySQL extends DAOMySQL implements Transferenci
 
     @Override
     public Long inserir(TransferenciaCarro transferenciaCarro) {
-        Long id = inserirRetornandoId("INSERT INTO transferencia_carro (carro_id, filial_origem_id, filial_destino_id, tipo, ocorrida_em) VALUES (?, ?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO transferencia_carro (carro_id, filial_origem_id, filial_destino_id, tipo, ocorrida_em) VALUES (?, ?, ?, ?, ?)",
                 transferenciaCarro.getCarroId(),
                 transferenciaCarro.getFilialOrigemId(),
                 transferenciaCarro.getFilialDestinoId(),
@@ -30,7 +30,7 @@ public class TransferenciaCarroDAOMySQL extends DAOMySQL implements Transferenci
 
     @Override
     public void atualizar(TransferenciaCarro transferenciaCarro) {
-        executar("UPDATE transferencia_carro SET carro_id = ?, filial_origem_id = ?, filial_destino_id = ?, tipo = ?, ocorrida_em = ? WHERE id = ?",
+        this.executar("UPDATE transferencia_carro SET carro_id = ?, filial_origem_id = ?, filial_destino_id = ?, tipo = ?, ocorrida_em = ? WHERE id = ?",
                 transferenciaCarro.getCarroId(),
                 transferenciaCarro.getFilialOrigemId(),
                 transferenciaCarro.getFilialDestinoId(),
@@ -41,17 +41,17 @@ public class TransferenciaCarroDAOMySQL extends DAOMySQL implements Transferenci
 
     @Override
     public Optional<TransferenciaCarro> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<TransferenciaCarro> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM transferencia_carro WHERE id = ?", id);
+        this.executar("DELETE FROM transferencia_carro WHERE id = ?", id);
     }
 
     /**

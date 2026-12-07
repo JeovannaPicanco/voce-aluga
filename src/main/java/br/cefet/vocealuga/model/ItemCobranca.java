@@ -9,7 +9,7 @@ import java.math.BigDecimal;
  * @param tipo           classificação da parcela
  * @param descricao      texto exibido ao cliente
  * @param valor          valor da parcela
- * @param elegivelPontos indica se a parcela pode ser paga com pontos; só o custo básico pode (RN21)
+ * @param elegivelPontos indica se a parcela pode ser paga com pontos; só o custo básico pode
  */
 public record ItemCobranca(TipoItemNotaFiscal tipo, String descricao, BigDecimal valor, boolean elegivelPontos) {
 }

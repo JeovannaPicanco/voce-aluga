@@ -17,33 +17,33 @@ public class FilialGrupoCotaDAOMySQL extends DAOMySQL implements FilialGrupoCota
 
     @Override
     public void inserir(FilialGrupoCota filialGrupoCota) {
-        executar("INSERT INTO filial_grupo_cota (filial_id, grupo_carro_id, cota) VALUES (?, ?, ?)",
+        this.executar("INSERT INTO filial_grupo_cota (filial_id, grupo_carro_id, cota) VALUES (?, ?, ?)",
                 filialGrupoCota.getFilialId(), filialGrupoCota.getGrupoCarroId(), filialGrupoCota.getCota());
     }
 
     @Override
     public Optional<FilialGrupoCota> buscar(Long filialId, Long grupoCarroId) {
-        return consultarUm(SELECT + " WHERE filial_id = ? AND grupo_carro_id = ?", this::mapear, filialId, grupoCarroId);
+        return this.consultarUm(SELECT + " WHERE filial_id = ? AND grupo_carro_id = ?", this::mapear, filialId, grupoCarroId);
     }
 
     @Override
     public List<FilialGrupoCota> listarTodos() {
-        return consultar(SELECT, this::mapear);
+        return this.consultar(SELECT, this::mapear);
     }
 
     @Override
     public List<FilialGrupoCota> listarPorFilialId(Long filialId) {
-        return consultar(SELECT + " WHERE filial_id = ?", this::mapear, filialId);
+        return this.consultar(SELECT + " WHERE filial_id = ?", this::mapear, filialId);
     }
 
     @Override
     public void excluir(Long filialId, Long grupoCarroId) {
-        executar("DELETE FROM filial_grupo_cota WHERE filial_id = ? AND grupo_carro_id = ?", filialId, grupoCarroId);
+        this.executar("DELETE FROM filial_grupo_cota WHERE filial_id = ? AND grupo_carro_id = ?", filialId, grupoCarroId);
     }
 
     @Override
     public void atualizar(FilialGrupoCota filialGrupoCota) {
-        executar("UPDATE filial_grupo_cota SET cota = ? WHERE filial_id = ? AND grupo_carro_id = ?",
+        this.executar("UPDATE filial_grupo_cota SET cota = ? WHERE filial_id = ? AND grupo_carro_id = ?",
                 filialGrupoCota.getCota(), filialGrupoCota.getFilialId(), filialGrupoCota.getGrupoCarroId());
     }
 

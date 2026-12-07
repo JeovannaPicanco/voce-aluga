@@ -19,9 +19,9 @@ import java.util.Optional;
  * Cálculos de valores de locação.
  * <ul>
  *   <li>Diárias: fração de dia conta como dia inteiro, com mínimo de uma diária.</li>
- *   <li>Atraso (RN12): até o limite de horas configurado, cobra-se a tarifa horária;
+ *   <li>Atraso: até o limite de horas configurado, cobra-se a tarifa horária;
  *       acima dele, cobra-se um dia inteiro por dia iniciado de atraso.</li>
- *   <li>Upgrade (RN05) mantém a tarifa do grupo reservado; downgrade (RN06) cobra a
+ *   <li>Upgrade mantém a tarifa do grupo reservado; downgrade cobra a
  *       tarifa do grupo inferior entregue.</li>
  *   <li>Imposto: alíquota configurada aplicada sobre a base.</li>
  * </ul>
@@ -32,6 +32,8 @@ public class CalculoTarifaModel extends ModeloBase {
     private static final long MINUTOS_POR_DIA = 24 * 60;
 
     /**
+     * Cria o Model com a fábrica de DAOs, o relógio e a sessão informados.
+     *
      * @param daos    fábrica de DAOs
      * @param relogio relógio de referência
      * @param sessao  sessão do usuário autenticado
@@ -65,12 +67,12 @@ public class CalculoTarifaModel extends ModeloBase {
      */
     public BigDecimal calcularValorBasico(GrupoCarro grupo, LocalDateTime inicio, LocalDateTime fim) {
         return grupo.getTarifaDiaria()
-                .multiply(BigDecimal.valueOf(calcularDiarias(inicio, fim)))
+                .multiply(BigDecimal.valueOf(this.calcularDiarias(inicio, fim)))
                 .setScale(2, RoundingMode.HALF_UP);
     }
 
     /**
-     * Multa por atraso na devolução (RN12).
+     * Multa por atraso na devolução.
      *
      * @param grupo              grupo cuja tarifa será aplicada
      * @param devolucaoPrevista  horário combinado de devolução
@@ -83,7 +85,7 @@ public class CalculoTarifaModel extends ModeloBase {
             return BigDecimal.ZERO.setScale(2);
         }
         long horasAtraso = (minutosAtraso + 59) / 60;
-        int limiteHoras = parametros.inteiro(Parametros.LIMITE_ATRASO_HORARIO_HORAS);
+        int limiteHoras = this.parametros.inteiro(Parametros.LIMITE_ATRASO_HORARIO_HORAS);
         if (horasAtraso <= limiteHoras) {
             return grupo.getTarifaHora().multiply(BigDecimal.valueOf(horasAtraso)).setScale(2, RoundingMode.HALF_UP);
         }
@@ -98,11 +100,11 @@ public class CalculoTarifaModel extends ModeloBase {
      * @return valor do imposto pela alíquota configurada
      */
     public BigDecimal calcularImposto(BigDecimal base) {
-        return base.multiply(parametros.decimal(Parametros.ALIQUOTA_IMPOSTO)).setScale(2, RoundingMode.HALF_UP);
+        return base.multiply(this.parametros.decimal(Parametros.ALIQUOTA_IMPOSTO)).setScale(2, RoundingMode.HALF_UP);
     }
 
     /**
-     * Estimativa do valor de uma locação, usada no contrato e na pré-autorização (RN25).
+     * Estimativa do valor de uma locação, usada no contrato e na pré-autorização.
      *
      * @param grupo  grupo tarifado
      * @param inicio início previsto
@@ -110,17 +112,17 @@ public class CalculoTarifaModel extends ModeloBase {
      * @return custo básico acrescido de imposto
      */
     public BigDecimal estimarValorLocacao(GrupoCarro grupo, LocalDateTime inicio, LocalDateTime fim) {
-        BigDecimal basico = calcularValorBasico(grupo, inicio, fim);
-        return basico.add(calcularImposto(basico));
+        BigDecimal basico = this.calcularValorBasico(grupo, inicio, fim);
+        return basico.add(this.calcularImposto(basico));
     }
 
     /**
-     * Taxa de devolução em filial diferente da combinada (RN28).
+     * Taxa de devolução em filial diferente da combinada.
      *
      * @return valor configurado da taxa
      */
     public BigDecimal taxaRetornoForaDePonto() {
-        return parametros.decimal(Parametros.TAXA_RETORNO_FORA_PONTO).setScale(2, RoundingMode.HALF_UP);
+        return this.parametros.decimal(Parametros.TAXA_RETORNO_FORA_PONTO).setScale(2, RoundingMode.HALF_UP);
     }
 
     /**
@@ -135,19 +137,19 @@ public class CalculoTarifaModel extends ModeloBase {
      * @return grupo cuja tarifa deve ser aplicada
      */
     public GrupoCarro obterGrupoTarifado(Locacao locacao) {
-        Carro carro = daos.getCarroDAO().buscarPorId(locacao.getCarroId())
+        Carro carro = this.daos.getCarroDAO().buscarPorId(locacao.getCarroId())
                 .orElseThrow(() -> new RegraNegocioException("Carro da locação não encontrado."));
-        GrupoCarro grupoDoCarro = grupoDoCarro(carro);
+        GrupoCarro grupoDoCarro = this.grupoDoCarro(carro);
         if (locacao.getReservaId() == null) {
             return grupoDoCarro;
         }
-        Reserva reserva = daos.getReservaDAO().buscarPorId(locacao.getReservaId())
+        Reserva reserva = this.daos.getReservaDAO().buscarPorId(locacao.getReservaId())
                 .orElseThrow(() -> new RegraNegocioException("Reserva da locação não encontrada."));
-        GrupoCarro grupoReservado = buscarGrupo(reserva.getGrupoCarroId());
+        GrupoCarro grupoReservado = this.buscarGrupo(reserva.getGrupoCarroId());
         if (carro.getOrigem() == OrigemCarro.CONCORRENTE) {
             return grupoReservado;
         }
-        Optional<AlocacaoReserva> alocacao = daos.getAlocacaoReservaDAO().buscarAtivaPorReserva(reserva.getId());
+        Optional<AlocacaoReserva> alocacao = this.daos.getAlocacaoReservaDAO().buscarAtivaPorReserva(reserva.getId());
         if (alocacao.isPresent() && alocacao.get().getTipo() == TipoAlocacao.DOWNGRADE) {
             return grupoDoCarro;
         }
@@ -155,22 +157,26 @@ public class CalculoTarifaModel extends ModeloBase {
     }
 
     /**
+     * Obtém grupo ao qual o modelo do carro pertence.
+     *
      * @param carro carro cadastrado
      * @return grupo ao qual o modelo do carro pertence
      */
     public GrupoCarro grupoDoCarro(Carro carro) {
-        Long grupoId = daos.getModeloCarroDAO().buscarPorId(carro.getModeloCarroId())
+        Long grupoId = this.daos.getModeloCarroDAO().buscarPorId(carro.getModeloCarroId())
                 .orElseThrow(() -> new RegraNegocioException("Modelo do carro não encontrado."))
                 .getGrupoCarroId();
-        return buscarGrupo(grupoId);
+        return this.buscarGrupo(grupoId);
     }
 
     /**
+     * Busca o grupo cadastrado.
+     *
      * @param grupoId identificador do grupo
      * @return o grupo cadastrado
      */
     private GrupoCarro buscarGrupo(Long grupoId) {
-        return daos.getGrupoCarroDAO().buscarPorId(grupoId)
+        return this.daos.getGrupoCarroDAO().buscarPorId(grupoId)
                 .orElseThrow(() -> new RegraNegocioException("Grupo de carro não encontrado."));
     }
 }

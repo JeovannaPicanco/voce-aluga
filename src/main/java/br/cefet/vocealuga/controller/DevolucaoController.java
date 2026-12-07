@@ -24,7 +24,7 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 
 /**
- * Controlador da visão de devolução do carro (diagrama 07): seleção da locação,
+ * Controlador da visão de devolução do carro: seleção da locação,
  * registro do retorno e da vistoria, conferência da cobrança e emissão da nota.
  */
 public class DevolucaoController extends ControladorTela implements Observador {
@@ -34,39 +34,65 @@ public class DevolucaoController extends ControladorTela implements Observador {
     /** Seletor de visões, usado para ir ao pagamento. */
     private final Navegador navegador;
 
+    /** Tabela de locações em andamento. */
     @FXML private TableView<LocacaoEmCurso> tabelaLocacoes;
+    /** Coluna "Nº" de {@link #tabelaLocacoes}. */
     @FXML private TableColumn<LocacaoEmCurso, String> colunaLocacao;
+    /** Coluna "Cliente" de {@link #tabelaLocacoes}. */
     @FXML private TableColumn<LocacaoEmCurso, String> colunaCliente;
+    /** Coluna "Carro" de {@link #tabelaLocacoes}. */
     @FXML private TableColumn<LocacaoEmCurso, String> colunaCarro;
+    /** Coluna "Devolução prevista" de {@link #tabelaLocacoes}. */
     @FXML private TableColumn<LocacaoEmCurso, String> colunaPrevista;
+    /** Coluna "Situação" de {@link #tabelaLocacoes}. */
     @FXML private TableColumn<LocacaoEmCurso, String> colunaSituacao;
 
+    /** Rótulo com a locação selecionada. */
     @FXML private Label rotuloSelecionada;
+    /** Seletor "Filial de retorno". */
     @FXML private ComboBox<Filial> campoFilial;
+    /** Seletor de data "Data e hora do retorno". */
     @FXML private DatePicker campoData;
+    /** Campo de texto da hora (HH:mm) de "Data e hora do retorno". */
     @FXML private TextField campoHora;
+    /** Campo de texto "Quilometragem". */
     @FXML private TextField campoKm;
+    /** Área de texto "Pneus, freios, luzes, limpeza, lataria". */
     @FXML private TextArea campoCondicoes;
+    /** Caixa de seleção "Dano". */
     @FXML private CheckBox campoDano;
+    /** Caixa de seleção "Dano". */
     @FXML private CheckBox campoResponsavel;
+    /** Campo de texto "Dano". */
     @FXML private TextField campoValorDano;
+    /** Caixa de seleção "Combustível". */
     @FXML private CheckBox campoTanqueCheio;
+    /** Campo de texto "Combustível". */
     @FXML private TextField campoValorCombustivel;
+    /** Área de texto "Relato do acidente, se houve". */
     @FXML private TextArea campoAcidente;
 
+    /** Tabela de cobrança. */
     @FXML private TableView<ItemCobranca> tabelaItens;
+    /** Coluna "Tipo" de {@link #tabelaItens}. */
     @FXML private TableColumn<ItemCobranca, String> colunaItemTipo;
+    /** Coluna "Descrição" de {@link #tabelaItens}. */
     @FXML private TableColumn<ItemCobranca, String> colunaItemDescricao;
+    /** Coluna "Valor" de {@link #tabelaItens}. */
     @FXML private TableColumn<ItemCobranca, String> colunaItemValor;
+    /** Rótulo com o total da cobrança. */
     @FXML private Label rotuloTotal;
+    /** Botão "Ir para o pagamento". */
     @FXML private Button botaoPagamento;
 
     /** Locação escolhida na lista; nula quando nenhuma está selecionada. */
     private LocacaoEmCurso selecionada;
 
     /**
+     * Cria o controlador com os Models e o seletor de visões informados.
+     *
      * @param modelos   Models da aplicação
-     * @param navegador seletor de visões, usado para seguir ao pagamento
+     * @param navegador {@link #navegador}
      */
     public DevolucaoController(Modelos modelos, Navegador navegador) {
         this.model = modelos.getDevolucao();
@@ -78,22 +104,22 @@ public class DevolucaoController extends ControladorTela implements Observador {
      */
     @FXML
     private void initialize() {
-        coluna(colunaLocacao, l -> String.valueOf(l.locacao().getId()));
-        coluna(colunaCliente, LocacaoEmCurso::cliente);
-        coluna(colunaCarro, LocacaoEmCurso::carro);
-        coluna(colunaPrevista, l -> formatar(l.locacao().getDevolucaoPrevista()));
-        coluna(colunaSituacao, l -> l.atrasada() ? "Atrasada (" + l.horasAtraso() + " h)" : "No prazo");
-        coluna(colunaItemTipo, i -> i.tipo().toString());
-        coluna(colunaItemDescricao, ItemCobranca::descricao);
-        coluna(colunaItemValor, i -> moeda(i.valor()));
-        campoResponsavel.disableProperty().bind(campoDano.selectedProperty().not());
-        campoValorDano.disableProperty().bind(campoResponsavel.selectedProperty().not().or(campoDano.selectedProperty().not()));
-        campoValorCombustivel.disableProperty().bind(campoTanqueCheio.selectedProperty());
-        tabelaLocacoes.getSelectionModel().selectedItemProperty().addListener((obs, antes, locacao) -> selecionar(locacao));
-        executar(() -> campoFilial.setItems(FXCollections.observableArrayList(model.listarFiliais())));
-        model.adicionarObservador(this);
-        carregar();
-        selecionar(null);
+        coluna(this.colunaLocacao, l -> String.valueOf(l.locacao().getId()));
+        coluna(this.colunaCliente, LocacaoEmCurso::cliente);
+        coluna(this.colunaCarro, LocacaoEmCurso::carro);
+        coluna(this.colunaPrevista, l -> formatar(l.locacao().getDevolucaoPrevista()));
+        coluna(this.colunaSituacao, l -> l.atrasada() ? "Atrasada (" + l.horasAtraso() + " h)" : "No prazo");
+        coluna(this.colunaItemTipo, i -> i.tipo().toString());
+        coluna(this.colunaItemDescricao, ItemCobranca::descricao);
+        coluna(this.colunaItemValor, i -> moeda(i.valor()));
+        this.campoResponsavel.disableProperty().bind(this.campoDano.selectedProperty().not());
+        this.campoValorDano.disableProperty().bind(this.campoResponsavel.selectedProperty().not().or(this.campoDano.selectedProperty().not()));
+        this.campoValorCombustivel.disableProperty().bind(this.campoTanqueCheio.selectedProperty());
+        this.tabelaLocacoes.getSelectionModel().selectedItemProperty().addListener((obs, antes, locacao) -> this.selecionar(locacao));
+        this.executar(() -> this.campoFilial.setItems(FXCollections.observableArrayList(this.model.listarFiliais())));
+        this.model.adicionarObservador(this);
+        this.carregar();
+        this.selecionar(null);
     }
 
     /**
@@ -101,7 +127,7 @@ public class DevolucaoController extends ControladorTela implements Observador {
      */
     @Override
     public void aoSair() {
-        model.removerObservador(this);
+        this.model.removerObservador(this);
     }
 
     /**
@@ -111,7 +137,7 @@ public class DevolucaoController extends ControladorTela implements Observador {
      */
     @Override
     public void atualizar(Observavel origem) {
-        carregar();
+        this.carregar();
     }
 
     /**
@@ -119,10 +145,10 @@ public class DevolucaoController extends ControladorTela implements Observador {
      */
     @FXML
     private void calcular() {
-        if (!exigirSelecao()) {
+        if (!this.exigirSelecao()) {
             return;
         }
-        executar(() -> exibir(model.simularCobranca(lerDados())));
+        this.executar(() -> this.exibir(this.model.simularCobranca(this.lerDados())));
     }
 
     /**
@@ -130,20 +156,20 @@ public class DevolucaoController extends ControladorTela implements Observador {
      */
     @FXML
     private void confirmar() {
-        if (!exigirSelecao()) {
+        if (!this.exigirSelecao()) {
             return;
         }
-        if (!confirmar("Confirmar a devolução da locação " + selecionada.locacao().getId() + " e emitir a nota fiscal?")) {
+        if (!this.confirmar("Confirmar a devolução da locação " + this.selecionada.locacao().getId() + " e emitir a nota fiscal?")) {
             return;
         }
-        executar(() -> {
-            ResumoDevolucao resumo = model.registrarDevolucao(lerDados());
-            exibir(resumo);
-            botaoPagamento.setDisable(false);
+        this.executar(() -> {
+            ResumoDevolucao resumo = this.model.registrarDevolucao(this.lerDados());
+            this.exibir(resumo);
+            this.botaoPagamento.setDisable(false);
             StringBuilder mensagem = new StringBuilder("Devolução registrada. Nota fiscal ")
                     .append(resumo.numeroNota()).append(" emitida no valor de ").append(moeda(resumo.total())).append('.');
             resumo.avisos().forEach(aviso -> mensagem.append("\n- ").append(aviso));
-            informar(mensagem.toString());
+            this.informar(mensagem.toString());
         });
     }
 
@@ -152,14 +178,14 @@ public class DevolucaoController extends ControladorTela implements Observador {
      */
     @FXML
     private void irParaPagamento() {
-        navegador.exibir("financeiro.fxml");
+        this.navegador.exibir("financeiro.fxml");
     }
 
     /**
      * Recarrega a lista de locações em andamento.
      */
     private void carregar() {
-        executar(() -> tabelaLocacoes.setItems(FXCollections.observableArrayList(model.listarLocacoesEmAndamento())));
+        this.executar(() -> this.tabelaLocacoes.setItems(FXCollections.observableArrayList(this.model.listarLocacoesEmAndamento())));
     }
 
     /**
@@ -168,48 +194,52 @@ public class DevolucaoController extends ControladorTela implements Observador {
      * @param locacao locação escolhida, ou nula
      */
     private void selecionar(LocacaoEmCurso locacao) {
-        selecionada = locacao;
-        rotuloSelecionada.setText(locacao == null ? "Selecione uma locação"
+        this.selecionada = locacao;
+        this.rotuloSelecionada.setText(locacao == null ? "Selecione uma locação"
                 : "Locação " + locacao.locacao().getId() + " - " + locacao.cliente() + " - " + locacao.carro());
         LocalDateTime agora = LocalDateTime.now();
-        campoData.setValue(agora.toLocalDate());
-        campoHora.setText(agora.format(FORMATO_HORA));
-        campoKm.setText(locacao == null || locacao.locacao().getKmSaida() == null ? "" : String.valueOf(locacao.locacao().getKmSaida()));
-        campoFilial.getItems().stream()
+        this.campoData.setValue(agora.toLocalDate());
+        this.campoHora.setText(agora.format(FORMATO_HORA));
+        this.campoKm.setText(locacao == null || locacao.locacao().getKmSaida() == null ? "" : String.valueOf(locacao.locacao().getKmSaida()));
+        this.campoFilial.getItems().stream()
                 .filter(f -> locacao != null && f.getId().equals(locacao.locacao().getFilialDevolucaoPrevistaId()))
                 .findFirst()
-                .ifPresentOrElse(f -> campoFilial.setValue(f), () -> campoFilial.setValue(null));
-        campoCondicoes.clear();
-        campoDano.setSelected(false);
-        campoResponsavel.setSelected(false);
-        campoValorDano.clear();
-        campoTanqueCheio.setSelected(true);
-        campoValorCombustivel.clear();
-        campoAcidente.clear();
-        tabelaItens.getItems().clear();
-        rotuloTotal.setText("");
-        botaoPagamento.setDisable(true);
+                .ifPresentOrElse(f -> this.campoFilial.setValue(f), () -> this.campoFilial.setValue(null));
+        this.campoCondicoes.clear();
+        this.campoDano.setSelected(false);
+        this.campoResponsavel.setSelected(false);
+        this.campoValorDano.clear();
+        this.campoTanqueCheio.setSelected(true);
+        this.campoValorCombustivel.clear();
+        this.campoAcidente.clear();
+        this.tabelaItens.getItems().clear();
+        this.rotuloTotal.setText("");
+        this.botaoPagamento.setDisable(true);
     }
 
     /**
+     * Lê dados do formulário convertidos para o Model.
+     *
      * @return dados do formulário convertidos para o Model
      */
     private DadosDevolucao lerDados() {
         return new DadosDevolucao(
-                selecionada.locacao().getId(),
-                campoFilial.getValue() == null ? null : campoFilial.getValue().getId(),
-                lerDataHora(campoData, campoHora, "retorno"),
-                lerInteiro(campoKm, "quilometragem de retorno"),
-                campoCondicoes.getText(),
-                campoDano.isSelected(),
-                campoDano.isSelected() && campoResponsavel.isSelected(),
-                lerOpcional(campoValorDano, "valor do dano"),
-                campoTanqueCheio.isSelected(),
-                lerOpcional(campoValorCombustivel, "valor do combustível"),
-                campoAcidente.getText());
+                this.selecionada.locacao().getId(),
+                this.campoFilial.getValue() == null ? null : this.campoFilial.getValue().getId(),
+                this.lerDataHora(this.campoData, this.campoHora, "retorno"),
+                this.lerInteiro(this.campoKm, "quilometragem de retorno"),
+                this.campoCondicoes.getText(),
+                this.campoDano.isSelected(),
+                this.campoDano.isSelected() && this.campoResponsavel.isSelected(),
+                this.lerOpcional(this.campoValorDano, "valor do dano"),
+                this.campoTanqueCheio.isSelected(),
+                this.lerOpcional(this.campoValorCombustivel, "valor do combustível"),
+                this.campoAcidente.getText());
     }
 
     /**
+     * Lê o valor monetário do campo quando ele está habilitado e preenchido.
+     *
      * @param campo campo monetário que pode estar desabilitado ou vazio
      * @param nome  nome do campo, usado na mensagem de erro
      * @return valor digitado, ou nulo se o campo estiver vazio ou desabilitado
@@ -218,7 +248,7 @@ public class DevolucaoController extends ControladorTela implements Observador {
         if (campo.isDisabled() || campo.getText() == null || campo.getText().isBlank()) {
             return null;
         }
-        return lerValor(campo, nome);
+        return this.lerValor(campo, nome);
     }
 
     /**
@@ -227,16 +257,18 @@ public class DevolucaoController extends ControladorTela implements Observador {
      * @param resumo resultado do cálculo
      */
     private void exibir(ResumoDevolucao resumo) {
-        tabelaItens.setItems(FXCollections.observableArrayList(resumo.itens()));
-        rotuloTotal.setText("Total: " + moeda(resumo.total()));
+        this.tabelaItens.setItems(FXCollections.observableArrayList(resumo.itens()));
+        this.rotuloTotal.setText("Total: " + moeda(resumo.total()));
     }
 
     /**
+     * Verifica se há locação selecionada; caso contrário avisa o usuário.
+     *
      * @return {@code true} se há locação selecionada; caso contrário avisa o usuário
      */
     private boolean exigirSelecao() {
-        if (selecionada == null) {
-            avisar("Selecione uma locação em andamento na lista.");
+        if (this.selecionada == null) {
+            this.avisar("Selecione uma locação em andamento na lista.");
             return false;
         }
         return true;

@@ -17,7 +17,7 @@ public class ProgramaFidelidadeDAOMySQL extends DAOMySQL implements ProgramaFide
 
     @Override
     public Long inserir(ProgramaFidelidade programaFidelidade) {
-        Long id = inserirRetornandoId("INSERT INTO programa_fidelidade (nome, locacoes_qualificacao, pontos_por_real, ativo) VALUES (?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO programa_fidelidade (nome, locacoes_qualificacao, pontos_por_real, ativo) VALUES (?, ?, ?, ?)",
                 programaFidelidade.getNome(),
                 programaFidelidade.getLocacoesQualificacao(),
                 programaFidelidade.getPontosPorReal(),
@@ -28,7 +28,7 @@ public class ProgramaFidelidadeDAOMySQL extends DAOMySQL implements ProgramaFide
 
     @Override
     public void atualizar(ProgramaFidelidade programaFidelidade) {
-        executar("UPDATE programa_fidelidade SET nome = ?, locacoes_qualificacao = ?, pontos_por_real = ?, ativo = ? WHERE id = ?",
+        this.executar("UPDATE programa_fidelidade SET nome = ?, locacoes_qualificacao = ?, pontos_por_real = ?, ativo = ? WHERE id = ?",
                 programaFidelidade.getNome(),
                 programaFidelidade.getLocacoesQualificacao(),
                 programaFidelidade.getPontosPorReal(),
@@ -38,17 +38,17 @@ public class ProgramaFidelidadeDAOMySQL extends DAOMySQL implements ProgramaFide
 
     @Override
     public Optional<ProgramaFidelidade> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<ProgramaFidelidade> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM programa_fidelidade WHERE id = ?", id);
+        this.executar("DELETE FROM programa_fidelidade WHERE id = ?", id);
     }
 
     /**

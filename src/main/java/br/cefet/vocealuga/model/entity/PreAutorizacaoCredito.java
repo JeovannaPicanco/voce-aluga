@@ -28,13 +28,17 @@ public class PreAutorizacaoCredito {
     private String codigoReferencia;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -42,13 +46,17 @@ public class PreAutorizacaoCredito {
     }
 
     /**
+     * Obtém o valor de {@link #contratoId}.
+     *
      * @return contrato garantido
      */
     public Long getContratoId() {
-        return contratoId;
+        return this.contratoId;
     }
 
     /**
+     * Define o valor de {@link #contratoId}.
+     *
      * @param contratoId contrato garantido
      */
     public void setContratoId(Long contratoId) {
@@ -56,13 +64,17 @@ public class PreAutorizacaoCredito {
     }
 
     /**
+     * Obtém o valor de {@link #cartaoCreditoId}.
+     *
      * @return cartão utilizado na autorização
      */
     public Long getCartaoCreditoId() {
-        return cartaoCreditoId;
+        return this.cartaoCreditoId;
     }
 
     /**
+     * Define o valor de {@link #cartaoCreditoId}.
+     *
      * @param cartaoCreditoId cartão utilizado na autorização
      */
     public void setCartaoCreditoId(Long cartaoCreditoId) {
@@ -70,13 +82,17 @@ public class PreAutorizacaoCredito {
     }
 
     /**
+     * Obtém o valor de {@link #valor}.
+     *
      * @return valor reservado
      */
     public BigDecimal getValor() {
-        return valor;
+        return this.valor;
     }
 
     /**
+     * Define o valor de {@link #valor}.
+     *
      * @param valor valor reservado
      */
     public void setValor(BigDecimal valor) {
@@ -84,13 +100,17 @@ public class PreAutorizacaoCredito {
     }
 
     /**
+     * Obtém o valor de {@link #status}.
+     *
      * @return resultado da operação
      */
     public StatusPreAutorizacao getStatus() {
-        return status;
+        return this.status;
     }
 
     /**
+     * Define o valor de {@link #status}.
+     *
      * @param status resultado da operação
      */
     public void setStatus(StatusPreAutorizacao status) {
@@ -98,13 +118,17 @@ public class PreAutorizacaoCredito {
     }
 
     /**
+     * Obtém o valor de {@link #solicitadaEm}.
+     *
      * @return momento do pedido
      */
     public LocalDateTime getSolicitadaEm() {
-        return solicitadaEm;
+        return this.solicitadaEm;
     }
 
     /**
+     * Define o valor de {@link #solicitadaEm}.
+     *
      * @param solicitadaEm momento do pedido
      */
     public void setSolicitadaEm(LocalDateTime solicitadaEm) {
@@ -112,13 +136,17 @@ public class PreAutorizacaoCredito {
     }
 
     /**
+     * Obtém o valor de {@link #codigoReferencia}.
+     *
      * @return identificação no provedor
      */
     public String getCodigoReferencia() {
-        return codigoReferencia;
+        return this.codigoReferencia;
     }
 
     /**
+     * Define o valor de {@link #codigoReferencia}.
+     *
      * @param codigoReferencia identificação no provedor
      */
     public void setCodigoReferencia(String codigoReferencia) {
@@ -133,16 +161,16 @@ public class PreAutorizacaoCredito {
         if (!(o instanceof PreAutorizacaoCredito outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return "PreAutorizacaoCredito #" + id;
+        return "PreAutorizacaoCredito #" + this.id;
     }
 }

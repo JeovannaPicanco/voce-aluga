@@ -41,15 +41,14 @@ import java.util.stream.Collectors;
 /**
  * Entrega do carro ao cliente na filial.
  * <p>
- * Implementa o diagrama de atividades 05 (Entrega do Carro) e os requisitos RF18,
- * RF31, RF43 e RF44, aplicando as regras RN16, RN17, RN25, RN26 e RN27 e os
- * requisitos não funcionais RNF09, RNF10 e RNF11. A entrega parte de uma reserva
+ * A entrega parte de uma reserva
  * alocada ou de uma locação programada (imediata ou com carro de concorrente).
  */
 public class EntregaModel extends ModeloBase {
 
     /** Formato de data usado nas mensagens. */
     private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    /** Situações em que o carro não pode ser entregue. */
     private static final Set<StatusCarro> CARRO_INDISPONIVEL = Set.of(
             StatusCarro.LOCADO, StatusCarro.EM_MANUTENCAO, StatusCarro.EM_TRANSFERENCIA, StatusCarro.VENDIDO);
 
@@ -57,10 +56,12 @@ public class EntregaModel extends ModeloBase {
     private final CalculoTarifaModel calculoTarifa;
 
     /**
+     * Cria o Model com a fábrica de DAOs, o relógio, a sessão e os cálculos de tarifa informados.
+     *
      * @param daos          fábrica de DAOs
      * @param relogio       relógio de referência
      * @param sessao        sessão do usuário autenticado
-     * @param calculoTarifa cálculos de tarifa
+     * @param calculoTarifa {@link #calculoTarifa}
      */
     public EntregaModel(DAOFactory daos, Clock relogio, Sessao sessao, CalculoTarifaModel calculoTarifa) {
         super(daos, relogio, sessao);
@@ -75,19 +76,19 @@ public class EntregaModel extends ModeloBase {
      * @return entregas pendentes, por horário de retirada
      */
     public List<EntregaPendente> listarEntregasPendentes() {
-        Long filialId = sessao.getFilialId();
+        Long filialId = this.sessao.getFilialId();
         List<EntregaPendente> pendentes = new ArrayList<>();
-        for (Locacao locacao : daos.getLocacaoDAO().listarPorStatus(StatusLocacao.PROGRAMADA)) {
+        for (Locacao locacao : this.daos.getLocacaoDAO().listarPorStatus(StatusLocacao.PROGRAMADA)) {
             if (filialId == null || filialId.equals(locacao.getFilialRetiradaId())) {
-                pendentes.add(descrever(locacao));
+                pendentes.add(this.descrever(locacao));
             }
         }
-        LocalDateTime fimDeHoje = hoje().plusDays(1).atStartOfDay();
-        for (Reserva reserva : daos.getReservaDAO().listarPorStatus(StatusReserva.ALOCADA)) {
+        LocalDateTime fimDeHoje = this.hoje().plusDays(1).atStartOfDay();
+        for (Reserva reserva : this.daos.getReservaDAO().listarPorStatus(StatusReserva.ALOCADA)) {
             if ((filialId == null || filialId.equals(reserva.getFilialRetiradaId()))
                     && reserva.getRetiradaPrevista().isBefore(fimDeHoje)
-                    && daos.getLocacaoDAO().buscarPorReserva(reserva.getId()).isEmpty()) {
-                pendentes.add(descrever(reserva));
+                    && this.daos.getLocacaoDAO().buscarPorReserva(reserva.getId()).isEmpty()) {
+                pendentes.add(this.descrever(reserva));
             }
         }
         pendentes.sort((a, b) -> a.retiradaPrevista().compareTo(b.retiradaPrevista()));
@@ -95,22 +96,28 @@ public class EntregaModel extends ModeloBase {
     }
 
     /**
+     * Lista clientes cadastrados, candidatos a motorista adicional.
+     *
      * @return clientes cadastrados, candidatos a motorista adicional
      */
     public List<Cliente> listarClientes() {
-        return daos.getClienteDAO().listarTodos();
+        return this.daos.getClienteDAO().listarTodos();
     }
 
     /**
+     * Busca o cliente.
+     *
      * @param clienteId cliente
      * @return o cliente
      */
     public Cliente buscarCliente(Long clienteId) {
-        return daos.getClienteDAO().buscarPorId(clienteId)
+        return this.daos.getClienteDAO().buscarPorId(clienteId)
                 .orElseThrow(() -> new RegraNegocioException("Cliente não encontrado."));
     }
 
     /**
+     * Lista cartões dos motoristas autorizados, candidatos a cartão garantidor.
+     *
      * @param clienteIds motoristas autorizados
      * @return cartões dos motoristas autorizados, candidatos a cartão garantidor
      */
@@ -118,20 +125,20 @@ public class EntregaModel extends ModeloBase {
         List<CartaoCredito> cartoes = new ArrayList<>();
         for (Long clienteId : new LinkedHashSet<>(clienteIds)) {
             if (clienteId != null) {
-                cartoes.addAll(daos.getCartaoCreditoDAO().listarPorCliente(clienteId));
+                cartoes.addAll(this.daos.getCartaoCreditoDAO().listarPorCliente(clienteId));
             }
         }
         return cartoes;
     }
 
     /**
-     * Prepara a locação a ser entregue (início do diagrama 05).
+     * Prepara a locação a ser entregue.
      * <p>
      * A partir de uma reserva alocada, cria a locação programada com o carro da
      * alocação ativa, as filiais e o período da reserva; sem carro alocado, a
      * entrega é recusada. Se a locação ainda não tem contrato (reserva ou carro de
      * concorrente), cria o contrato pendente com o cliente da reserva como motorista
-     * principal, o cartão informado e o valor estimado (RN25).
+     * principal, o cartão informado e o valor estimado.
      *
      * @param reservaId  reserva alocada, quando a entrega parte de uma reserva
      * @param locacaoId  locação programada, quando já existe
@@ -139,37 +146,37 @@ public class EntregaModel extends ModeloBase {
      * @return locação programada, com contrato
      */
     public Locacao prepararEntrega(Long reservaId, Long locacaoId, Long cartaoId) {
-        Locacao locacao = locacaoId != null ? buscarLocacaoProgramada(locacaoId) : localizarLocacaoDaReserva(reservaId);
-        Carro carro = verificarCarroAlocado(locacao);
+        Locacao locacao = locacaoId != null ? this.buscarLocacaoProgramada(locacaoId) : this.localizarLocacaoDaReserva(reservaId);
+        Carro carro = this.verificarCarroAlocado(locacao);
         Optional<Contrato> contratoExistente = locacao.getId() == null
-                ? Optional.empty() : daos.getContratoDAO().buscarPorLocacao(locacao.getId());
+                ? Optional.empty() : this.daos.getContratoDAO().buscarPorLocacao(locacao.getId());
         if (locacao.getId() != null && contratoExistente.isPresent()) {
             return locacao;
         }
         Contrato contrato = new Contrato();
-        contrato.setClientePrincipalId(clienteDaReserva(locacao));
-        contrato.setCartaoGarantiaId(daos.getCartaoCreditoDAO()
+        contrato.setClientePrincipalId(this.clienteDaReserva(locacao));
+        contrato.setCartaoGarantiaId(this.daos.getCartaoCreditoDAO()
                 .buscarPorId(exigir(cartaoId, "o cartão garantidor"))
                 .orElseThrow(() -> new RegraNegocioException("Cartão garantidor não encontrado."))
                 .getId());
-        contrato.setValorEstimado(calculoTarifa.estimarValorLocacao(calculoTarifa.obterGrupoTarifado(locacao),
+        contrato.setValorEstimado(this.calculoTarifa.estimarValorLocacao(this.calculoTarifa.obterGrupoTarifado(locacao),
                 locacao.getRetiradaPrevista(), locacao.getDevolucaoPrevista()));
         contrato.setStatus(StatusContrato.PENDENTE);
-        emTransacao(() -> {
+        this.emTransacao(() -> {
             if (locacao.getId() == null) {
-                daos.getLocacaoDAO().inserir(locacao);
+                this.daos.getLocacaoDAO().inserir(locacao);
             }
             contrato.setLocacaoId(locacao.getId());
-            daos.getContratoDAO().inserir(contrato);
-            auditar("PREPARACAO_ENTREGA", "locacao", locacao.getId(),
+            this.daos.getContratoDAO().inserir(contrato);
+            this.auditar("PREPARACAO_ENTREGA", "locacao", locacao.getId(),
                     "Carro " + carro.getId() + (locacao.getReservaId() != null ? ", reserva " + locacao.getReservaId() : ""));
         });
-        notificarObservadores();
+        this.notificarObservadores();
         return locacao;
     }
 
     /**
-     * Verifica os motoristas autorizados da locação (RF31, RN17, RNF09, RNF10).
+     * Verifica os motoristas autorizados da locação.
      * <p>
      * Para cada motorista confere habilitação válida, idade superior ao mínimo,
      * tempo mínimo de habilitação e apólice de seguro válida que cubra o país da
@@ -183,25 +190,25 @@ public class EntregaModel extends ModeloBase {
     public List<String> verificarMotoristas(Collection<Long> motoristaIds, LocalDate data, String paisFilial) {
         List<String> pendencias = new ArrayList<>();
         for (Long motoristaId : new LinkedHashSet<>(motoristaIds)) {
-            pendencias.addAll(verificarRequisitosMotorista(buscarCliente(motoristaId), data, paisFilial));
+            pendencias.addAll(this.verificarRequisitosMotorista(this.buscarCliente(motoristaId), data, paisFilial));
         }
         return pendencias;
     }
 
     /**
-     * Executa a entrega do carro na ordem do diagrama 05.
+     * Executa a entrega do carro na ordem abaixo.
      * <ol>
      *   <li>Prepara a locação e verifica o carro alocado.</li>
      *   <li>Confere se o motorista responsável consta como autorizado e se todos os
-     *       motoristas autorizados atendem às exigências (RF31, RN17, RNF09, RNF10).</li>
-     *   <li>Recusa se o responsável já tem outro carro alugado (RN16).</li>
+     *       motoristas autorizados atendem às exigências.</li>
+     *   <li>Recusa se o responsável já tem outro carro alugado.</li>
      *   <li>Exige cartão garantidor de um motorista autorizado e solicita a
-     *       pré-autorização do valor estimado (RN25, RF43); se negada, a tentativa é
+     *       pré-autorização do valor estimado; se negada, a tentativa é
      *       registrada e o agente pode informar outro cartão.</li>
-     *   <li>Confere a aptidão do motorista responsável (RN26).</li>
-     *   <li>Confere a vistoria pré-entrega (RF44, RN27, RNF11).</li>
+     *   <li>Confere a aptidão do motorista responsável.</li>
+     *   <li>Confere a vistoria pré-entrega.</li>
      *   <li>Registra assinaturas, vistoria e libera o carro: locação em andamento,
-     *       quilometragem de saída, carro locado e reserva atendida (RF18).</li>
+     *       quilometragem de saída, carro locado e reserva atendida.</li>
      * </ol>
      * Se a entrega for bloqueada depois da pré-autorização, o crédito reservado é
      * liberado na operadora.
@@ -212,11 +219,11 @@ public class EntregaModel extends ModeloBase {
     public Locacao realizarEntrega(DadosEntrega dados) {
         exigir(dados, "os dados da entrega");
         Long cartaoId = exigir(dados.cartaoGarantidorId(), "o cartão garantidor");
-        Locacao locacao = prepararEntrega(dados.reservaId(), dados.locacaoId(), cartaoId);
-        Carro carro = verificarCarroAlocado(locacao);
-        Contrato contrato = daos.getContratoDAO().buscarPorLocacao(locacao.getId())
+        Locacao locacao = this.prepararEntrega(dados.reservaId(), dados.locacaoId(), cartaoId);
+        Carro carro = this.verificarCarroAlocado(locacao);
+        Contrato contrato = this.daos.getContratoDAO().buscarPorLocacao(locacao.getId())
                 .orElseThrow(() -> new RegraNegocioException("Contrato da locação não encontrado."));
-        Filial filial = daos.getFilialDAO().buscarPorId(locacao.getFilialRetiradaId())
+        Filial filial = this.daos.getFilialDAO().buscarPorId(locacao.getFilialRetiradaId())
                 .orElseThrow(() -> new RegraNegocioException("Filial de retirada não encontrada."));
 
         Set<Long> autorizados = new LinkedHashSet<>();
@@ -228,58 +235,58 @@ public class EntregaModel extends ModeloBase {
         if (!autorizados.contains(responsavelId)) {
             throw new RegraNegocioException("Entrega bloqueada: o motorista responsável não está autorizado na locação.");
         }
-        List<String> pendencias = verificarMotoristas(autorizados, hoje(), filial.getPais());
+        List<String> pendencias = this.verificarMotoristas(autorizados, this.hoje(), filial.getPais());
         if (!pendencias.isEmpty()) {
             throw new RegraNegocioException("Entrega bloqueada: motoristas não atendem às exigências.\n- "
                     + String.join("\n- ", pendencias));
         }
-        boolean outroCarro = daos.getLocacaoDAO().listarPorCliente(responsavelId).stream()
+        boolean outroCarro = this.daos.getLocacaoDAO().listarPorCliente(responsavelId).stream()
                 .anyMatch(l -> l.getStatus() == StatusLocacao.EM_ANDAMENTO && !Objects.equals(l.getId(), locacao.getId()));
         if (outroCarro) {
             throw new RegraNegocioException("Entrega bloqueada: o motorista responsável já possui outro carro alugado (RN16).");
         }
 
-        CartaoCredito cartao = daos.getCartaoCreditoDAO().buscarPorId(cartaoId)
+        CartaoCredito cartao = this.daos.getCartaoCreditoDAO().buscarPorId(cartaoId)
                 .orElseThrow(() -> new RegraNegocioException("Cartão garantidor não encontrado."));
         if (!autorizados.contains(cartao.getClienteId())) {
             throw new RegraNegocioException("Cartão garantidor rejeitado: o cartão não pertence a um dos motoristas autorizados. Entrega bloqueada.");
         }
-        PreAutorizacaoCredito preAutorizacao = solicitarPreAutorizacao(contrato, cartao);
+        PreAutorizacaoCredito preAutorizacao = this.solicitarPreAutorizacao(contrato, cartao);
 
         if (!dados.motoristaApto()) {
-            liberarCredito(preAutorizacao, null);
+            this.liberarCredito(preAutorizacao, null);
             throw new RegraNegocioException("Entrega bloqueada por incapacidade do motorista responsável (RN26).");
         }
         ChecklistVistoria checklist = exigir(dados.vistoria(), "a vistoria pré-entrega");
         VistoriaCarro vistoria = new VistoriaCarro();
         vistoria.setLocacaoId(locacao.getId());
         vistoria.setCarroId(carro.getId());
-        vistoria.setFuncionarioId(sessao.getUsuarioId());
+        vistoria.setFuncionarioId(this.sessao.getUsuarioId());
         vistoria.setTipo(TipoVistoria.PRE_ENTREGA);
-        vistoria.setRealizadaEm(agora());
+        vistoria.setRealizadaEm(this.agora());
         vistoria.setCondicoes(checklist.descrever()
                 + (dados.observacoes() == null || dados.observacoes().isBlank() ? "" : " Observações: " + dados.observacoes().trim()));
         vistoria.setAprovada(checklist.aprovada());
         if (!checklist.aprovada()) {
-            liberarCredito(preAutorizacao, vistoria);
+            this.liberarCredito(preAutorizacao, vistoria);
             throw new RegraNegocioException("Entrega bloqueada até preparação, reparo ou regularização do carro (RN27). Itens pendentes: "
                     + String.join(", ", checklist.itensPendentes()) + ".");
         }
 
         try {
-            emTransacao(() -> liberarCarro(locacao, carro, contrato, cartao, autorizados, preAutorizacao, vistoria));
+            this.emTransacao(() -> this.liberarCarro(locacao, carro, contrato, cartao, autorizados, preAutorizacao, vistoria));
         } catch (RuntimeException e) {
-            daos.getOperadoraCartaoDAO().cancelarPreAutorizacao(preAutorizacao.getCodigoReferencia());
+            this.daos.getOperadoraCartaoDAO().cancelarPreAutorizacao(preAutorizacao.getCodigoReferencia());
             throw e;
         }
-        notificarObservadores();
+        this.notificarObservadores();
         return locacao;
     }
 
     /**
      * Grava a liberação do carro: pré-autorização, contrato assinado, assinaturas
      * dos motoristas, vistoria aprovada, locação em andamento, carro locado e
-     * reserva atendida (RF18, RF31, RF43, RF44).
+     * reserva atendida.
      *
      * @param locacao        locação entregue
      * @param carro          carro entregue
@@ -291,15 +298,15 @@ public class EntregaModel extends ModeloBase {
      */
     private void liberarCarro(Locacao locacao, Carro carro, Contrato contrato, CartaoCredito cartao, Set<Long> autorizados,
                               PreAutorizacaoCredito preAutorizacao, VistoriaCarro vistoria) {
-        LocalDateTime momento = agora();
-        daos.getPreAutorizacaoCreditoDAO().inserir(preAutorizacao);
+        LocalDateTime momento = this.agora();
+        this.daos.getPreAutorizacaoCreditoDAO().inserir(preAutorizacao);
 
         contrato.setCartaoGarantiaId(cartao.getId());
         contrato.setAssinadoEm(momento);
         contrato.setStatus(StatusContrato.ASSINADO);
-        daos.getContratoDAO().atualizar(contrato);
+        this.daos.getContratoDAO().atualizar(contrato);
 
-        Set<Long> jaAssinados = daos.getAssinaturaAutorizacaoLocacaoDAO().listarPorLocacao(locacao.getId()).stream()
+        Set<Long> jaAssinados = this.daos.getAssinaturaAutorizacaoLocacaoDAO().listarPorLocacao(locacao.getId()).stream()
                 .map(AssinaturaAutorizacaoLocacao::getClienteId)
                 .collect(Collectors.toSet());
         for (Long motoristaId : autorizados) {
@@ -311,32 +318,32 @@ public class EntregaModel extends ModeloBase {
             assinatura.setClienteId(motoristaId);
             assinatura.setAssinadoEm(momento);
             assinatura.setTipo(motoristaId.equals(contrato.getClientePrincipalId()) ? TipoAssinatura.PRINCIPAL : TipoAssinatura.ADICIONAL);
-            daos.getAssinaturaAutorizacaoLocacaoDAO().inserir(assinatura);
+            this.daos.getAssinaturaAutorizacaoLocacaoDAO().inserir(assinatura);
         }
 
-        daos.getVistoriaCarroDAO().inserir(vistoria);
+        this.daos.getVistoriaCarroDAO().inserir(vistoria);
 
         locacao.setStatus(StatusLocacao.EM_ANDAMENTO);
         locacao.setRetiradaReal(momento);
         locacao.setKmSaida(carro.getQuilometragemAtual());
-        daos.getLocacaoDAO().atualizar(locacao);
+        this.daos.getLocacaoDAO().atualizar(locacao);
 
         carro.setStatus(StatusCarro.LOCADO);
         carro.setFilialPresencaId(null);
-        daos.getCarroDAO().atualizar(carro);
+        this.daos.getCarroDAO().atualizar(carro);
 
         if (locacao.getReservaId() != null) {
-            Reserva reserva = buscarReserva(locacao.getReservaId());
+            Reserva reserva = this.buscarReserva(locacao.getReservaId());
             reserva.setStatus(StatusReserva.ATENDIDA);
-            daos.getReservaDAO().atualizar(reserva);
+            this.daos.getReservaDAO().atualizar(reserva);
         }
-        auditar("ENTREGA_CARRO", "locacao", locacao.getId(),
+        this.auditar("ENTREGA_CARRO", "locacao", locacao.getId(),
                 "Carro " + carro.getId() + ", km de saída " + carro.getQuilometragemAtual()
                         + ", pré-autorização " + preAutorizacao.getCodigoReferencia());
     }
 
     /**
-     * Solicita à operadora a reserva do valor estimado no cartão garantidor (RN25).
+     * Solicita à operadora a reserva do valor estimado no cartão garantidor.
      * Se negada, registra a tentativa e recusa a entrega para que o agente informe
      * outro cartão.
      *
@@ -346,24 +353,24 @@ public class EntregaModel extends ModeloBase {
      */
     private PreAutorizacaoCredito solicitarPreAutorizacao(Contrato contrato, CartaoCredito cartao) {
         BigDecimal valor = contrato.getValorEstimado();
-        RespostaOperadora resposta = daos.getOperadoraCartaoDAO().solicitarPreAutorizacao(cartao, valor);
+        RespostaOperadora resposta = this.daos.getOperadoraCartaoDAO().solicitarPreAutorizacao(cartao, valor);
         PreAutorizacaoCredito preAutorizacao = new PreAutorizacaoCredito();
         preAutorizacao.setContratoId(contrato.getId());
         preAutorizacao.setCartaoCreditoId(cartao.getId());
         preAutorizacao.setValor(valor);
-        preAutorizacao.setSolicitadaEm(agora());
+        preAutorizacao.setSolicitadaEm(this.agora());
         if (resposta.aprovada()) {
             preAutorizacao.setStatus(StatusPreAutorizacao.AUTORIZADA);
             preAutorizacao.setCodigoReferencia(resposta.codigoReferencia());
             return preAutorizacao;
         }
         preAutorizacao.setStatus(StatusPreAutorizacao.NEGADA);
-        emTransacao(() -> {
-            daos.getPreAutorizacaoCreditoDAO().inserir(preAutorizacao);
-            auditar("PRE_AUTORIZACAO_NEGADA", "pre_autorizacao_credito", preAutorizacao.getId(),
+        this.emTransacao(() -> {
+            this.daos.getPreAutorizacaoCreditoDAO().inserir(preAutorizacao);
+            this.auditar("PRE_AUTORIZACAO_NEGADA", "pre_autorizacao_credito", preAutorizacao.getId(),
                     "Contrato " + contrato.getId() + ", cartão " + cartao.getId());
         });
-        notificarObservadores();
+        this.notificarObservadores();
         throw new RegraNegocioException("Pré-autorização de crédito negada pela operadora ("
                 + resposta.mensagem() + "). Informe outro cartão garantidor de um motorista autorizado.");
     }
@@ -376,21 +383,21 @@ public class EntregaModel extends ModeloBase {
      * @param vistoria       vistoria reprovada a registrar, ou nulo
      */
     private void liberarCredito(PreAutorizacaoCredito preAutorizacao, VistoriaCarro vistoria) {
-        daos.getOperadoraCartaoDAO().cancelarPreAutorizacao(preAutorizacao.getCodigoReferencia());
+        this.daos.getOperadoraCartaoDAO().cancelarPreAutorizacao(preAutorizacao.getCodigoReferencia());
         preAutorizacao.setStatus(StatusPreAutorizacao.CANCELADA);
-        emTransacao(() -> {
-            daos.getPreAutorizacaoCreditoDAO().inserir(preAutorizacao);
+        this.emTransacao(() -> {
+            this.daos.getPreAutorizacaoCreditoDAO().inserir(preAutorizacao);
             if (vistoria != null) {
-                daos.getVistoriaCarroDAO().inserir(vistoria);
+                this.daos.getVistoriaCarroDAO().inserir(vistoria);
             }
-            auditar("ENTREGA_BLOQUEADA", "contrato", preAutorizacao.getContratoId(),
+            this.auditar("ENTREGA_BLOQUEADA", "contrato", preAutorizacao.getContratoId(),
                     vistoria != null ? "Vistoria pré-entrega reprovada" : "Motorista responsável inapto");
         });
-        notificarObservadores();
+        this.notificarObservadores();
     }
 
     /**
-     * Verifica os requisitos de um motorista autorizado (RN17, RNF09, RNF10).
+     * Verifica os requisitos de um motorista autorizado.
      *
      * @param motorista  motorista
      * @param data       data da retirada
@@ -398,11 +405,11 @@ public class EntregaModel extends ModeloBase {
      * @return pendências do motorista
      */
     private List<String> verificarRequisitosMotorista(Cliente motorista, LocalDate data, String paisFilial) {
-        int idadeMinima = parametros.inteiro(Parametros.IDADE_MINIMA_MOTORISTA);
-        int anosHabilitacao = parametros.inteiro(Parametros.TEMPO_MINIMO_HABILITACAO_ANOS);
+        int idadeMinima = this.parametros.inteiro(Parametros.IDADE_MINIMA_MOTORISTA);
+        int anosHabilitacao = this.parametros.inteiro(Parametros.TEMPO_MINIMO_HABILITACAO_ANOS);
         List<String> pendencias = new ArrayList<>();
         String nome = motorista.getNome();
-        List<Habilitacao> validas = daos.getHabilitacaoDAO().listarPorCliente(motorista.getId()).stream()
+        List<Habilitacao> validas = this.daos.getHabilitacaoDAO().listarPorCliente(motorista.getId()).stream()
                 .filter(h -> !h.getDataValidade().isBefore(data))
                 .toList();
         if (validas.isEmpty()) {
@@ -414,7 +421,7 @@ public class EntregaModel extends ModeloBase {
         if (idade <= idadeMinima) {
             pendencias.add(nome + ": tem " + idade + " anos; a idade deve ser superior a " + idadeMinima + " (RN17).");
         }
-        boolean segurado = daos.getSeguroMotoristaDAO().listarPorCliente(motorista.getId()).stream()
+        boolean segurado = this.daos.getSeguroMotoristaDAO().listarPorCliente(motorista.getId()).stream()
                 .anyMatch(s -> !s.getDataValidade().isBefore(data) && cobrePais(s, paisFilial));
         if (!segurado) {
             pendencias.add(nome + ": sem apólice de seguro válida que cubra " + paisFilial + " (RNF10).");
@@ -423,6 +430,8 @@ public class EntregaModel extends ModeloBase {
     }
 
     /**
+     * Verifica se o país consta entre os países cobertos pela apólice.
+     *
      * @param seguro apólice
      * @param pais   país a verificar
      * @return {@code true} se o país consta entre os países cobertos pela apólice
@@ -434,11 +443,13 @@ public class EntregaModel extends ModeloBase {
     }
 
     /**
+     * Busca locação programada.
+     *
      * @param locacaoId locação
      * @return locação programada
      */
     private Locacao buscarLocacaoProgramada(Long locacaoId) {
-        Locacao locacao = daos.getLocacaoDAO().buscarPorId(locacaoId)
+        Locacao locacao = this.daos.getLocacaoDAO().buscarPorId(locacaoId)
                 .orElseThrow(() -> new RegraNegocioException("Locação não encontrada."));
         if (locacao.getStatus() != StatusLocacao.PROGRAMADA) {
             throw new RegraNegocioException("A locação #" + locacaoId + " não está aguardando entrega (situação: "
@@ -455,19 +466,19 @@ public class EntregaModel extends ModeloBase {
      * @return locação da reserva
      */
     private Locacao localizarLocacaoDaReserva(Long reservaId) {
-        Reserva reserva = buscarReserva(exigir(reservaId, "a reserva ou a locação a entregar"));
+        Reserva reserva = this.buscarReserva(exigir(reservaId, "a reserva ou a locação a entregar"));
         if (reserva.getStatus() != StatusReserva.ALOCADA) {
             throw new RegraNegocioException("A reserva #" + reservaId + " não está alocada (situação: " + reserva.getStatus() + ").");
         }
-        if (reserva.getRetiradaPrevista().toLocalDate().isAfter(hoje())) {
+        if (reserva.getRetiradaPrevista().toLocalDate().isAfter(this.hoje())) {
             throw new RegraNegocioException("A retirada da reserva #" + reservaId + " está prevista para "
                     + reserva.getRetiradaPrevista().format(FORMATO_DATA) + ".");
         }
-        Optional<Locacao> existente = daos.getLocacaoDAO().buscarPorReserva(reservaId);
+        Optional<Locacao> existente = this.daos.getLocacaoDAO().buscarPorReserva(reservaId);
         if (existente.isPresent()) {
-            return buscarLocacaoProgramada(existente.get().getId());
+            return this.buscarLocacaoProgramada(existente.get().getId());
         }
-        AlocacaoReserva alocacao = daos.getAlocacaoReservaDAO().buscarAtivaPorReserva(reservaId)
+        AlocacaoReserva alocacao = this.daos.getAlocacaoReservaDAO().buscarAtivaPorReserva(reservaId)
                 .orElseThrow(() -> new RegraNegocioException("Ausência de carro alocado para a reserva #" + reservaId + "."));
         Locacao locacao = new Locacao();
         locacao.setReservaId(reserva.getId());
@@ -490,7 +501,7 @@ public class EntregaModel extends ModeloBase {
         if (locacao.getCarroId() == null) {
             throw new RegraNegocioException("Ausência de carro alocado.");
         }
-        Carro carro = daos.getCarroDAO().buscarPorId(locacao.getCarroId())
+        Carro carro = this.daos.getCarroDAO().buscarPorId(locacao.getCarroId())
                 .orElseThrow(() -> new RegraNegocioException("Ausência de carro alocado."));
         if (CARRO_INDISPONIVEL.contains(carro.getStatus())) {
             throw new RegraNegocioException("O carro alocado " + carro + " não pode ser entregue (situação: "
@@ -500,6 +511,8 @@ public class EntregaModel extends ModeloBase {
     }
 
     /**
+     * Obtém cliente da reserva de origem, que será o motorista principal.
+     *
      * @param locacao locação sem contrato
      * @return cliente da reserva de origem, que será o motorista principal
      */
@@ -507,38 +520,44 @@ public class EntregaModel extends ModeloBase {
         if (locacao.getReservaId() == null) {
             throw new RegraNegocioException("A locação não tem contrato nem reserva: não é possível identificar o cliente.");
         }
-        return buscarReserva(locacao.getReservaId()).getClienteId();
+        return this.buscarReserva(locacao.getReservaId()).getClienteId();
     }
 
     /**
+     * Busca a reserva.
+     *
      * @param reservaId reserva
      * @return a reserva
      */
     private Reserva buscarReserva(Long reservaId) {
-        return daos.getReservaDAO().buscarPorId(reservaId)
+        return this.daos.getReservaDAO().buscarPorId(reservaId)
                 .orElseThrow(() -> new RegraNegocioException("Reserva não encontrada."));
     }
 
     /**
+     * Obtém linha da lista de entregas pendentes.
+     *
      * @param locacao locação programada
      * @return linha da lista de entregas pendentes
      */
     private EntregaPendente descrever(Locacao locacao) {
-        Optional<Contrato> contrato = daos.getContratoDAO().buscarPorLocacao(locacao.getId());
+        Optional<Contrato> contrato = this.daos.getContratoDAO().buscarPorLocacao(locacao.getId());
         Long clienteId = contrato.map(Contrato::getClientePrincipalId)
-                .orElseGet(() -> locacao.getReservaId() == null ? null : buscarReserva(locacao.getReservaId()).getClienteId());
-        BigDecimal valor = contrato.map(Contrato::getValorEstimado).orElseGet(() -> estimar(locacao));
-        return new EntregaPendente(locacao.getReservaId(), locacao.getId(), clienteId, nomeCliente(clienteId),
-                locacao.getCarroId(), descreverCarro(locacao.getCarroId()), locacao.getRetiradaPrevista(),
+                .orElseGet(() -> locacao.getReservaId() == null ? null : this.buscarReserva(locacao.getReservaId()).getClienteId());
+        BigDecimal valor = contrato.map(Contrato::getValorEstimado).orElseGet(() -> this.estimar(locacao));
+        return new EntregaPendente(locacao.getReservaId(), locacao.getId(), clienteId, this.nomeCliente(clienteId),
+                locacao.getCarroId(), this.descreverCarro(locacao.getCarroId()), locacao.getRetiradaPrevista(),
                 locacao.getDevolucaoPrevista(), valor);
     }
 
     /**
+     * Obtém linha da lista de entregas pendentes.
+     *
      * @param reserva reserva alocada ainda sem locação
      * @return linha da lista de entregas pendentes
      */
     private EntregaPendente descrever(Reserva reserva) {
-        Long carroId = daos.getAlocacaoReservaDAO().buscarAtivaPorReserva(reserva.getId())
+        Long carroId = this.daos.getAlocacaoReservaDAO().buscarAtivaPorReserva(reserva.getId())
                 .map(AlocacaoReserva::getCarroId).orElse(null);
         BigDecimal valor = null;
         if (carroId != null) {
@@ -547,37 +566,43 @@ public class EntregaModel extends ModeloBase {
             simulada.setCarroId(carroId);
             simulada.setRetiradaPrevista(reserva.getRetiradaPrevista());
             simulada.setDevolucaoPrevista(reserva.getDevolucaoPrevista());
-            valor = estimar(simulada);
+            valor = this.estimar(simulada);
         }
-        return new EntregaPendente(reserva.getId(), null, reserva.getClienteId(), nomeCliente(reserva.getClienteId()),
-                carroId, carroId == null ? "Ausência de carro alocado" : descreverCarro(carroId),
+        return new EntregaPendente(reserva.getId(), null, reserva.getClienteId(), this.nomeCliente(reserva.getClienteId()),
+                carroId, carroId == null ? "Ausência de carro alocado" : this.descreverCarro(carroId),
                 reserva.getRetiradaPrevista(), reserva.getDevolucaoPrevista(), valor);
     }
 
     /**
+     * Obtém valor estimado pelo grupo tarifado.
+     *
      * @param locacao locação, gravada ou não, com carro e período
      * @return valor estimado pelo grupo tarifado
      */
     private BigDecimal estimar(Locacao locacao) {
-        return calculoTarifa.estimarValorLocacao(calculoTarifa.obterGrupoTarifado(locacao),
+        return this.calculoTarifa.estimarValorLocacao(this.calculoTarifa.obterGrupoTarifado(locacao),
                 locacao.getRetiradaPrevista(), locacao.getDevolucaoPrevista());
     }
 
     /**
+     * Obtém nome do cliente, ou texto vazio.
+     *
      * @param clienteId cliente, ou nulo
      * @return nome do cliente, ou texto vazio
      */
     private String nomeCliente(Long clienteId) {
-        return clienteId == null ? "" : daos.getClienteDAO().buscarPorId(clienteId).map(Cliente::getNome).orElse("");
+        return clienteId == null ? "" : this.daos.getClienteDAO().buscarPorId(clienteId).map(Cliente::getNome).orElse("");
     }
 
     /**
+     * Obtém placa e modelo do carro.
+     *
      * @param carroId carro
      * @return placa e modelo do carro
      */
     private String descreverCarro(Long carroId) {
-        return daos.getCarroDAO().buscarPorId(carroId)
-                .map(carro -> carro + daos.getModeloCarroDAO().buscarPorId(carro.getModeloCarroId())
+        return this.daos.getCarroDAO().buscarPorId(carroId)
+                .map(carro -> carro + this.daos.getModeloCarroDAO().buscarPorId(carro.getModeloCarroId())
                         .map(modelo -> " - " + modelo.getNome()).orElse(""))
                 .orElse("Carro #" + carroId);
     }

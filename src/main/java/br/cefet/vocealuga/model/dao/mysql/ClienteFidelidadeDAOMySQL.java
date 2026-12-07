@@ -18,7 +18,7 @@ public class ClienteFidelidadeDAOMySQL extends DAOMySQL implements ClienteFideli
 
     @Override
     public Long inserir(ClienteFidelidade clienteFidelidade) {
-        Long id = inserirRetornandoId("INSERT INTO cliente_fidelidade (cliente_id, programa_fidelidade_id, qualificado_em, status) VALUES (?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO cliente_fidelidade (cliente_id, programa_fidelidade_id, qualificado_em, status) VALUES (?, ?, ?, ?)",
                 clienteFidelidade.getClienteId(),
                 clienteFidelidade.getProgramaFidelidadeId(),
                 clienteFidelidade.getQualificadoEm(),
@@ -29,7 +29,7 @@ public class ClienteFidelidadeDAOMySQL extends DAOMySQL implements ClienteFideli
 
     @Override
     public void atualizar(ClienteFidelidade clienteFidelidade) {
-        executar("UPDATE cliente_fidelidade SET cliente_id = ?, programa_fidelidade_id = ?, qualificado_em = ?, status = ? WHERE id = ?",
+        this.executar("UPDATE cliente_fidelidade SET cliente_id = ?, programa_fidelidade_id = ?, qualificado_em = ?, status = ? WHERE id = ?",
                 clienteFidelidade.getClienteId(),
                 clienteFidelidade.getProgramaFidelidadeId(),
                 clienteFidelidade.getQualificadoEm(),
@@ -39,27 +39,27 @@ public class ClienteFidelidadeDAOMySQL extends DAOMySQL implements ClienteFideli
 
     @Override
     public Optional<ClienteFidelidade> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<ClienteFidelidade> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM cliente_fidelidade WHERE id = ?", id);
+        this.executar("DELETE FROM cliente_fidelidade WHERE id = ?", id);
     }
 
     @Override
     public Optional<ClienteFidelidade> buscarAtivaPorCliente(Long clienteId) {
-        return consultarUm(SELECT + " WHERE cliente_id = ? AND status = 'ATIVO'", this::mapear, clienteId);
+        return this.consultarUm(SELECT + " WHERE cliente_id = ? AND status = 'ATIVO'", this::mapear, clienteId);
     }
 
     @Override
     public Optional<ClienteFidelidade> buscarPorClienteEPrograma(Long clienteId, Long programaFidelidadeId) {
-        return consultarUm(SELECT + " WHERE cliente_id = ? AND programa_fidelidade_id = ?", this::mapear, clienteId, programaFidelidadeId);
+        return this.consultarUm(SELECT + " WHERE cliente_id = ? AND programa_fidelidade_id = ?", this::mapear, clienteId, programaFidelidadeId);
     }
 
     /**

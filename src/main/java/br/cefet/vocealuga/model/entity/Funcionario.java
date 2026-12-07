@@ -26,13 +26,17 @@ public class Funcionario {
     private String senhaHash;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -40,13 +44,17 @@ public class Funcionario {
     }
 
     /**
+     * Obtém o valor de {@link #filialId}.
+     *
      * @return filial de trabalho
      */
     public Long getFilialId() {
-        return filialId;
+        return this.filialId;
     }
 
     /**
+     * Define o valor de {@link #filialId}.
+     *
      * @param filialId filial de trabalho
      */
     public void setFilialId(Long filialId) {
@@ -54,13 +62,17 @@ public class Funcionario {
     }
 
     /**
+     * Obtém o valor de {@link #nome}.
+     *
      * @return nome do funcionário
      */
     public String getNome() {
-        return nome;
+        return this.nome;
     }
 
     /**
+     * Define o valor de {@link #nome}.
+     *
      * @param nome nome do funcionário
      */
     public void setNome(String nome) {
@@ -68,13 +80,17 @@ public class Funcionario {
     }
 
     /**
+     * Obtém o valor de {@link #papel}.
+     *
      * @return função na operação
      */
     public PapelFuncionario getPapel() {
-        return papel;
+        return this.papel;
     }
 
     /**
+     * Define o valor de {@link #papel}.
+     *
      * @param papel função na operação
      */
     public void setPapel(PapelFuncionario papel) {
@@ -82,13 +98,17 @@ public class Funcionario {
     }
 
     /**
+     * Obtém o valor de {@link #ativo}.
+     *
      * @return situação cadastral
      */
     public Boolean getAtivo() {
-        return ativo;
+        return this.ativo;
     }
 
     /**
+     * Define o valor de {@link #ativo}.
+     *
      * @param ativo situação cadastral
      */
     public void setAtivo(Boolean ativo) {
@@ -96,13 +116,17 @@ public class Funcionario {
     }
 
     /**
+     * Obtém o valor de {@link #login}.
+     *
      * @return login de acesso ao sistema
      */
     public String getLogin() {
-        return login;
+        return this.login;
     }
 
     /**
+     * Define o valor de {@link #login}.
+     *
      * @param login login de acesso ao sistema
      */
     public void setLogin(String login) {
@@ -110,13 +134,17 @@ public class Funcionario {
     }
 
     /**
+     * Obtém o valor de {@link #senhaHash}.
+     *
      * @return hash da senha com salt
      */
     public String getSenhaHash() {
-        return senhaHash;
+        return this.senhaHash;
     }
 
     /**
+     * Define o valor de {@link #senhaHash}.
+     *
      * @param senhaHash hash da senha com salt
      */
     public void setSenhaHash(String senhaHash) {
@@ -131,16 +159,16 @@ public class Funcionario {
         if (!(o instanceof Funcionario outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return nome;
+        return this.nome;
     }
 }

@@ -51,100 +51,164 @@ public class Modelos {
      * @param relogio relógio de referência
      */
     public Modelos(DAOFactory daos, Clock relogio) {
-        autenticacao = new AutenticacaoModel(daos, relogio, sessao);
-        calculoTarifa = new CalculoTarifaModel(daos, relogio, sessao);
-        cliente = new ClienteModel(daos, relogio, sessao);
-        reserva = new ReservaModel(daos, relogio, sessao);
-        alocacao = new AlocacaoModel(daos, relogio, sessao);
-        locacao = new LocacaoModel(daos, relogio, sessao, calculoTarifa);
-        entrega = new EntregaModel(daos, relogio, sessao, calculoTarifa);
-        naoComparecimento = new NaoComparecimentoModel(daos, relogio, sessao, calculoTarifa);
-        devolucao = new DevolucaoModel(daos, relogio, sessao, calculoTarifa);
-        atrasoExtensao = new AtrasoExtensaoModel(daos, relogio, sessao);
-        manutencao = new ManutencaoModel(daos, relogio, sessao);
-        frota = new FrotaModel(daos, relogio, sessao);
-        fidelidade = new FidelidadeModel(daos, relogio, sessao, calculoTarifa);
-        pagamento = new PagamentoModel(daos, relogio, sessao, fidelidade);
-        cadastros = new CadastrosModel(daos, relogio, sessao);
+        this.autenticacao = new AutenticacaoModel(daos, relogio, this.sessao);
+        this.calculoTarifa = new CalculoTarifaModel(daos, relogio, this.sessao);
+        this.cliente = new ClienteModel(daos, relogio, this.sessao);
+        this.reserva = new ReservaModel(daos, relogio, this.sessao);
+        this.alocacao = new AlocacaoModel(daos, relogio, this.sessao);
+        this.locacao = new LocacaoModel(daos, relogio, this.sessao, this.calculoTarifa);
+        this.entrega = new EntregaModel(daos, relogio, this.sessao, this.calculoTarifa);
+        this.naoComparecimento = new NaoComparecimentoModel(daos, relogio, this.sessao, this.calculoTarifa);
+        this.devolucao = new DevolucaoModel(daos, relogio, this.sessao, this.calculoTarifa);
+        this.atrasoExtensao = new AtrasoExtensaoModel(daos, relogio, this.sessao);
+        this.manutencao = new ManutencaoModel(daos, relogio, this.sessao);
+        this.frota = new FrotaModel(daos, relogio, this.sessao);
+        this.fidelidade = new FidelidadeModel(daos, relogio, this.sessao, this.calculoTarifa);
+        this.pagamento = new PagamentoModel(daos, relogio, this.sessao, this.fidelidade);
+        this.cadastros = new CadastrosModel(daos, relogio, this.sessao);
     }
 
-    /** @return sessão do usuário autenticado */
+    /**
+     * Obtém o valor de {@link #sessao}.
+     *
+     * @return sessão do usuário autenticado
+     */
     public Sessao getSessao() {
-        return sessao;
+        return this.sessao;
     }
 
-    /** @return controle de acesso */
+    /**
+     * Obtém o valor de {@link #autenticacao}.
+     *
+     * @return controle de acesso
+     */
     public AutenticacaoModel getAutenticacao() {
-        return autenticacao;
+        return this.autenticacao;
     }
 
-    /** @return cálculos de tarifa */
+    /**
+     * Obtém o valor de {@link #calculoTarifa}.
+     *
+     * @return cálculos de tarifa
+     */
     public CalculoTarifaModel getCalculoTarifa() {
-        return calculoTarifa;
+        return this.calculoTarifa;
     }
 
-    /** @return clientes, histórico e lista negra */
+    /**
+     * Obtém o valor de {@link #cliente}.
+     *
+     * @return clientes, histórico e lista negra
+     */
     public ClienteModel getCliente() {
-        return cliente;
+        return this.cliente;
     }
 
-    /** @return reservas */
+    /**
+     * Obtém o valor de {@link #reserva}.
+     *
+     * @return reservas
+     */
     public ReservaModel getReserva() {
-        return reserva;
+        return this.reserva;
     }
 
-    /** @return alocação de carros para reservas */
+    /**
+     * Obtém o valor de {@link #alocacao}.
+     *
+     * @return alocação de carros para reservas
+     */
     public AlocacaoModel getAlocacao() {
-        return alocacao;
+        return this.alocacao;
     }
 
-    /** @return locações imediatas */
+    /**
+     * Obtém o valor de {@link #locacao}.
+     *
+     * @return locações imediatas
+     */
     public LocacaoModel getLocacao() {
-        return locacao;
+        return this.locacao;
     }
 
-    /** @return entrega do carro ao cliente */
+    /**
+     * Obtém o valor de {@link #entrega}.
+     *
+     * @return entrega do carro ao cliente
+     */
     public EntregaModel getEntrega() {
-        return entrega;
+        return this.entrega;
     }
 
-    /** @return não comparecimento na retirada */
+    /**
+     * Obtém o valor de {@link #naoComparecimento}.
+     *
+     * @return não comparecimento na retirada
+     */
     public NaoComparecimentoModel getNaoComparecimento() {
-        return naoComparecimento;
+        return this.naoComparecimento;
     }
 
-    /** @return devolução do carro */
+    /**
+     * Obtém o valor de {@link #devolucao}.
+     *
+     * @return devolução do carro
+     */
     public DevolucaoModel getDevolucao() {
-        return devolucao;
+        return this.devolucao;
     }
 
-    /** @return atrasos e extensões de locação */
+    /**
+     * Obtém o valor de {@link #atrasoExtensao}.
+     *
+     * @return atrasos e extensões de locação
+     */
     public AtrasoExtensaoModel getAtrasoExtensao() {
-        return atrasoExtensao;
+        return this.atrasoExtensao;
     }
 
-    /** @return manutenção da frota */
+    /**
+     * Obtém o valor de {@link #manutencao}.
+     *
+     * @return manutenção da frota
+     */
     public ManutencaoModel getManutencao() {
-        return manutencao;
+        return this.manutencao;
     }
 
-    /** @return movimentação e controle da frota */
+    /**
+     * Obtém o valor de {@link #frota}.
+     *
+     * @return movimentação e controle da frota
+     */
     public FrotaModel getFrota() {
-        return frota;
+        return this.frota;
     }
 
-    /** @return programa de fidelidade */
+    /**
+     * Obtém o valor de {@link #fidelidade}.
+     *
+     * @return programa de fidelidade
+     */
     public FidelidadeModel getFidelidade() {
-        return fidelidade;
+        return this.fidelidade;
     }
 
-    /** @return pagamentos e notas fiscais */
+    /**
+     * Obtém o valor de {@link #pagamento}.
+     *
+     * @return pagamentos e notas fiscais
+     */
     public PagamentoModel getPagamento() {
-        return pagamento;
+        return this.pagamento;
     }
 
-    /** @return cadastros de apoio */
+    /**
+     * Obtém o valor de {@link #cadastros}.
+     *
+     * @return cadastros de apoio
+     */
     public CadastrosModel getCadastros() {
-        return cadastros;
+        return this.cadastros;
     }
 }

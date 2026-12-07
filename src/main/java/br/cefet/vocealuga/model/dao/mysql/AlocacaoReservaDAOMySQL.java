@@ -20,7 +20,7 @@ public class AlocacaoReservaDAOMySQL extends DAOMySQL implements AlocacaoReserva
 
     @Override
     public Long inserir(AlocacaoReserva alocacaoReserva) {
-        Long id = inserirRetornandoId("INSERT INTO alocacao_reserva (reserva_id, carro_id, funcionario_id, tipo, status, alocada_em) VALUES (?, ?, ?, ?, ?, ?)",
+        Long id = this.inserirRetornandoId("INSERT INTO alocacao_reserva (reserva_id, carro_id, funcionario_id, tipo, status, alocada_em) VALUES (?, ?, ?, ?, ?, ?)",
                 alocacaoReserva.getReservaId(),
                 alocacaoReserva.getCarroId(),
                 alocacaoReserva.getFuncionarioId(),
@@ -33,7 +33,7 @@ public class AlocacaoReservaDAOMySQL extends DAOMySQL implements AlocacaoReserva
 
     @Override
     public void atualizar(AlocacaoReserva alocacaoReserva) {
-        executar("UPDATE alocacao_reserva SET reserva_id = ?, carro_id = ?, funcionario_id = ?, tipo = ?, status = ?, alocada_em = ? WHERE id = ?",
+        this.executar("UPDATE alocacao_reserva SET reserva_id = ?, carro_id = ?, funcionario_id = ?, tipo = ?, status = ?, alocada_em = ? WHERE id = ?",
                 alocacaoReserva.getReservaId(),
                 alocacaoReserva.getCarroId(),
                 alocacaoReserva.getFuncionarioId(),
@@ -45,34 +45,34 @@ public class AlocacaoReservaDAOMySQL extends DAOMySQL implements AlocacaoReserva
 
     @Override
     public Optional<AlocacaoReserva> buscarPorId(Long id) {
-        return consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
+        return this.consultarUm(SELECT + " WHERE id = ?", this::mapear, id);
     }
 
     @Override
     public List<AlocacaoReserva> listarTodos() {
-        return consultar(SELECT + " ORDER BY id", this::mapear);
+        return this.consultar(SELECT + " ORDER BY id", this::mapear);
     }
 
     @Override
     public void excluir(Long id) {
-        executar("DELETE FROM alocacao_reserva WHERE id = ?", id);
+        this.executar("DELETE FROM alocacao_reserva WHERE id = ?", id);
     }
 
     @Override
     public Optional<AlocacaoReserva> buscarAtivaPorReserva(Long reservaId) {
-        return consultarUm(SELECT + " WHERE reserva_id = ? AND status = 'ATIVA' ORDER BY alocada_em DESC", this::mapear, reservaId);
+        return this.consultarUm(SELECT + " WHERE reserva_id = ? AND status = 'ATIVA' ORDER BY alocada_em DESC", this::mapear, reservaId);
     }
 
     @Override
     public boolean existeReservaAlocadaAoCarroComRetiradaAte(Long carroId, LocalDateTime limite) {
-        return consultarNumero("SELECT COUNT(*) FROM alocacao_reserva a JOIN reserva r ON r.id = a.reserva_id"
+        return this.consultarNumero("SELECT COUNT(*) FROM alocacao_reserva a JOIN reserva r ON r.id = a.reserva_id"
                 + " WHERE a.carro_id = ? AND a.status = 'ATIVA' AND r.status IN ('CONFIRMADA', 'ALOCADA')"
                 + " AND r.retirada_prevista < ?", carroId, limite) > 0;
     }
 
     @Override
     public boolean existeOutraAtivaDoCarro(Long carroId, Long reservaIgnoradaId) {
-        return consultarNumero("SELECT COUNT(*) FROM alocacao_reserva a JOIN reserva r ON r.id = a.reserva_id"
+        return this.consultarNumero("SELECT COUNT(*) FROM alocacao_reserva a JOIN reserva r ON r.id = a.reserva_id"
                 + " WHERE a.carro_id = ? AND a.status = 'ATIVA' AND r.status = 'ALOCADA' AND a.reserva_id <> ?",
                 carroId, reservaIgnoradaId) > 0;
     }

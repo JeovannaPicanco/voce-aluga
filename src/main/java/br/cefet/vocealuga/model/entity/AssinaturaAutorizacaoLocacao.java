@@ -23,13 +23,17 @@ public class AssinaturaAutorizacaoLocacao {
     private TipoAssinatura tipo;
 
     /**
+     * Obtém o valor de {@link #id}.
+     *
      * @return identificador da linha
      */
     public Long getId() {
-        return id;
+        return this.id;
     }
 
     /**
+     * Define o valor de {@link #id}.
+     *
      * @param id identificador da linha
      */
     public void setId(Long id) {
@@ -37,13 +41,17 @@ public class AssinaturaAutorizacaoLocacao {
     }
 
     /**
+     * Obtém o valor de {@link #locacaoId}.
+     *
      * @return locação autorizada
      */
     public Long getLocacaoId() {
-        return locacaoId;
+        return this.locacaoId;
     }
 
     /**
+     * Define o valor de {@link #locacaoId}.
+     *
      * @param locacaoId locação autorizada
      */
     public void setLocacaoId(Long locacaoId) {
@@ -51,13 +59,17 @@ public class AssinaturaAutorizacaoLocacao {
     }
 
     /**
+     * Obtém o valor de {@link #clienteId}.
+     *
      * @return motorista autorizado
      */
     public Long getClienteId() {
-        return clienteId;
+        return this.clienteId;
     }
 
     /**
+     * Define o valor de {@link #clienteId}.
+     *
      * @param clienteId motorista autorizado
      */
     public void setClienteId(Long clienteId) {
@@ -65,13 +77,17 @@ public class AssinaturaAutorizacaoLocacao {
     }
 
     /**
+     * Obtém o valor de {@link #assinadoEm}.
+     *
      * @return data da assinatura
      */
     public LocalDateTime getAssinadoEm() {
-        return assinadoEm;
+        return this.assinadoEm;
     }
 
     /**
+     * Define o valor de {@link #assinadoEm}.
+     *
      * @param assinadoEm data da assinatura
      */
     public void setAssinadoEm(LocalDateTime assinadoEm) {
@@ -79,13 +95,17 @@ public class AssinaturaAutorizacaoLocacao {
     }
 
     /**
+     * Obtém o valor de {@link #tipo}.
+     *
      * @return papel do motorista
      */
     public TipoAssinatura getTipo() {
-        return tipo;
+        return this.tipo;
     }
 
     /**
+     * Define o valor de {@link #tipo}.
+     *
      * @param tipo papel do motorista
      */
     public void setTipo(TipoAssinatura tipo) {
@@ -100,16 +120,16 @@ public class AssinaturaAutorizacaoLocacao {
         if (!(o instanceof AssinaturaAutorizacaoLocacao outro)) {
             return false;
         }
-        return Objects.equals(id, outro.id);
+        return Objects.equals(this.id, outro.id);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id);
+        return Objects.hash(this.id);
     }
 
     @Override
     public String toString() {
-        return "AssinaturaAutorizacaoLocacao #" + id;
+        return "AssinaturaAutorizacaoLocacao #" + this.id;
     }
 }

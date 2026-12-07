@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dados de exemplo — Você Aluga</title>
+<style>
+body{margin:0;font-family:"Source Sans Pro",Arial,sans-serif;font-size:14px;color:#1f2d3d;background:#ecf0f5;display:flex;min-height:100vh}
+nav{width:250px;flex-shrink:0;background:#222d32;color:#b8c7ce;position:sticky;top:0;height:100vh;overflow-y:auto}
+nav h1{font-size:17px;color:#fff;margin:0;padding:16px;background:#367fa9}
+nav a.voltar{display:block;padding:10px 16px;color:#fff;text-decoration:none;border-bottom:1px solid #1a2226}
+nav input{margin:10px 16px;width:calc(100% - 32px);box-sizing:border-box;padding:6px;border:0;border-radius:3px}
+nav ul{list-style:none;margin:0;padding:0}
+nav li a{display:flex;justify-content:space-between;padding:6px 16px;color:#b8c7ce;text-decoration:none}
+nav li a:hover{background:#1e282c;color:#fff}
+nav li span{background:#3c8dbc;color:#fff;border-radius:8px;padding:0 7px;font-size:12px}
+main{flex:1;min-width:0;padding:20px}
+.aviso{background:#fff;border-left:4px solid #3c8dbc;padding:10px 14px;margin-bottom:16px}
+section{background:#fff;border-top:3px solid #3c8dbc;border-radius:3px;margin-bottom:20px;padding:10px 14px;box-shadow:0 1px 1px rgba(0,0,0,.1)}
+h2{font-size:18px;margin:4px 0 10px} h2 small{font-size:13px;color:#777;font-weight:normal}
+.rolagem{overflow-x:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{border:1px solid #ddd;padding:4px 8px;text-align:left}
+th{background:#f4f4f4;position:sticky;top:0}
+tr:nth-child(even) td{background:#fafafa}
+.nulo{color:#999;font-style:italic}
+</style></head><body>
+<nav><h1>Você Aluga — dados</h1><a class="voltar" href="index.html">← Voltar à documentação</a>
+<input id="filtro" placeholder="Filtrar tabelas..." oninput="filtrar(this.value)"><ul id="menu"><li><a href="#alocacao_reserva">alocacao_reserva<span>2</span></a></li><li><a href="#assinatura_autorizacao_locacao">assinatura_autorizacao_locacao<span>6</span></a></li><li><a href="#atendimento_solicitacao_carro">atendimento_solicitacao_carro<span>0</span></a></li><li><a href="#auditoria">auditoria<span>0</span></a></li><li><a href="#carro">carro<span>28</span></a></li><li><a href="#cartao_credito">cartao_credito<span>13</span></a></li><li><a href="#cliente">cliente<span>12</span></a></li><li><a href="#cliente_fidelidade">cliente_fidelidade<span>1</span></a></li><li><a href="#compra_carro">compra_carro<span>28</span></a></li><li><a href="#contrato">contrato<span>6</span></a></li><li><a href="#estacao_servico">estacao_servico<span>2</span></a></li><li><a href="#estacao_servico_filial">estacao_servico_filial<span>3</span></a></li><li><a href="#filial">filial<span>3</span></a></li><li><a href="#filial_grupo_cota">filial_grupo_cota<span>15</span></a></li><li><a href="#funcionario">funcionario<span>9</span></a></li><li><a href="#grupo_carro">grupo_carro<span>5</span></a></li><li><a href="#habilitacao">habilitacao<span>12</span></a></li><li><a href="#lista_negra">lista_negra<span>1</span></a></li><li><a href="#locacao">locacao<span>6</span></a></li><li><a href="#locacao_carro_concorrente">locacao_carro_concorrente<span>0</span></a></li><li><a href="#locadora_externa">locadora_externa<span>2</span></a></li><li><a href="#manutencao">manutencao<span>28</span></a></li><li><a href="#modelo_carro">modelo_carro<span>11</span></a></li><li><a href="#movimento_pontos">movimento_pontos<span>4</span></a></li><li><a href="#nota_fiscal">nota_fiscal<span>4</span></a></li><li><a href="#nota_fiscal_item">nota_fiscal_item<span>8</span></a></li><li><a href="#ocorrencia_cliente">ocorrencia_cliente<span>2</span></a></li><li><a href="#pagamento">pagamento<span>4</span></a></li><li><a href="#parametro_sistema">parametro_sistema<span>18</span></a></li><li><a href="#pre_autorizacao_credito">pre_autorizacao_credito<span>6</span></a></li><li><a href="#programa_fidelidade">programa_fidelidade<span>1</span></a></li><li><a href="#reserva">reserva<span>8</span></a></li><li><a href="#seguro_motorista">seguro_motorista<span>12</span></a></li><li><a href="#solicitacao_carro">solicitacao_carro<span>0</span></a></li><li><a href="#solicitacao_extensao_locacao">solicitacao_extensao_locacao<span>0</span></a></li><li><a href="#transferencia_carro">transferencia_carro<span>28</span></a></li><li><a href="#venda_carro">venda_carro<span>0</span></a></li><li><a href="#vistoria_carro">vistoria_carro<span>10</span></a></li></ul></nav>
+<main><div class="aviso">Registros carregados pelo arquivo <code>database/seed.sql</code> (dados de exemplo), conforme gerados em 07/12/2026.
+As datas dos dados de exemplo são calculadas a partir do dia em que o banco é criado. Hashes de senha foram ocultados.</div>
+<section id="alocacao_reserva"><h2>alocacao_reserva <small>2 registro(s) · <a href="tables/alocacao_reserva.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>reserva_id</th><th>carro_id</th><th>funcionario_id</th><th>tipo</th><th>status</th><th>alocada_em</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>12</td><td class="nulo">NULL</td><td>NORMAL</td><td>ATIVA</td><td>2026-12-06 22:00:00</td></tr>
+<tr><td>2</td><td>2</td><td>3</td><td class="nulo">NULL</td><td>NORMAL</td><td>ATIVA</td><td>2026-12-06 22:00:00</td></tr>
+</tbody></table></div></section><section id="assinatura_autorizacao_locacao"><h2>assinatura_autorizacao_locacao <small>6 registro(s) · <a href="tables/assinatura_autorizacao_locacao.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>locacao_id</th><th>cliente_id</th><th>assinado_em</th><th>tipo</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>1</td><td>2026-02-10 09:00:00</td><td>PRINCIPAL</td></tr>
+<tr><td>2</td><td>2</td><td>1</td><td>2026-05-21 09:00:00</td><td>PRINCIPAL</td></tr>
+<tr><td>3</td><td>3</td><td>1</td><td>2026-08-09 09:00:00</td><td>PRINCIPAL</td></tr>
+<tr><td>4</td><td>4</td><td>1</td><td>2026-10-28 09:00:00</td><td>PRINCIPAL</td></tr>
+<tr><td>5</td><td>5</td><td>7</td><td>2026-12-05 10:10:00</td><td>PRINCIPAL</td></tr>
+<tr><td>6</td><td>6</td><td>8</td><td>2026-11-30 09:15:00</td><td>PRINCIPAL</td></tr>
+</tbody></table></div></section><section id="atendimento_solicitacao_carro"><h2>atendimento_solicitacao_carro <small>0 registro(s) · <a href="tables/atendimento_solicitacao_carro.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th></th></tr></thead><tbody>
+<tr><td colspan="1" class="nulo">Sem registros nos dados de exemplo.</td></tr></tbody></table></div></section><section id="auditoria"><h2>auditoria <small>0 registro(s) · <a href="tables/auditoria.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th></th></tr></thead><tbody>
+<tr><td colspan="1" class="nulo">Sem registros nos dados de exemplo.</td></tr></tbody></table></div></section><section id="carro"><h2>carro <small>28 registro(s) · <a href="tables/carro.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>modelo_carro_id</th><th>placa</th><th>chassi</th><th>origem</th><th>filial_proprietaria_id</th><th>filial_presenca_id</th><th>quilometragem_atual</th><th>status</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>RIO1A01</td><td>9BW0001XYZ007919</td><td>PROPRIO</td><td>1</td><td>1</td><td>8000</td><td>DISPONIVEL</td></tr>
+<tr><td>2</td><td>2</td><td>RIO1A02</td><td>9BW0002XYZ015838</td><td>PROPRIO</td><td>1</td><td>1</td><td>15000</td><td>DISPONIVEL</td></tr>
+<tr><td>3</td><td>1</td><td>RIO1A03</td><td>9BW0003XYZ023757</td><td>PROPRIO</td><td>1</td><td>1</td><td>3000</td><td>RESERVADO</td></tr>
+<tr><td>4</td><td>3</td><td>RIO1B01</td><td>9BW0004XYZ031676</td><td>PROPRIO</td><td>1</td><td>1</td><td>12000</td><td>DISPONIVEL</td></tr>
+<tr><td>5</td><td>4</td><td>RIO1B02</td><td>9BW0005XYZ039595</td><td>PROPRIO</td><td>1</td><td>1</td><td>9500</td><td>DISPONIVEL</td></tr>
+<tr><td>6</td><td>5</td><td>RIO1C01</td><td>9BW0006XYZ047514</td><td>PROPRIO</td><td>1</td><td>1</td><td>22000</td><td>DISPONIVEL</td></tr>
+<tr><td>7</td><td>6</td><td>RIO1C02</td><td>9BW0007XYZ055433</td><td>PROPRIO</td><td>1</td><td>1</td><td>41000</td><td>DISPONIVEL</td></tr>
+<tr><td>8</td><td>7</td><td>RIO1D01</td><td>9BW0008XYZ063352</td><td>PROPRIO</td><td>1</td><td>1</td><td>5000</td><td>DISPONIVEL</td></tr>
+<tr><td>9</td><td>8</td><td>RIO1D02</td><td>9BW0009XYZ071271</td><td>PROPRIO</td><td>1</td><td class="nulo">NULL</td><td>17500</td><td>LOCADO</td></tr>
+<tr><td>10</td><td>9</td><td>RIO1E01</td><td>9BW0010XYZ079190</td><td>PROPRIO</td><td>1</td><td>1</td><td>7000</td><td>DISPONIVEL</td></tr>
+<tr><td>11</td><td>3</td><td>RIO1B03</td><td>9BW0011XYZ087109</td><td>PROPRIO</td><td>1</td><td class="nulo">NULL</td><td>30000</td><td>LOCADO</td></tr>
+<tr><td>12</td><td>1</td><td>RIO1A04</td><td>9BW0012XYZ095028</td><td>PROPRIO</td><td>1</td><td>1</td><td>25000</td><td>RESERVADO</td></tr>
+<tr><td>13</td><td>1</td><td>BAR2A01</td><td>9BW0013XYZ102947</td><td>PROPRIO</td><td>2</td><td>2</td><td>11000</td><td>DISPONIVEL</td></tr>
+<tr><td>14</td><td>2</td><td>BAR2A02</td><td>9BW0014XYZ110866</td><td>PROPRIO</td><td>2</td><td>2</td><td>6000</td><td>DISPONIVEL</td></tr>
+<tr><td>15</td><td>3</td><td>BAR2B01</td><td>9BW0015XYZ118785</td><td>PROPRIO</td><td>2</td><td>2</td><td>14000</td><td>DISPONIVEL</td></tr>
+<tr><td>16</td><td>4</td><td>BAR2B02</td><td>9BW0016XYZ126704</td><td>PROPRIO</td><td>2</td><td>2</td><td>2000</td><td>DISPONIVEL</td></tr>
+<tr><td>17</td><td>5</td><td>BAR2C01</td><td>9BW0017XYZ134623</td><td>PROPRIO</td><td>2</td><td>2</td><td>16000</td><td>DISPONIVEL</td></tr>
+<tr><td>18</td><td>7</td><td>BAR2D01</td><td>9BW0018XYZ142542</td><td>PROPRIO</td><td>2</td><td>2</td><td>9000</td><td>DISPONIVEL</td></tr>
+<tr><td>19</td><td>8</td><td>BAR2D02</td><td>9BW0019XYZ150461</td><td>PROPRIO</td><td>2</td><td>2</td><td>27000</td><td>EM_MANUTENCAO</td></tr>
+<tr><td>20</td><td>10</td><td>BAR2E01</td><td>9BW0020XYZ158380</td><td>PROPRIO</td><td>2</td><td>2</td><td>4000</td><td>DISPONIVEL</td></tr>
+<tr><td>21</td><td>1</td><td>SAO3A01</td><td>9BW0021XYZ166299</td><td>PROPRIO</td><td>3</td><td>3</td><td>9000</td><td>DISPONIVEL</td></tr>
+<tr><td>22</td><td>3</td><td>SAO3B01</td><td>9BW0022XYZ174218</td><td>PROPRIO</td><td>3</td><td>3</td><td>13000</td><td>DISPONIVEL</td></tr>
+<tr><td>23</td><td>4</td><td>SAO3B02</td><td>9BW0023XYZ182137</td><td>PROPRIO</td><td>3</td><td>3</td><td>35000</td><td>DISPONIVEL</td></tr>
+<tr><td>24</td><td>6</td><td>SAO3C01</td><td>9BW0024XYZ190056</td><td>PROPRIO</td><td>3</td><td>3</td><td>12000</td><td>DISPONIVEL</td></tr>
+<tr><td>25</td><td>8</td><td>SAO3D01</td><td>9BW0025XYZ197975</td><td>PROPRIO</td><td>3</td><td>3</td><td>8000</td><td>DISPONIVEL</td></tr>
+<tr><td>26</td><td>9</td><td>SAO3E01</td><td>9BW0026XYZ205894</td><td>PROPRIO</td><td>3</td><td>3</td><td>10000</td><td>DISPONIVEL</td></tr>
+<tr><td>27</td><td>2</td><td>SAO3A02</td><td>9BW0027XYZ213813</td><td>PROPRIO</td><td>3</td><td>3</td><td>39000</td><td>DISPONIVEL</td></tr>
+<tr><td>28</td><td>5</td><td>SAO3C02</td><td>9BW0028XYZ221732</td><td>PROPRIO</td><td>3</td><td>3</td><td>5000</td><td>DISPONIVEL</td></tr>
+</tbody></table></div></section><section id="cartao_credito"><h2>cartao_credito <small>13 registro(s) · <a href="tables/cartao_credito.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>cliente_id</th><th>token_referencia</th><th>ultimos_quatro</th><th>bandeira</th><th>validade_mes</th><th>validade_ano</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>tok_visa_0001</td><td>1037</td><td>Mastercard</td><td>2</td><td>2028</td></tr>
+<tr><td>2</td><td>2</td><td>tok_visa_0002</td><td>1074</td><td>Visa</td><td>3</td><td>2028</td></tr>
+<tr><td>3</td><td>3</td><td>tok_visa_0003</td><td>1111</td><td>Mastercard</td><td>4</td><td>2028</td></tr>
+<tr><td>4</td><td>4</td><td>tok_visa_0004</td><td>1148</td><td>Visa</td><td>5</td><td>2028</td></tr>
+<tr><td>5</td><td>5</td><td>tok_visa_0005</td><td>1185</td><td>Mastercard</td><td>6</td><td>2028</td></tr>
+<tr><td>6</td><td>6</td><td>NEG_tok_0006</td><td>1222</td><td>Visa</td><td>7</td><td>2028</td></tr>
+<tr><td>7</td><td>7</td><td>tok_visa_0007</td><td>1259</td><td>Mastercard</td><td>8</td><td>2028</td></tr>
+<tr><td>8</td><td>8</td><td>tok_visa_0008</td><td>1296</td><td>Visa</td><td>9</td><td>2028</td></tr>
+<tr><td>9</td><td>9</td><td>tok_visa_0009</td><td>1333</td><td>Mastercard</td><td>10</td><td>2028</td></tr>
+<tr><td>10</td><td>10</td><td>tok_visa_0010</td><td>1370</td><td>Visa</td><td>11</td><td>2028</td></tr>
+<tr><td>11</td><td>11</td><td>tok_visa_0011</td><td>1407</td><td>Mastercard</td><td>12</td><td>2028</td></tr>
+<tr><td>12</td><td>12</td><td>tok_visa_0012</td><td>1444</td><td>Visa</td><td>1</td><td>2028</td></tr>
+<tr><td>13</td><td>1</td><td>tok_master_0013</td><td>5544</td><td>Mastercard</td><td>8</td><td>2029</td></tr>
+</tbody></table></div></section><section id="cliente"><h2>cliente <small>12 registro(s) · <a href="tables/cliente.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>nome</th><th>cpf</th><th>data_nascimento</th><th>email</th><th>telefone</th></tr></thead><tbody>
+<tr><td>1</td><td>Ana Paula Ferreira</td><td>10765432196</td><td>1985-04-12</td><td>ana.ferreira@email.com</td><td>(21) 99811-2001</td></tr>
+<tr><td>2</td><td>Bruno Carvalho Lima</td><td>11530864259</td><td>1990-09-03</td><td>bruno.lima@email.com</td><td>(21) 99811-2002</td></tr>
+<tr><td>3</td><td>Carla Mendes Rocha</td><td>12296296378</td><td>2003-02-20</td><td>carla.rocha@email.com</td><td>(21) 99811-2003</td></tr>
+<tr><td>4</td><td>Diego Santos Almeida</td><td>13061728457</td><td>1992-11-30</td><td>diego.almeida@email.com</td><td>(21) 99811-2004</td></tr>
+<tr><td>5</td><td>Eduardo Pereira Gomes</td><td>13827160529</td><td>1980-06-15</td><td>eduardo.gomes@email.com</td><td>(21) 99811-2005</td></tr>
+<tr><td>6</td><td>Fernanda Oliveira Costa</td><td>14592592620</td><td>1988-01-25</td><td>fernanda.costa@email.com</td><td>(21) 99811-2006</td></tr>
+<tr><td>7</td><td>Gabriel Ribeiro Martins</td><td>15358024727</td><td>1975-08-08</td><td>gabriel.martins@email.com</td><td>(21) 99811-2007</td></tr>
+<tr><td>8</td><td>Helena Barbosa Dias</td><td>16123456890</td><td>1995-12-01</td><td>helena.dias@email.com</td><td>(21) 99811-2008</td></tr>
+<tr><td>9</td><td>Igor Nascimento Teixeira</td><td>16888888967</td><td>1987-03-17</td><td>igor.teixeira@email.com</td><td>(21) 99811-2009</td></tr>
+<tr><td>10</td><td>Juliana Araújo Pinto</td><td>17654321031</td><td>1993-07-22</td><td>juliana.pinto@email.com</td><td>(21) 99811-2010</td></tr>
+<tr><td>11</td><td>Lucas Moreira Freitas</td><td>18419753114</td><td>1984-10-05</td><td>lucas.freitas@email.com</td><td>(11) 99811-2011</td></tr>
+<tr><td>12</td><td>Mariana Cardoso Vieira</td><td>19185185213</td><td>1991-05-28</td><td>mariana.vieira@email.com</td><td>(11) 99811-2012</td></tr>
+</tbody></table></div></section><section id="cliente_fidelidade"><h2>cliente_fidelidade <small>1 registro(s) · <a href="tables/cliente_fidelidade.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>cliente_id</th><th>programa_fidelidade_id</th><th>qualificado_em</th><th>status</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>1</td><td>2026-10-31 09:00:00</td><td>ATIVO</td></tr>
+</tbody></table></div></section><section id="compra_carro"><h2>compra_carro <small>28 registro(s) · <a href="tables/compra_carro.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>carro_id</th><th>transferencia_carro_id</th><th>comprado_em</th><th>valor</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>1</td><td>2026-07-07</td><td>62000.00</td></tr>
+<tr><td>2</td><td>2</td><td>2</td><td>2026-04-07</td><td>64000.00</td></tr>
+<tr><td>3</td><td>3</td><td>3</td><td>2026-10-07</td><td>63000.00</td></tr>
+<tr><td>4</td><td>4</td><td>4</td><td>2026-06-07</td><td>85000.00</td></tr>
+<tr><td>5</td><td>5</td><td>5</td><td>2026-08-07</td><td>88000.00</td></tr>
+<tr><td>6</td><td>6</td><td>6</td><td>2026-03-07</td><td>145000.00</td></tr>
+<tr><td>7</td><td>7</td><td>7</td><td>2025-10-07</td><td>150000.00</td></tr>
+<tr><td>8</td><td>8</td><td>8</td><td>2026-09-07</td><td>190000.00</td></tr>
+<tr><td>9</td><td>9</td><td>9</td><td>2026-05-07</td><td>155000.00</td></tr>
+<tr><td>10</td><td>10</td><td>10</td><td>2026-08-07</td><td>290000.00</td></tr>
+<tr><td>11</td><td>11</td><td>11</td><td>2026-02-07</td><td>84000.00</td></tr>
+<tr><td>12</td><td>12</td><td>12</td><td>2026-01-07</td><td>61000.00</td></tr>
+<tr><td>13</td><td>13</td><td>13</td><td>2026-06-07</td><td>62000.00</td></tr>
+<tr><td>14</td><td>14</td><td>14</td><td>2026-09-07</td><td>64000.00</td></tr>
+<tr><td>15</td><td>15</td><td>15</td><td>2026-05-07</td><td>85000.00</td></tr>
+<tr><td>16</td><td>16</td><td>16</td><td>2026-11-07</td><td>88000.00</td></tr>
+<tr><td>17</td><td>17</td><td>17</td><td>2026-06-07</td><td>146000.00</td></tr>
+<tr><td>18</td><td>18</td><td>18</td><td>2026-08-07</td><td>191000.00</td></tr>
+<tr><td>19</td><td>19</td><td>19</td><td>2026-03-07</td><td>154000.00</td></tr>
+<tr><td>20</td><td>20</td><td>20</td><td>2026-10-07</td><td>310000.00</td></tr>
+<tr><td>21</td><td>21</td><td>21</td><td>2026-07-07</td><td>62000.00</td></tr>
+<tr><td>22</td><td>22</td><td>22</td><td>2026-06-07</td><td>85000.00</td></tr>
+<tr><td>23</td><td>23</td><td>23</td><td>2026-01-07</td><td>87000.00</td></tr>
+<tr><td>24</td><td>24</td><td>24</td><td>2026-07-07</td><td>151000.00</td></tr>
+<tr><td>25</td><td>25</td><td>25</td><td>2026-09-07</td><td>156000.00</td></tr>
+<tr><td>26</td><td>26</td><td>26</td><td>2026-08-07</td><td>292000.00</td></tr>
+<tr><td>27</td><td>27</td><td>27</td><td>2025-09-07</td><td>60000.00</td></tr>
+<tr><td>28</td><td>28</td><td>28</td><td>2026-10-07</td><td>147000.00</td></tr>
+</tbody></table></div></section><section id="contrato"><h2>contrato <small>6 registro(s) · <a href="tables/contrato.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>locacao_id</th><th>cliente_principal_id</th><th>cartao_garantia_id</th><th>assinado_em</th><th>valor_estimado</th><th>status</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>1</td><td>1</td><td>2026-02-10 09:00:00</td><td>378.00</td><td>ASSINADO</td></tr>
+<tr><td>2</td><td>2</td><td>1</td><td>1</td><td>2026-05-21 09:00:00</td><td>472.50</td><td>ASSINADO</td></tr>
+<tr><td>3</td><td>3</td><td>1</td><td>1</td><td>2026-08-09 09:00:00</td><td>598.50</td><td>ASSINADO</td></tr>
+<tr><td>4</td><td>4</td><td>1</td><td>1</td><td>2026-10-28 09:00:00</td><td>819.00</td><td>ASSINADO</td></tr>
+<tr><td>5</td><td>5</td><td>7</td><td>7</td><td>2026-12-05 10:10:00</td><td>819.00</td><td>ASSINADO</td></tr>
+<tr><td>6</td><td>6</td><td>8</td><td>8</td><td>2026-11-30 09:15:00</td><td>472.50</td><td>ASSINADO</td></tr>
+</tbody></table></div></section><section id="estacao_servico"><h2>estacao_servico <small>2 registro(s) · <a href="tables/estacao_servico.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>nome</th><th>ativa</th></tr></thead><tbody>
+<tr><td>1</td><td>Auto Center Centro</td><td>1</td></tr>
+<tr><td>2</td><td>Oficina Paulista</td><td>1</td></tr>
+</tbody></table></div></section><section id="estacao_servico_filial"><h2>estacao_servico_filial <small>3 registro(s) · <a href="tables/estacao_servico_filial.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>estacao_servico_id</th><th>filial_id</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>2</td></tr>
+<tr><td>2</td><td>3</td></tr>
+</tbody></table></div></section><section id="filial"><h2>filial <small>3 registro(s) · <a href="tables/filial.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>nome</th><th>cidade</th><th>pais</th><th>ativa</th></tr></thead><tbody>
+<tr><td>1</td><td>Rio Centro</td><td>Rio de Janeiro</td><td>Brasil</td><td>1</td></tr>
+<tr><td>2</td><td>Rio Barra</td><td>Rio de Janeiro</td><td>Brasil</td><td>1</td></tr>
+<tr><td>3</td><td>São Paulo Paulista</td><td>São Paulo</td><td>Brasil</td><td>1</td></tr>
+</tbody></table></div></section><section id="filial_grupo_cota"><h2>filial_grupo_cota <small>15 registro(s) · <a href="tables/filial_grupo_cota.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>filial_id</th><th>grupo_carro_id</th><th>cota</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>4</td></tr>
+<tr><td>1</td><td>2</td><td>3</td></tr>
+<tr><td>1</td><td>3</td><td>2</td></tr>
+<tr><td>1</td><td>4</td><td>2</td></tr>
+<tr><td>1</td><td>5</td><td>1</td></tr>
+<tr><td>2</td><td>1</td><td>2</td></tr>
+<tr><td>2</td><td>2</td><td>2</td></tr>
+<tr><td>2</td><td>3</td><td>1</td></tr>
+<tr><td>2</td><td>4</td><td>2</td></tr>
+<tr><td>2</td><td>5</td><td>1</td></tr>
+<tr><td>3</td><td>1</td><td>3</td></tr>
+<tr><td>3</td><td>2</td><td>2</td></tr>
+<tr><td>3</td><td>3</td><td>2</td></tr>
+<tr><td>3</td><td>4</td><td>1</td></tr>
+<tr><td>3</td><td>5</td><td>1</td></tr>
+</tbody></table></div></section><section id="funcionario"><h2>funcionario <small>9 registro(s) · <a href="tables/funcionario.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>filial_id</th><th>nome</th><th>papel</th><th>ativo</th><th>login</th><th>senha_hash</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>Patrícia Moura</td><td>GERENTE</td><td>1</td><td>gerente.centro</td><td class="nulo">(oculto)</td></tr>
+<tr><td>2</td><td>1</td><td>Rafael Torres</td><td>AGENTE</td><td>1</td><td>agente.centro</td><td class="nulo">(oculto)</td></tr>
+<tr><td>3</td><td>1</td><td>Sabrina Lopes</td><td>AGENTE</td><td>1</td><td>agente.centro2</td><td class="nulo">(oculto)</td></tr>
+<tr><td>4</td><td>2</td><td>Otávio Reis</td><td>GERENTE</td><td>1</td><td>gerente.barra</td><td class="nulo">(oculto)</td></tr>
+<tr><td>5</td><td>2</td><td>Tânia Rezende</td><td>AGENTE</td><td>1</td><td>agente.barra</td><td class="nulo">(oculto)</td></tr>
+<tr><td>6</td><td>2</td><td>Vítor Campos</td><td>AGENTE</td><td>1</td><td>agente.barra2</td><td class="nulo">(oculto)</td></tr>
+<tr><td>7</td><td>3</td><td>Mônica Prado</td><td>GERENTE</td><td>1</td><td>gerente.sp</td><td class="nulo">(oculto)</td></tr>
+<tr><td>8</td><td>3</td><td>Nelson Aguiar</td><td>AGENTE</td><td>1</td><td>agente.sp</td><td class="nulo">(oculto)</td></tr>
+<tr><td>9</td><td>3</td><td>Paula Siqueira</td><td>AGENTE</td><td>1</td><td>agente.sp2</td><td class="nulo">(oculto)</td></tr>
+</tbody></table></div></section><section id="grupo_carro"><h2>grupo_carro <small>5 registro(s) · <a href="tables/grupo_carro.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>codigo</th><th>ordem_upgrade</th><th>descricao</th><th>tarifa_diaria</th><th>tarifa_hora</th></tr></thead><tbody>
+<tr><td>1</td><td>A</td><td>1</td><td>Econômico</td><td>120.00</td><td>20.00</td></tr>
+<tr><td>2</td><td>B</td><td>2</td><td>Compacto</td><td>150.00</td><td>25.00</td></tr>
+<tr><td>3</td><td>C</td><td>3</td><td>Sedã médio</td><td>190.00</td><td>32.00</td></tr>
+<tr><td>4</td><td>D</td><td>4</td><td>SUV</td><td>260.00</td><td>45.00</td></tr>
+<tr><td>5</td><td>E</td><td>5</td><td>Executivo</td><td>380.00</td><td>65.00</td></tr>
+</tbody></table></div></section><section id="habilitacao"><h2>habilitacao <small>12 registro(s) · <a href="tables/habilitacao.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>cliente_id</th><th>numero</th><th>categoria</th><th>data_primeira_habilitacao</th><th>data_validade</th><th>pais_emissor</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>04000013579</td><td>B</td><td>2001-06-01</td><td>2029-12-07</td><td>Brasil</td></tr>
+<tr><td>2</td><td>2</td><td>04000027158</td><td>B</td><td>2002-06-01</td><td>2030-12-07</td><td>Brasil</td></tr>
+<tr><td>3</td><td>3</td><td>04000040737</td><td>B</td><td>2021-03-01</td><td>2031-12-07</td><td>Brasil</td></tr>
+<tr><td>4</td><td>4</td><td>04000054316</td><td>B</td><td>2026-08-07</td><td>2028-12-07</td><td>Brasil</td></tr>
+<tr><td>5</td><td>5</td><td>04000067895</td><td>B</td><td>2005-06-01</td><td>2029-12-07</td><td>Brasil</td></tr>
+<tr><td>6</td><td>6</td><td>04000081474</td><td>B</td><td>2006-06-01</td><td>2030-12-07</td><td>Brasil</td></tr>
+<tr><td>7</td><td>7</td><td>04000095053</td><td>B</td><td>2007-06-01</td><td>2031-12-07</td><td>Brasil</td></tr>
+<tr><td>8</td><td>8</td><td>04000108632</td><td>B</td><td>2008-06-01</td><td>2028-12-07</td><td>Brasil</td></tr>
+<tr><td>9</td><td>9</td><td>04000122211</td><td>B</td><td>2009-06-01</td><td>2029-12-07</td><td>Brasil</td></tr>
+<tr><td>10</td><td>10</td><td>04000135790</td><td>B</td><td>2010-06-01</td><td>2030-12-07</td><td>Brasil</td></tr>
+<tr><td>11</td><td>11</td><td>04000149369</td><td>B</td><td>2011-06-01</td><td>2031-12-07</td><td>Brasil</td></tr>
+<tr><td>12</td><td>12</td><td>04000162948</td><td>B</td><td>2012-06-01</td><td>2028-12-07</td><td>Brasil</td></tr>
+</tbody></table></div></section><section id="lista_negra"><h2>lista_negra <small>1 registro(s) · <a href="tables/lista_negra.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>cliente_id</th><th>motivo</th><th>data_inclusao</th><th>data_remocao</th></tr></thead><tbody>
+<tr><td>1</td><td>5</td><td>Inadimplência e acidente com danos não ressarcidos.</td><td>2026-10-13 10:00:00</td><td class="nulo">NULL</td></tr>
+</tbody></table></div></section><section id="locacao"><h2>locacao <small>6 registro(s) · <a href="tables/locacao.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>reserva_id</th><th>carro_id</th><th>filial_retirada_id</th><th>filial_devolucao_prevista_id</th><th>filial_devolucao_real_id</th><th>retirada_prevista</th><th>retirada_real</th><th>devolucao_prevista</th><th>devolucao_real</th><th>km_saida</th><th>km_retorno</th><th>status</th></tr></thead><tbody>
+<tr><td>1</td><td class="nulo">NULL</td><td>1</td><td>1</td><td>1</td><td>1</td><td>2026-02-10 09:00:00</td><td>2026-02-10 09:00:00</td><td>2026-02-13 09:00:00</td><td>2026-02-13 09:00:00</td><td>1000</td><td>1350</td><td>ENCERRADA</td></tr>
+<tr><td>2</td><td class="nulo">NULL</td><td>4</td><td>1</td><td>1</td><td>1</td><td>2026-05-21 09:00:00</td><td>2026-05-21 09:00:00</td><td>2026-05-24 09:00:00</td><td>2026-05-24 09:00:00</td><td>1000</td><td>1350</td><td>ENCERRADA</td></tr>
+<tr><td>3</td><td class="nulo">NULL</td><td>6</td><td>1</td><td>1</td><td>1</td><td>2026-08-09 09:00:00</td><td>2026-08-09 09:00:00</td><td>2026-08-12 09:00:00</td><td>2026-08-12 09:00:00</td><td>1000</td><td>1350</td><td>ENCERRADA</td></tr>
+<tr><td>4</td><td class="nulo">NULL</td><td>8</td><td>1</td><td>1</td><td>1</td><td>2026-10-28 09:00:00</td><td>2026-10-28 09:00:00</td><td>2026-10-31 09:00:00</td><td>2026-10-31 09:00:00</td><td>1000</td><td>1350</td><td>ENCERRADA</td></tr>
+<tr><td>5</td><td class="nulo">NULL</td><td>9</td><td>1</td><td>1</td><td class="nulo">NULL</td><td>2026-12-05 10:00:00</td><td>2026-12-05 10:15:00</td><td>2026-12-07 18:00:00</td><td class="nulo">NULL</td><td>17500</td><td class="nulo">NULL</td><td>EM_ANDAMENTO</td></tr>
+<tr><td>6</td><td class="nulo">NULL</td><td>11</td><td>1</td><td>1</td><td class="nulo">NULL</td><td>2026-11-30 09:00:00</td><td>2026-11-30 09:20:00</td><td>2026-12-03 09:00:00</td><td class="nulo">NULL</td><td>29200</td><td class="nulo">NULL</td><td>EM_ANDAMENTO</td></tr>
+</tbody></table></div></section><section id="locacao_carro_concorrente"><h2>locacao_carro_concorrente <small>0 registro(s) · <a href="tables/locacao_carro_concorrente.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th></th></tr></thead><tbody>
+<tr><td colspan="1" class="nulo">Sem registros nos dados de exemplo.</td></tr></tbody></table></div></section><section id="locadora_externa"><h2>locadora_externa <small>2 registro(s) · <a href="tables/locadora_externa.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>nome</th><th>cnpj</th></tr></thead><tbody>
+<tr><td>1</td><td>Rival Locadora de Veículos</td><td>12345678000190</td></tr>
+<tr><td>2</td><td>Movida Parceira</td><td class="nulo">NULL</td></tr>
+</tbody></table></div></section><section id="manutencao"><h2>manutencao <small>28 registro(s) · <a href="tables/manutencao.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>carro_id</th><th>estacao_servico_id</th><th>tipo</th><th>status</th><th>inicio_previsto</th><th>fim_previsto</th><th>inicio_real</th><th>fim_real</th><th>km_programado</th><th>km_execucao</th></tr></thead><tbody>
+<tr><td>1</td><td>5</td><td>1</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-09-18 08:00:00</td><td>2026-09-18 17:00:00</td><td>2026-09-18 08:00:00</td><td>2026-09-18 16:00:00</td><td>500</td><td>500</td></tr>
+<tr><td>2</td><td>6</td><td>1</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-08-29 08:00:00</td><td>2026-08-29 17:00:00</td><td>2026-08-29 08:00:00</td><td>2026-08-29 15:00:00</td><td>20000</td><td>20000</td></tr>
+<tr><td>3</td><td>19</td><td>1</td><td>CONSERTO</td><td>EM_ANDAMENTO</td><td>2026-12-06 08:00:00</td><td>2026-12-09 17:00:00</td><td>2026-12-06 08:30:00</td><td class="nulo">NULL</td><td class="nulo">NULL</td><td class="nulo">NULL</td></tr>
+<tr><td>4</td><td>8</td><td>1</td><td>REVISAO</td><td>AGENDADA</td><td>2026-12-10 08:00:00</td><td>2026-12-10 17:00:00</td><td class="nulo">NULL</td><td class="nulo">NULL</td><td>10000</td><td class="nulo">NULL</td></tr>
+<tr><td>5</td><td>1</td><td>1</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-10-28 08:00:00</td><td>2026-10-28 17:00:00</td><td>2026-10-28 08:00:00</td><td>2026-10-28 16:00:00</td><td>6500</td><td>6500</td></tr>
+<tr><td>6</td><td>2</td><td>1</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-11-12 08:00:00</td><td>2026-11-12 17:00:00</td><td>2026-11-12 08:00:00</td><td>2026-11-12 16:00:00</td><td>13000</td><td>13000</td></tr>
+<tr><td>7</td><td>3</td><td>1</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-11-07 08:00:00</td><td>2026-11-07 17:00:00</td><td>2026-11-07 08:00:00</td><td>2026-11-07 16:00:00</td><td>1500</td><td>1500</td></tr>
+<tr><td>8</td><td>4</td><td>1</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-10-18 08:00:00</td><td>2026-10-18 17:00:00</td><td>2026-10-18 08:00:00</td><td>2026-10-18 16:00:00</td><td>9000</td><td>9000</td></tr>
+<tr><td>9</td><td>8</td><td>1</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-11-17 08:00:00</td><td>2026-11-17 17:00:00</td><td>2026-11-17 08:00:00</td><td>2026-11-17 16:00:00</td><td>4000</td><td>4000</td></tr>
+<tr><td>10</td><td>9</td><td>1</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-11-02 08:00:00</td><td>2026-11-02 17:00:00</td><td>2026-11-02 08:00:00</td><td>2026-11-02 16:00:00</td><td>15000</td><td>15000</td></tr>
+<tr><td>11</td><td>10</td><td>1</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-10-23 08:00:00</td><td>2026-10-23 17:00:00</td><td>2026-10-23 08:00:00</td><td>2026-10-23 16:00:00</td><td>5000</td><td>5000</td></tr>
+<tr><td>12</td><td>11</td><td>1</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-10-08 08:00:00</td><td>2026-10-08 17:00:00</td><td>2026-10-08 08:00:00</td><td>2026-10-08 16:00:00</td><td>25000</td><td>25000</td></tr>
+<tr><td>13</td><td>12</td><td>1</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-11-07 08:00:00</td><td>2026-11-07 17:00:00</td><td>2026-11-07 08:00:00</td><td>2026-11-07 16:00:00</td><td>22000</td><td>22000</td></tr>
+<tr><td>14</td><td>13</td><td>1</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-10-28 08:00:00</td><td>2026-10-28 17:00:00</td><td>2026-10-28 08:00:00</td><td>2026-10-28 16:00:00</td><td>9000</td><td>9000</td></tr>
+<tr><td>15</td><td>14</td><td>1</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-11-17 08:00:00</td><td>2026-11-17 17:00:00</td><td>2026-11-17 08:00:00</td><td>2026-11-17 16:00:00</td><td>5000</td><td>5000</td></tr>
+<tr><td>16</td><td>15</td><td>1</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-10-13 08:00:00</td><td>2026-10-13 17:00:00</td><td>2026-10-13 08:00:00</td><td>2026-10-13 16:00:00</td><td>10000</td><td>10000</td></tr>
+<tr><td>17</td><td>16</td><td>1</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-11-22 08:00:00</td><td>2026-11-22 17:00:00</td><td>2026-11-22 08:00:00</td><td>2026-11-22 16:00:00</td><td>1000</td><td>1000</td></tr>
+<tr><td>18</td><td>17</td><td>1</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-11-02 08:00:00</td><td>2026-11-02 17:00:00</td><td>2026-11-02 08:00:00</td><td>2026-11-02 16:00:00</td><td>13000</td><td>13000</td></tr>
+<tr><td>19</td><td>18</td><td>1</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-11-12 08:00:00</td><td>2026-11-12 17:00:00</td><td>2026-11-12 08:00:00</td><td>2026-11-12 16:00:00</td><td>7000</td><td>7000</td></tr>
+<tr><td>20</td><td>20</td><td>1</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-11-27 08:00:00</td><td>2026-11-27 17:00:00</td><td>2026-11-27 08:00:00</td><td>2026-11-27 16:00:00</td><td>3000</td><td>3000</td></tr>
+<tr><td>21</td><td>21</td><td>2</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-11-07 08:00:00</td><td>2026-11-07 17:00:00</td><td>2026-11-07 08:00:00</td><td>2026-11-07 16:00:00</td><td>7000</td><td>7000</td></tr>
+<tr><td>22</td><td>22</td><td>2</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-10-23 08:00:00</td><td>2026-10-23 17:00:00</td><td>2026-10-23 08:00:00</td><td>2026-10-23 16:00:00</td><td>10000</td><td>10000</td></tr>
+<tr><td>23</td><td>23</td><td>2</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-11-17 08:00:00</td><td>2026-11-17 17:00:00</td><td>2026-11-17 08:00:00</td><td>2026-11-17 16:00:00</td><td>32000</td><td>32000</td></tr>
+<tr><td>24</td><td>24</td><td>2</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-10-18 08:00:00</td><td>2026-10-18 17:00:00</td><td>2026-10-18 08:00:00</td><td>2026-10-18 16:00:00</td><td>9000</td><td>9000</td></tr>
+<tr><td>25</td><td>25</td><td>2</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-10-28 08:00:00</td><td>2026-10-28 17:00:00</td><td>2026-10-28 08:00:00</td><td>2026-10-28 16:00:00</td><td>6000</td><td>6000</td></tr>
+<tr><td>26</td><td>26</td><td>2</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-11-07 08:00:00</td><td>2026-11-07 17:00:00</td><td>2026-11-07 08:00:00</td><td>2026-11-07 16:00:00</td><td>8000</td><td>8000</td></tr>
+<tr><td>27</td><td>27</td><td>2</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-10-08 08:00:00</td><td>2026-10-08 17:00:00</td><td>2026-10-08 08:00:00</td><td>2026-10-08 16:00:00</td><td>36000</td><td>36000</td></tr>
+<tr><td>28</td><td>28</td><td>2</td><td>REVISAO</td><td>CONCLUIDA</td><td>2026-11-22 08:00:00</td><td>2026-11-22 17:00:00</td><td>2026-11-22 08:00:00</td><td>2026-11-22 16:00:00</td><td>4000</td><td>4000</td></tr>
+</tbody></table></div></section><section id="modelo_carro"><h2>modelo_carro <small>11 registro(s) · <a href="tables/modelo_carro.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>grupo_carro_id</th><th>nome</th><th>compra_autorizada</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>Fiat Mobi</td><td>1</td></tr>
+<tr><td>2</td><td>1</td><td>Renault Kwid</td><td>1</td></tr>
+<tr><td>3</td><td>2</td><td>Hyundai HB20</td><td>1</td></tr>
+<tr><td>4</td><td>2</td><td>Chevrolet Onix</td><td>1</td></tr>
+<tr><td>5</td><td>3</td><td>Toyota Corolla</td><td>1</td></tr>
+<tr><td>6</td><td>3</td><td>Honda Civic</td><td>1</td></tr>
+<tr><td>7</td><td>4</td><td>Jeep Compass</td><td>1</td></tr>
+<tr><td>8</td><td>4</td><td>Hyundai Creta</td><td>1</td></tr>
+<tr><td>9</td><td>5</td><td>BMW 320i</td><td>1</td></tr>
+<tr><td>10</td><td>5</td><td>Mercedes-Benz C200</td><td>1</td></tr>
+<tr><td>11</td><td>1</td><td>Fiat Uno</td><td>0</td></tr>
+</tbody></table></div></section><section id="movimento_pontos"><h2>movimento_pontos <small>4 registro(s) · <a href="tables/movimento_pontos.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>cliente_fidelidade_id</th><th>locacao_id</th><th>reserva_id</th><th>tipo</th><th>pontos</th><th>ocorrido_em</th><th>validade_em</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>1</td><td class="nulo">NULL</td><td>GANHO</td><td>378</td><td>2026-02-13 09:00:00</td><td>2029-02-13 09:00:00</td></tr>
+<tr><td>2</td><td>1</td><td>2</td><td class="nulo">NULL</td><td>GANHO</td><td>472</td><td>2026-05-24 09:00:00</td><td>2029-05-24 09:00:00</td></tr>
+<tr><td>3</td><td>1</td><td>3</td><td class="nulo">NULL</td><td>GANHO</td><td>598</td><td>2026-08-12 09:00:00</td><td>2029-08-12 09:00:00</td></tr>
+<tr><td>4</td><td>1</td><td>4</td><td class="nulo">NULL</td><td>GANHO</td><td>819</td><td>2026-10-31 09:00:00</td><td>2029-10-31 09:00:00</td></tr>
+</tbody></table></div></section><section id="nota_fiscal"><h2>nota_fiscal <small>4 registro(s) · <a href="tables/nota_fiscal.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>locacao_id</th><th>numero</th><th>emitida_em</th><th>valor_total</th><th>status</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>NF-2025001</td><td>2026-02-13 09:00:00</td><td>378.00</td><td>EMITIDA</td></tr>
+<tr><td>2</td><td>2</td><td>NF-2025002</td><td>2026-05-24 09:00:00</td><td>472.50</td><td>EMITIDA</td></tr>
+<tr><td>3</td><td>3</td><td>NF-2025003</td><td>2026-08-12 09:00:00</td><td>598.50</td><td>EMITIDA</td></tr>
+<tr><td>4</td><td>4</td><td>NF-2025004</td><td>2026-10-31 09:00:00</td><td>819.00</td><td>EMITIDA</td></tr>
+</tbody></table></div></section><section id="nota_fiscal_item"><h2>nota_fiscal_item <small>8 registro(s) · <a href="tables/nota_fiscal_item.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>nota_fiscal_id</th><th>tipo</th><th>descricao</th><th>valor</th><th>elegivel_pontos</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>DIARIA</td><td>3 diária(s) do grupo</td><td>360.00</td><td>1</td></tr>
+<tr><td>2</td><td>1</td><td>IMPOSTO</td><td>Imposto (5%)</td><td>18.00</td><td>0</td></tr>
+<tr><td>3</td><td>2</td><td>DIARIA</td><td>3 diária(s) do grupo</td><td>450.00</td><td>1</td></tr>
+<tr><td>4</td><td>2</td><td>IMPOSTO</td><td>Imposto (5%)</td><td>22.50</td><td>0</td></tr>
+<tr><td>5</td><td>3</td><td>DIARIA</td><td>3 diária(s) do grupo</td><td>570.00</td><td>1</td></tr>
+<tr><td>6</td><td>3</td><td>IMPOSTO</td><td>Imposto (5%)</td><td>28.50</td><td>0</td></tr>
+<tr><td>7</td><td>4</td><td>DIARIA</td><td>3 diária(s) do grupo</td><td>780.00</td><td>1</td></tr>
+<tr><td>8</td><td>4</td><td>IMPOSTO</td><td>Imposto (5%)</td><td>39.00</td><td>0</td></tr>
+</tbody></table></div></section><section id="ocorrencia_cliente"><h2>ocorrencia_cliente <small>2 registro(s) · <a href="tables/ocorrencia_cliente.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>cliente_id</th><th>locacao_id</th><th>tipo</th><th>descricao</th><th>data_hora</th></tr></thead><tbody>
+<tr><td>1</td><td>5</td><td class="nulo">NULL</td><td>PAGAMENTO</td><td>Pagamento recusado na devolução e não regularizado.</td><td>2026-10-08 15:00:00</td></tr>
+<tr><td>2</td><td>5</td><td class="nulo">NULL</td><td>ACIDENTE</td><td>Colisão traseira com danos ao para-choque.</td><td>2026-09-08 11:00:00</td></tr>
+</tbody></table></div></section><section id="pagamento"><h2>pagamento <small>4 registro(s) · <a href="tables/pagamento.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>nota_fiscal_id</th><th>cliente_id</th><th>cartao_credito_id</th><th>forma</th><th>valor</th><th>pago_em</th><th>status</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>1</td><td>13</td><td>CARTAO_CREDITO</td><td>378.00</td><td>2026-02-13 09:00:00</td><td>CONFIRMADO</td></tr>
+<tr><td>2</td><td>2</td><td>1</td><td>13</td><td>CARTAO_CREDITO</td><td>472.50</td><td>2026-05-24 09:00:00</td><td>CONFIRMADO</td></tr>
+<tr><td>3</td><td>3</td><td>1</td><td>13</td><td>CARTAO_CREDITO</td><td>598.50</td><td>2026-08-12 09:00:00</td><td>CONFIRMADO</td></tr>
+<tr><td>4</td><td>4</td><td>1</td><td>13</td><td>CARTAO_CREDITO</td><td>819.00</td><td>2026-10-31 09:00:00</td><td>CONFIRMADO</td></tr>
+</tbody></table></div></section><section id="parametro_sistema"><h2>parametro_sistema <small>18 registro(s) · <a href="tables/parametro_sistema.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>chave</th><th>valor</th><th>descricao</th></tr></thead><tbody>
+<tr><td>ALIQUOTA_IMPOSTO</td><td>0.05</td><td>Alíquota de imposto sobre a locação, em fração</td></tr>
+<tr><td>ANTECEDENCIA_LOCACAO_GRATUITA_DIAS</td><td>14</td><td>Antecedência mínima para locação gratuita com pontos (RN22)</td></tr>
+<tr><td>DIAS_ATRASO_ACIONAMENTO</td><td>3</td><td>Dias de atraso para acionar seguradora e polícia (RN40)</td></tr>
+<tr><td>HORAS_PREPARO_TRANSFERENCIA</td><td>6</td><td>Horas para preparar carro vindo de outra filial (RN08)</td></tr>
+<tr><td>IDADE_MINIMA_MOTORISTA</td><td>25</td><td>Idade que o motorista deve superar (RN17)</td></tr>
+<tr><td>LIMITE_ATRASO_HORARIO_HORAS</td><td>6</td><td>Horas de atraso cobradas por hora antes de cobrar o dia (RN12)</td></tr>
+<tr><td>MARGEM_COTA_PERCENTUAL</td><td>10</td><td>Margem tolerada entre estoque e cota (RN33)</td></tr>
+<tr><td>PERCENTUAL_RESERVA_IMEDIATA</td><td>10</td><td>Percentual da cota reservado para locação imediata (RN03)</td></tr>
+<tr><td>REVISAO_INTERVALO_KM</td><td>10000</td><td>Quilômetros entre revisões (RN29)</td></tr>
+<tr><td>REVISAO_INTERVALO_MESES</td><td>3</td><td>Meses entre revisões (RN29)</td></tr>
+<tr><td>TAXA_RETORNO_FORA_PONTO</td><td>150.00</td><td>Taxa por devolução em filial diferente da filial de retirada (RN28)</td></tr>
+<tr><td>TEMPO_MINIMO_HABILITACAO_ANOS</td><td>1</td><td>Anos mínimos de habilitação (RN17)</td></tr>
+<tr><td>TOLERANCIA_ATRASO_REVISAO_PERCENTUAL</td><td>10</td><td>Tolerância para adiar revisão em falta de carros (RN30)</td></tr>
+<tr><td>TOLERANCIA_NAO_COMPARECIMENTO_MIN</td><td>90</td><td>Minutos de tolerância para retirada sem garantia (RF39)</td></tr>
+<tr><td>VALIDADE_PONTOS_ANOS</td><td>3</td><td>Anos de validade dos pontos ganhos (RN24)</td></tr>
+<tr><td>VALOR_RESGATE_PONTO</td><td>0.10</td><td>Valor em reais de cada ponto resgatado</td></tr>
+<tr><td>VENDA_IDADE_MESES</td><td>12</td><td>Meses de uso para venda (RN32)</td></tr>
+<tr><td>VENDA_KM</td><td>40000</td><td>Quilometragem para venda (RN32)</td></tr>
+</tbody></table></div></section><section id="pre_autorizacao_credito"><h2>pre_autorizacao_credito <small>6 registro(s) · <a href="tables/pre_autorizacao_credito.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>contrato_id</th><th>cartao_credito_id</th><th>valor</th><th>status</th><th>solicitada_em</th><th>codigo_referencia</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>1</td><td>378.00</td><td>CAPTURADA</td><td>2026-02-10 09:00:00</td><td>PRE-HIST0001</td></tr>
+<tr><td>2</td><td>2</td><td>1</td><td>472.50</td><td>CAPTURADA</td><td>2026-05-21 09:00:00</td><td>PRE-HIST0002</td></tr>
+<tr><td>3</td><td>3</td><td>1</td><td>598.50</td><td>CAPTURADA</td><td>2026-08-09 09:00:00</td><td>PRE-HIST0003</td></tr>
+<tr><td>4</td><td>4</td><td>1</td><td>819.00</td><td>CAPTURADA</td><td>2026-10-28 09:00:00</td><td>PRE-HIST0004</td></tr>
+<tr><td>5</td><td>5</td><td>7</td><td>819.00</td><td>AUTORIZADA</td><td>2026-12-05 10:05:00</td><td>PRE-ATIVA0005</td></tr>
+<tr><td>6</td><td>6</td><td>8</td><td>472.50</td><td>AUTORIZADA</td><td>2026-11-30 09:10:00</td><td>PRE-ATIVA0006</td></tr>
+</tbody></table></div></section><section id="programa_fidelidade"><h2>programa_fidelidade <small>1 registro(s) · <a href="tables/programa_fidelidade.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>nome</th><th>locacoes_qualificacao</th><th>pontos_por_real</th><th>ativo</th></tr></thead><tbody>
+<tr><td>1</td><td>Você Aluga Mais</td><td>4</td><td>1.0000</td><td>1</td></tr>
+</tbody></table></div></section><section id="reserva"><h2>reserva <small>8 registro(s) · <a href="tables/reserva.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>cliente_id</th><th>filial_retirada_id</th><th>filial_devolucao_prevista_id</th><th>grupo_carro_id</th><th>modelo_carro_id</th><th>retirada_prevista</th><th>devolucao_prevista</th><th>garantida_cartao</th><th>status</th><th>criada_em</th></tr></thead><tbody>
+<tr><td>1</td><td>9</td><td>1</td><td>1</td><td>1</td><td class="nulo">NULL</td><td>2026-12-07 22:05:33</td><td>2026-12-10 20:05:33</td><td>1</td><td>ALOCADA</td><td>2026-12-02 20:05:33</td></tr>
+<tr><td>2</td><td>4</td><td>1</td><td>1</td><td>1</td><td class="nulo">NULL</td><td>2026-12-07 17:05:33</td><td>2026-12-09 20:05:33</td><td>0</td><td>ALOCADA</td><td>2026-12-03 20:05:33</td></tr>
+<tr><td>3</td><td>10</td><td>1</td><td>1</td><td>2</td><td class="nulo">NULL</td><td>2026-12-08 09:00:00</td><td>2026-12-10 09:00:00</td><td>1</td><td>CONFIRMADA</td><td>2026-12-04 20:05:33</td></tr>
+<tr><td>4</td><td>11</td><td>1</td><td>1</td><td>5</td><td class="nulo">NULL</td><td>2026-12-08 10:00:00</td><td>2026-12-12 10:00:00</td><td>1</td><td>CONFIRMADA</td><td>2026-12-04 20:05:33</td></tr>
+<tr><td>5</td><td>2</td><td>1</td><td>2</td><td>4</td><td class="nulo">NULL</td><td>2026-12-08 11:00:00</td><td>2026-12-11 11:00:00</td><td>0</td><td>CONFIRMADA</td><td>2026-12-05 20:05:33</td></tr>
+<tr><td>6</td><td>1</td><td>1</td><td>1</td><td>3</td><td>5</td><td>2026-12-08 08:00:00</td><td>2026-12-10 08:00:00</td><td>1</td><td>CONFIRMADA</td><td>2026-12-01 20:05:33</td></tr>
+<tr><td>7</td><td>12</td><td>2</td><td>2</td><td>3</td><td class="nulo">NULL</td><td>2026-12-12 10:00:00</td><td>2026-12-15 10:00:00</td><td>0</td><td>PENDENTE</td><td>2026-12-06 20:05:33</td></tr>
+<tr><td>8</td><td>3</td><td>1</td><td>1</td><td>1</td><td class="nulo">NULL</td><td>2026-12-09 14:00:00</td><td>2026-12-11 14:00:00</td><td>0</td><td>PENDENTE</td><td>2026-12-06 20:05:33</td></tr>
+</tbody></table></div></section><section id="seguro_motorista"><h2>seguro_motorista <small>12 registro(s) · <a href="tables/seguro_motorista.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>cliente_id</th><th>seguradora</th><th>numero_apolice</th><th>paises_cobertos</th><th>data_validade</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>Seguradora Porto Seguro</td><td>AP-2024001</td><td>Brasil</td><td>2027-12-07</td></tr>
+<tr><td>2</td><td>2</td><td>Seguradora Porto Seguro</td><td>AP-2024002</td><td>Brasil</td><td>2027-12-07</td></tr>
+<tr><td>3</td><td>3</td><td>Seguradora Porto Seguro</td><td>AP-2024003</td><td>Brasil</td><td>2027-12-07</td></tr>
+<tr><td>4</td><td>4</td><td>Seguradora Porto Seguro</td><td>AP-2024004</td><td>Brasil</td><td>2027-12-07</td></tr>
+<tr><td>5</td><td>5</td><td>Seguradora Porto Seguro</td><td>AP-2024005</td><td>Brasil</td><td>2027-12-07</td></tr>
+<tr><td>6</td><td>6</td><td>Seguradora Porto Seguro</td><td>AP-2024006</td><td>Brasil</td><td>2027-12-07</td></tr>
+<tr><td>7</td><td>7</td><td>Seguradora Porto Seguro</td><td>AP-2024007</td><td>Brasil</td><td>2027-12-07</td></tr>
+<tr><td>8</td><td>8</td><td>Seguradora Porto Seguro</td><td>AP-2024008</td><td>Brasil</td><td>2027-12-07</td></tr>
+<tr><td>9</td><td>9</td><td>Seguradora Porto Seguro</td><td>AP-2024009</td><td>Brasil</td><td>2027-12-07</td></tr>
+<tr><td>10</td><td>10</td><td>Seguradora Porto Seguro</td><td>AP-2024010</td><td>Brasil</td><td>2027-12-07</td></tr>
+<tr><td>11</td><td>11</td><td>Seguradora Porto Seguro</td><td>AP-2024011</td><td>Brasil</td><td>2027-12-07</td></tr>
+<tr><td>12</td><td>12</td><td>Seguradora Porto Seguro</td><td>AP-2024012</td><td>Brasil</td><td>2027-12-07</td></tr>
+</tbody></table></div></section><section id="solicitacao_carro"><h2>solicitacao_carro <small>0 registro(s) · <a href="tables/solicitacao_carro.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th></th></tr></thead><tbody>
+<tr><td colspan="1" class="nulo">Sem registros nos dados de exemplo.</td></tr></tbody></table></div></section><section id="solicitacao_extensao_locacao"><h2>solicitacao_extensao_locacao <small>0 registro(s) · <a href="tables/solicitacao_extensao_locacao.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th></th></tr></thead><tbody>
+<tr><td colspan="1" class="nulo">Sem registros nos dados de exemplo.</td></tr></tbody></table></div></section><section id="transferencia_carro"><h2>transferencia_carro <small>28 registro(s) · <a href="tables/transferencia_carro.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>carro_id</th><th>filial_origem_id</th><th>filial_destino_id</th><th>tipo</th><th>ocorrida_em</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td class="nulo">NULL</td><td>1</td><td>COMPRA</td><td>2026-07-07 09:00:00</td></tr>
+<tr><td>2</td><td>2</td><td class="nulo">NULL</td><td>1</td><td>COMPRA</td><td>2026-04-07 09:00:00</td></tr>
+<tr><td>3</td><td>3</td><td class="nulo">NULL</td><td>1</td><td>COMPRA</td><td>2026-10-07 09:00:00</td></tr>
+<tr><td>4</td><td>4</td><td class="nulo">NULL</td><td>1</td><td>COMPRA</td><td>2026-06-07 09:00:00</td></tr>
+<tr><td>5</td><td>5</td><td class="nulo">NULL</td><td>1</td><td>COMPRA</td><td>2026-08-07 09:00:00</td></tr>
+<tr><td>6</td><td>6</td><td class="nulo">NULL</td><td>1</td><td>COMPRA</td><td>2026-03-07 09:00:00</td></tr>
+<tr><td>7</td><td>7</td><td class="nulo">NULL</td><td>1</td><td>COMPRA</td><td>2025-10-07 09:00:00</td></tr>
+<tr><td>8</td><td>8</td><td class="nulo">NULL</td><td>1</td><td>COMPRA</td><td>2026-09-07 09:00:00</td></tr>
+<tr><td>9</td><td>9</td><td class="nulo">NULL</td><td>1</td><td>COMPRA</td><td>2026-05-07 09:00:00</td></tr>
+<tr><td>10</td><td>10</td><td class="nulo">NULL</td><td>1</td><td>COMPRA</td><td>2026-08-07 09:00:00</td></tr>
+<tr><td>11</td><td>11</td><td class="nulo">NULL</td><td>1</td><td>COMPRA</td><td>2026-02-07 09:00:00</td></tr>
+<tr><td>12</td><td>12</td><td class="nulo">NULL</td><td>1</td><td>COMPRA</td><td>2026-01-07 09:00:00</td></tr>
+<tr><td>13</td><td>13</td><td class="nulo">NULL</td><td>2</td><td>COMPRA</td><td>2026-06-07 09:00:00</td></tr>
+<tr><td>14</td><td>14</td><td class="nulo">NULL</td><td>2</td><td>COMPRA</td><td>2026-09-07 09:00:00</td></tr>
+<tr><td>15</td><td>15</td><td class="nulo">NULL</td><td>2</td><td>COMPRA</td><td>2026-05-07 09:00:00</td></tr>
+<tr><td>16</td><td>16</td><td class="nulo">NULL</td><td>2</td><td>COMPRA</td><td>2026-11-07 09:00:00</td></tr>
+<tr><td>17</td><td>17</td><td class="nulo">NULL</td><td>2</td><td>COMPRA</td><td>2026-06-07 09:00:00</td></tr>
+<tr><td>18</td><td>18</td><td class="nulo">NULL</td><td>2</td><td>COMPRA</td><td>2026-08-07 09:00:00</td></tr>
+<tr><td>19</td><td>19</td><td class="nulo">NULL</td><td>2</td><td>COMPRA</td><td>2026-03-07 09:00:00</td></tr>
+<tr><td>20</td><td>20</td><td class="nulo">NULL</td><td>2</td><td>COMPRA</td><td>2026-10-07 09:00:00</td></tr>
+<tr><td>21</td><td>21</td><td class="nulo">NULL</td><td>3</td><td>COMPRA</td><td>2026-07-07 09:00:00</td></tr>
+<tr><td>22</td><td>22</td><td class="nulo">NULL</td><td>3</td><td>COMPRA</td><td>2026-06-07 09:00:00</td></tr>
+<tr><td>23</td><td>23</td><td class="nulo">NULL</td><td>3</td><td>COMPRA</td><td>2026-01-07 09:00:00</td></tr>
+<tr><td>24</td><td>24</td><td class="nulo">NULL</td><td>3</td><td>COMPRA</td><td>2026-07-07 09:00:00</td></tr>
+<tr><td>25</td><td>25</td><td class="nulo">NULL</td><td>3</td><td>COMPRA</td><td>2026-09-07 09:00:00</td></tr>
+<tr><td>26</td><td>26</td><td class="nulo">NULL</td><td>3</td><td>COMPRA</td><td>2026-08-07 09:00:00</td></tr>
+<tr><td>27</td><td>27</td><td class="nulo">NULL</td><td>3</td><td>COMPRA</td><td>2025-09-07 09:00:00</td></tr>
+<tr><td>28</td><td>28</td><td class="nulo">NULL</td><td>3</td><td>COMPRA</td><td>2026-10-07 09:00:00</td></tr>
+</tbody></table></div></section><section id="venda_carro"><h2>venda_carro <small>0 registro(s) · <a href="tables/venda_carro.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th></th></tr></thead><tbody>
+<tr><td colspan="1" class="nulo">Sem registros nos dados de exemplo.</td></tr></tbody></table></div></section><section id="vistoria_carro"><h2>vistoria_carro <small>10 registro(s) · <a href="tables/vistoria_carro.html">estrutura</a></small></h2>
+<div class="rolagem"><table><thead><tr><th>id</th><th>locacao_id</th><th>carro_id</th><th>funcionario_id</th><th>tipo</th><th>realizada_em</th><th>condicoes</th><th>aprovada</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>1</td><td>2</td><td>PRE_ENTREGA</td><td>2026-02-10 09:00:00</td><td>Pneus, freios, luzes, escapamento e limpadores conferidos. Tanque cheio.</td><td>1</td></tr>
+<tr><td>2</td><td>1</td><td>1</td><td>2</td><td>DEVOLUCAO</td><td>2026-02-13 09:00:00</td><td>Sem avarias. Tanque cheio.</td><td>1</td></tr>
+<tr><td>3</td><td>2</td><td>4</td><td>2</td><td>PRE_ENTREGA</td><td>2026-05-21 09:00:00</td><td>Pneus, freios, luzes, escapamento e limpadores conferidos. Tanque cheio.</td><td>1</td></tr>
+<tr><td>4</td><td>2</td><td>4</td><td>2</td><td>DEVOLUCAO</td><td>2026-05-24 09:00:00</td><td>Sem avarias. Tanque cheio.</td><td>1</td></tr>
+<tr><td>5</td><td>3</td><td>6</td><td>2</td><td>PRE_ENTREGA</td><td>2026-08-09 09:00:00</td><td>Pneus, freios, luzes, escapamento e limpadores conferidos. Tanque cheio.</td><td>1</td></tr>
+<tr><td>6</td><td>3</td><td>6</td><td>2</td><td>DEVOLUCAO</td><td>2026-08-12 09:00:00</td><td>Sem avarias. Tanque cheio.</td><td>1</td></tr>
+<tr><td>7</td><td>4</td><td>8</td><td>2</td><td>PRE_ENTREGA</td><td>2026-10-28 09:00:00</td><td>Pneus, freios, luzes, escapamento e limpadores conferidos. Tanque cheio.</td><td>1</td></tr>
+<tr><td>8</td><td>4</td><td>8</td><td>2</td><td>DEVOLUCAO</td><td>2026-10-31 09:00:00</td><td>Sem avarias. Tanque cheio.</td><td>1</td></tr>
+<tr><td>9</td><td>5</td><td>9</td><td>2</td><td>PRE_ENTREGA</td><td>2026-12-05 10:00:00</td><td>Pneus, freios, luzes, escapamento e limpadores conferidos. Tanque cheio.</td><td>1</td></tr>
+<tr><td>10</td><td>6</td><td>11</td><td>3</td><td>PRE_ENTREGA</td><td>2026-11-30 09:00:00</td><td>Pneus, freios, luzes, escapamento e limpadores conferidos. Tanque cheio.</td><td>1</td></tr>
+</tbody></table></div></section></main>
+<script>
+function filtrar(t){t=t.toLowerCase();document.querySelectorAll('#menu li').forEach(function(li){var n=li.textContent.toLowerCase();li.style.display=n.indexOf(t)>=0?'':'none'});
+document.querySelectorAll('main section').forEach(function(s){s.style.display=s.id.indexOf(t)>=0?'':'none'})}
+</script></body></html>

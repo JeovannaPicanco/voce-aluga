@@ -1,0 +1,938 @@
+<?xml version="1.0" encoding="UTF-8"?><database name="voce_aluga" schema="voce_aluga" type="MySQL - 8.0.46">
+   <tables>
+      <table catalog="voce_aluga" name="alocacao_reserva" numRows="2" remarks="Histórico da escolha de um carro para atender uma reserva" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="reserva_id" nullable="false" remarks="Pedido atendido" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_alocacao_reserva" implied="false" onDeleteCascade="false" table="reserva"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="carro_id" nullable="false" remarks="Carro selecionado" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_alocacao_carro" implied="false" onDeleteCascade="false" table="carro"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="funcionario_id" nullable="true" remarks="Responsável pela decisão" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_alocacao_funcionario" implied="false" onDeleteCascade="false" table="funcionario"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="tipo" nullable="false" remarks="Forma de atendimento" size="12" type="enum('NORMAL', 'UPGRADE', 'DOWNGRADE', 'OUTRA_FILIAL', 'EXCECAO')" typeCode="1"/>
+         <column autoUpdated="false" defaultValue="ATIVA" digits="0" id="5" name="status" nullable="false" remarks="Estado da escolha" size="11" type="enum('ATIVA', 'SUBSTITUIDA', 'CANCELADA')" typeCode="1"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="alocada_em" nullable="false" remarks="Momento da decisão" size="19" type="DATETIME" typeCode="93"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_alocacao_carro" unique="false">
+            <column ascending="true" name="carro_id"/>
+         </index>
+         <index name="fk_alocacao_funcionario" unique="false">
+            <column ascending="true" name="funcionario_id"/>
+         </index>
+         <index name="uk_alocacao_reserva" unique="true">
+            <column ascending="true" name="reserva_id"/>
+            <column ascending="true" name="carro_id"/>
+            <column ascending="true" name="alocada_em"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="assinatura_autorizacao_locacao" numRows="6" remarks="Vínculo assinado de cada motorista autorizado com uma locação, inclusive o principal" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="locacao_id" nullable="false" remarks="Locação autorizada" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_assinatura_locacao" implied="false" onDeleteCascade="false" table="locacao"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="cliente_id" nullable="false" remarks="Motorista autorizado" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_assinatura_cliente" implied="false" onDeleteCascade="false" table="cliente"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="assinado_em" nullable="false" remarks="Data da assinatura" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="tipo" nullable="false" remarks="Papel do motorista" size="9" type="enum('PRINCIPAL', 'ADICIONAL')" typeCode="1"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_assinatura_cliente" unique="false">
+            <column ascending="true" name="cliente_id"/>
+         </index>
+         <index name="uk_assinatura_locacao_cliente" unique="true">
+            <column ascending="true" name="locacao_id"/>
+            <column ascending="true" name="cliente_id"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="atendimento_solicitacao_carro" numRows="0" remarks="Associação opcional entre uma solicitação e a transferência que a atendeu" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="solicitacao_carro_id" nullable="false" remarks="Pedido atendido" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_atendimento_solicitacao" implied="false" onDeleteCascade="false" table="solicitacao_carro"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="transferencia_carro_id" nullable="false" remarks="Movimentação correspondente" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_atendimento_transferencia" implied="false" onDeleteCascade="false" table="transferencia_carro"/>
+         </column>
+         <primaryKey column="solicitacao_carro_id" sequenceNumberInPK="1"/>
+         <primaryKey column="transferencia_carro_id" sequenceNumberInPK="2"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="solicitacao_carro_id"/>
+            <column ascending="true" name="transferencia_carro_id"/>
+         </index>
+         <index name="uk_atendimento_transferencia" unique="true">
+            <column ascending="true" name="transferencia_carro_id"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="auditoria" numRows="0" remarks="Registro das operações relevantes realizadas no sistema [AJUSTE]" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="funcionario_id" nullable="true" remarks="Usuário responsável; nulo para rotinas do sistema" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_auditoria_funcionario" implied="false" onDeleteCascade="false" table="funcionario"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="operacao" nullable="false" remarks="Operação realizada" size="60" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="entidade" nullable="false" remarks="Tabela afetada" size="60" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="entidade_id" nullable="true" remarks="Linha afetada" size="20" type="BIGINT UNSIGNED" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="detalhe" nullable="true" remarks="Informações complementares" size="1000" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="realizada_em" nullable="false" remarks="Data e hora da operação" size="19" type="DATETIME" typeCode="93"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_auditoria_funcionario" unique="false">
+            <column ascending="true" name="funcionario_id"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="carro" numRows="28" remarks="Veículo conhecido pelo sistema, próprio ou obtido de concorrente" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <child catalog="voce_aluga" column="carro_id" foreignKey="fk_alocacao_carro" implied="false" onDeleteCascade="false" table="alocacao_reserva"/>
+            <child catalog="voce_aluga" column="carro_id" foreignKey="fk_compra_carro_carro" implied="false" onDeleteCascade="false" table="compra_carro"/>
+            <child catalog="voce_aluga" column="carro_id" foreignKey="fk_locacao_carro" implied="false" onDeleteCascade="false" table="locacao"/>
+            <child catalog="voce_aluga" column="carro_id" foreignKey="fk_locacao_concorrente_carro" implied="false" onDeleteCascade="false" table="locacao_carro_concorrente"/>
+            <child catalog="voce_aluga" column="carro_id" foreignKey="fk_manutencao_carro" implied="false" onDeleteCascade="false" table="manutencao"/>
+            <child catalog="voce_aluga" column="carro_id" foreignKey="fk_transferencia_carro" implied="false" onDeleteCascade="false" table="transferencia_carro"/>
+            <child catalog="voce_aluga" column="carro_id" foreignKey="fk_venda_carro_carro" implied="false" onDeleteCascade="false" table="venda_carro"/>
+            <child catalog="voce_aluga" column="carro_id" foreignKey="fk_vistoria_carro" implied="false" onDeleteCascade="false" table="vistoria_carro"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="modelo_carro_id" nullable="false" remarks="Modelo e, por consequência, grupo" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_carro_modelo" implied="false" onDeleteCascade="false" table="modelo_carro"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="placa" nullable="true" remarks="Identificação do veículo" size="20" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="chassi" nullable="true" remarks="Identificação de fabricação" size="32" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="origem" nullable="false" remarks="Classificação do veículo" size="11" type="enum('PROPRIO', 'CONCORRENTE')" typeCode="1"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="filial_proprietaria_id" nullable="true" remarks="Filial proprietária, quando o veículo é próprio" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_carro_filial_proprietaria" implied="false" onDeleteCascade="false" table="filial"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="filial_presenca_id" nullable="true" remarks="Filial onde está fisicamente presente; nulo em trânsito ou locação" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_carro_filial_presenca" implied="false" onDeleteCascade="false" table="filial"/>
+         </column>
+         <column autoUpdated="false" defaultValue="0" digits="0" id="7" name="quilometragem_atual" nullable="false" remarks="Última leitura consolidada" size="10" type="INT UNSIGNED" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="DISPONIVEL" digits="0" id="8" name="status" nullable="false" remarks="Situação operacional atual" size="16" type="enum('DISPONIVEL', 'RESERVADO', 'LOCADO', 'EM_TRANSFERENCIA', 'EM_MANUTENCAO', 'INDISPONIVEL', 'VENDIDO')" typeCode="1"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_carro_filial_presenca" unique="false">
+            <column ascending="true" name="filial_presenca_id"/>
+         </index>
+         <index name="fk_carro_filial_proprietaria" unique="false">
+            <column ascending="true" name="filial_proprietaria_id"/>
+         </index>
+         <index name="fk_carro_modelo" unique="false">
+            <column ascending="true" name="modelo_carro_id"/>
+         </index>
+         <index name="uk_carro_chassi" unique="true">
+            <column ascending="true" name="chassi"/>
+         </index>
+         <index name="uk_carro_placa" unique="true">
+            <column ascending="true" name="placa"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="cartao_credito" numRows="13" remarks="Referência segura ao cartão de um cliente" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <child catalog="voce_aluga" column="cartao_garantia_id" foreignKey="fk_contrato_cartao" implied="false" onDeleteCascade="false" table="contrato"/>
+            <child catalog="voce_aluga" column="cartao_credito_id" foreignKey="fk_pagamento_cartao" implied="false" onDeleteCascade="false" table="pagamento"/>
+            <child catalog="voce_aluga" column="cartao_credito_id" foreignKey="fk_pre_autorizacao_cartao" implied="false" onDeleteCascade="false" table="pre_autorizacao_credito"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="cliente_id" nullable="false" remarks="Titular do cartão" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_cartao_credito_cliente" implied="false" onDeleteCascade="false" table="cliente"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="token_referencia" nullable="false" remarks="Token do provedor; nunca o número integral do cartão" size="180" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="ultimos_quatro" nullable="false" remarks="Quatro dígitos para identificação" size="4" type="CHAR" typeCode="1"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="bandeira" nullable="true" remarks="Bandeira" size="30" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="validade_mes" nullable="false" remarks="Mês de vencimento" size="3" type="TINYINT UNSIGNED" typeCode="-6"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="validade_ano" nullable="false" remarks="Ano de vencimento" size="5" type="SMALLINT UNSIGNED" typeCode="5"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_cartao_credito_cliente" unique="false">
+            <column ascending="true" name="cliente_id"/>
+         </index>
+         <index name="uk_cartao_credito_token" unique="true">
+            <column ascending="true" name="token_referencia"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="cliente" numRows="12" remarks="Pessoa que pode reservar, dirigir e pagar uma locação" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <child catalog="voce_aluga" column="cliente_id" foreignKey="fk_assinatura_cliente" implied="false" onDeleteCascade="false" table="assinatura_autorizacao_locacao"/>
+            <child catalog="voce_aluga" column="cliente_id" foreignKey="fk_cartao_credito_cliente" implied="false" onDeleteCascade="false" table="cartao_credito"/>
+            <child catalog="voce_aluga" column="cliente_id" foreignKey="fk_cliente_fidelidade_cliente" implied="false" onDeleteCascade="false" table="cliente_fidelidade"/>
+            <child catalog="voce_aluga" column="cliente_principal_id" foreignKey="fk_contrato_cliente" implied="false" onDeleteCascade="false" table="contrato"/>
+            <child catalog="voce_aluga" column="cliente_id" foreignKey="fk_habilitacao_cliente" implied="false" onDeleteCascade="false" table="habilitacao"/>
+            <child catalog="voce_aluga" column="cliente_id" foreignKey="fk_lista_negra_cliente" implied="false" onDeleteCascade="false" table="lista_negra"/>
+            <child catalog="voce_aluga" column="cliente_id" foreignKey="fk_ocorrencia_cliente" implied="false" onDeleteCascade="false" table="ocorrencia_cliente"/>
+            <child catalog="voce_aluga" column="cliente_id" foreignKey="fk_pagamento_cliente" implied="false" onDeleteCascade="false" table="pagamento"/>
+            <child catalog="voce_aluga" column="cliente_id" foreignKey="fk_reserva_cliente" implied="false" onDeleteCascade="false" table="reserva"/>
+            <child catalog="voce_aluga" column="cliente_id" foreignKey="fk_seguro_motorista_cliente" implied="false" onDeleteCascade="false" table="seguro_motorista"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="nome" nullable="false" remarks="Nome do cliente" size="150" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="cpf" nullable="true" remarks="Documento brasileiro, quando aplicável" size="11" type="CHAR" typeCode="1"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="data_nascimento" nullable="false" remarks="Data para verificar idade" size="10" type="DATE" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="email" nullable="true" remarks="Contato eletrônico" size="254" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="telefone" nullable="true" remarks="Contato telefônico para extensão e aviso de atraso [AJUSTE]" size="20" type="VARCHAR" typeCode="12"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="uk_cliente_cpf" unique="true">
+            <column ascending="true" name="cpf"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="cliente_fidelidade" numRows="1" remarks="Participação de um cliente qualificado no programa" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <child catalog="voce_aluga" column="cliente_fidelidade_id" foreignKey="fk_movimento_cliente_fidelidade" implied="false" onDeleteCascade="false" table="movimento_pontos"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="cliente_id" nullable="false" remarks="Participante" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_cliente_fidelidade_cliente" implied="false" onDeleteCascade="false" table="cliente"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="programa_fidelidade_id" nullable="false" remarks="Programa aplicável" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_cliente_fidelidade_programa" implied="false" onDeleteCascade="false" table="programa_fidelidade"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="qualificado_em" nullable="false" remarks="Data da qualificação" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="ATIVO" digits="0" id="4" name="status" nullable="false" remarks="Situação do participante" size="9" type="enum('ATIVO', 'SUSPENSO', 'ENCERRADO')" typeCode="1"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_cliente_fidelidade_programa" unique="false">
+            <column ascending="true" name="programa_fidelidade_id"/>
+         </index>
+         <index name="uk_cliente_fidelidade" unique="true">
+            <column ascending="true" name="cliente_id"/>
+            <column ascending="true" name="programa_fidelidade_id"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="compra_carro" numRows="28" remarks="Registro comercial da aquisição de um veículo próprio" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="carro_id" nullable="false" remarks="Carro comprado" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_compra_carro_carro" implied="false" onDeleteCascade="false" table="carro"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="transferencia_carro_id" nullable="false" remarks="Evento de entrada por compra" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_compra_carro_transferencia" implied="false" onDeleteCascade="false" table="transferencia_carro"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="comprado_em" nullable="false" remarks="Data da aquisição" size="10" type="DATE" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="4" name="valor" nullable="false" remarks="Preço de aquisição" size="12" type="DECIMAL" typeCode="3"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="uk_compra_carro_carro" unique="true">
+            <column ascending="true" name="carro_id"/>
+         </index>
+         <index name="uk_compra_carro_transferencia" unique="true">
+            <column ascending="true" name="transferencia_carro_id"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="contrato" numRows="6" remarks="Instrumento da locação, com motorista principal e cartão garantidor" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <child catalog="voce_aluga" column="contrato_id" foreignKey="fk_pre_autorizacao_contrato" implied="false" onDeleteCascade="false" table="pre_autorizacao_credito"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="locacao_id" nullable="false" remarks="Locação coberta pelo contrato" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_contrato_locacao" implied="false" onDeleteCascade="false" table="locacao"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="cliente_principal_id" nullable="false" remarks="Motorista principal e signatário" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_contrato_cliente" implied="false" onDeleteCascade="false" table="cliente"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="cartao_garantia_id" nullable="false" remarks="Cartão de um motorista autorizado" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_contrato_cartao" implied="false" onDeleteCascade="false" table="cartao_credito"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="assinado_em" nullable="true" remarks="Momento da assinatura" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="5" name="valor_estimado" nullable="false" remarks="Custo estimado para a pré-autorização" size="12" type="DECIMAL" typeCode="3"/>
+         <column autoUpdated="false" defaultValue="PENDENTE" digits="0" id="6" name="status" nullable="false" remarks="Estado contratual" size="9" type="enum('PENDENTE', 'ASSINADO', 'CANCELADO')" typeCode="1"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_contrato_cartao" unique="false">
+            <column ascending="true" name="cartao_garantia_id"/>
+         </index>
+         <index name="fk_contrato_cliente" unique="false">
+            <column ascending="true" name="cliente_principal_id"/>
+         </index>
+         <index name="uk_contrato_locacao" unique="true">
+            <column ascending="true" name="locacao_id"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="estacao_servico" numRows="2" remarks="Local que executa revisão ou reparo de veículos" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <child catalog="voce_aluga" column="estacao_servico_id" foreignKey="fk_estacao_filial_estacao" implied="false" onDeleteCascade="false" table="estacao_servico_filial"/>
+            <child catalog="voce_aluga" column="estacao_servico_id" foreignKey="fk_manutencao_estacao" implied="false" onDeleteCascade="false" table="manutencao"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="nome" nullable="false" remarks="Nome da estação" size="150" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="1" digits="0" id="2" name="ativa" nullable="false" remarks="Disponibilidade" size="1" type="BIT" typeCode="-7"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="estacao_servico_filial" numRows="3" remarks="Associação entre estação e filiais que ela atende" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="estacao_servico_id" nullable="false" remarks="Estação prestadora" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_estacao_filial_estacao" implied="false" onDeleteCascade="false" table="estacao_servico"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="filial_id" nullable="false" remarks="Filial atendida" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_estacao_filial_filial" implied="false" onDeleteCascade="false" table="filial"/>
+         </column>
+         <primaryKey column="estacao_servico_id" sequenceNumberInPK="1"/>
+         <primaryKey column="filial_id" sequenceNumberInPK="2"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="estacao_servico_id"/>
+            <column ascending="true" name="filial_id"/>
+         </index>
+         <index name="fk_estacao_filial_filial" unique="false">
+            <column ascending="true" name="filial_id"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="filial" numRows="3" remarks="Unidade da Você Aluga que atende reservas, retira e recebe veículos e responde pela frota" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <child catalog="voce_aluga" column="filial_presenca_id" foreignKey="fk_carro_filial_presenca" implied="false" onDeleteCascade="false" table="carro"/>
+            <child catalog="voce_aluga" column="filial_proprietaria_id" foreignKey="fk_carro_filial_proprietaria" implied="false" onDeleteCascade="false" table="carro"/>
+            <child catalog="voce_aluga" column="filial_id" foreignKey="fk_estacao_filial_filial" implied="false" onDeleteCascade="false" table="estacao_servico_filial"/>
+            <child catalog="voce_aluga" column="filial_id" foreignKey="fk_cota_filial" implied="false" onDeleteCascade="false" table="filial_grupo_cota"/>
+            <child catalog="voce_aluga" column="filial_id" foreignKey="fk_funcionario_filial" implied="false" onDeleteCascade="false" table="funcionario"/>
+            <child catalog="voce_aluga" column="filial_devolucao_prevista_id" foreignKey="fk_locacao_filial_devolucao_prevista" implied="false" onDeleteCascade="false" table="locacao"/>
+            <child catalog="voce_aluga" column="filial_devolucao_real_id" foreignKey="fk_locacao_filial_devolucao_real" implied="false" onDeleteCascade="false" table="locacao"/>
+            <child catalog="voce_aluga" column="filial_retirada_id" foreignKey="fk_locacao_filial_retirada" implied="false" onDeleteCascade="false" table="locacao"/>
+            <child catalog="voce_aluga" column="filial_devolucao_prevista_id" foreignKey="fk_reserva_filial_devolucao" implied="false" onDeleteCascade="false" table="reserva"/>
+            <child catalog="voce_aluga" column="filial_retirada_id" foreignKey="fk_reserva_filial_retirada" implied="false" onDeleteCascade="false" table="reserva"/>
+            <child catalog="voce_aluga" column="filial_solicitante_id" foreignKey="fk_solicitacao_carro_filial" implied="false" onDeleteCascade="false" table="solicitacao_carro"/>
+            <child catalog="voce_aluga" column="filial_destino_id" foreignKey="fk_transferencia_destino" implied="false" onDeleteCascade="false" table="transferencia_carro"/>
+            <child catalog="voce_aluga" column="filial_origem_id" foreignKey="fk_transferencia_origem" implied="false" onDeleteCascade="false" table="transferencia_carro"/>
+            <child catalog="voce_aluga" column="filial_id" foreignKey="fk_venda_carro_filial" implied="false" onDeleteCascade="false" table="venda_carro"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="nome" nullable="false" remarks="Identificação da filial" size="120" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="cidade" nullable="false" remarks="Cidade" size="100" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="pais" nullable="false" remarks="País" size="80" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="1" digits="0" id="4" name="ativa" nullable="false" remarks="Disponibilidade operacional" size="1" type="BIT" typeCode="-7"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="filial_grupo_cota" numRows="15" remarks="Cota definida para um grupo em uma filial" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="filial_id" nullable="false" remarks="Filial da cota" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_cota_filial" implied="false" onDeleteCascade="false" table="filial"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="grupo_carro_id" nullable="false" remarks="Grupo da cota" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_cota_grupo" implied="false" onDeleteCascade="false" table="grupo_carro"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="cota" nullable="false" remarks="Quantidade alvo definida pela empresa" size="10" type="INT UNSIGNED" typeCode="4"/>
+         <primaryKey column="filial_id" sequenceNumberInPK="1"/>
+         <primaryKey column="grupo_carro_id" sequenceNumberInPK="2"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="filial_id"/>
+            <column ascending="true" name="grupo_carro_id"/>
+         </index>
+         <index name="fk_cota_grupo" unique="false">
+            <column ascending="true" name="grupo_carro_id"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="funcionario" numRows="9" remarks="Pessoa vinculada a uma filial, com papel de gerente ou agente de locação" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <child catalog="voce_aluga" column="funcionario_id" foreignKey="fk_alocacao_funcionario" implied="false" onDeleteCascade="false" table="alocacao_reserva"/>
+            <child catalog="voce_aluga" column="funcionario_id" foreignKey="fk_auditoria_funcionario" implied="false" onDeleteCascade="false" table="auditoria"/>
+            <child catalog="voce_aluga" column="gerente_id" foreignKey="fk_locacao_concorrente_gerente" implied="false" onDeleteCascade="false" table="locacao_carro_concorrente"/>
+            <child catalog="voce_aluga" column="gerente_id" foreignKey="fk_solicitacao_carro_gerente" implied="false" onDeleteCascade="false" table="solicitacao_carro"/>
+            <child catalog="voce_aluga" column="funcionario_id" foreignKey="fk_vistoria_funcionario" implied="false" onDeleteCascade="false" table="vistoria_carro"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="filial_id" nullable="false" remarks="Filial de trabalho" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_funcionario_filial" implied="false" onDeleteCascade="false" table="filial"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="nome" nullable="false" remarks="Nome do funcionário" size="150" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="papel" nullable="false" remarks="Função na operação" size="7" type="enum('GERENTE', 'AGENTE')" typeCode="1"/>
+         <column autoUpdated="false" defaultValue="1" digits="0" id="4" name="ativo" nullable="false" remarks="Situação cadastral" size="1" type="BIT" typeCode="-7"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="login" nullable="false" remarks="Login de acesso ao sistema [AJUSTE]" size="60" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="senha_hash" nullable="false" remarks="Hash da senha com salt [AJUSTE]" size="100" type="VARCHAR" typeCode="12"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_funcionario_filial" unique="false">
+            <column ascending="true" name="filial_id"/>
+         </index>
+         <index name="uk_funcionario_login" unique="true">
+            <column ascending="true" name="login"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="grupo_carro" numRows="5" remarks="Categoria comercial usada para reservas, tarifa e upgrades" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <child catalog="voce_aluga" column="grupo_carro_id" foreignKey="fk_cota_grupo" implied="false" onDeleteCascade="false" table="filial_grupo_cota"/>
+            <child catalog="voce_aluga" column="grupo_carro_id" foreignKey="fk_modelo_carro_grupo" implied="false" onDeleteCascade="false" table="modelo_carro"/>
+            <child catalog="voce_aluga" column="grupo_carro_id" foreignKey="fk_reserva_grupo" implied="false" onDeleteCascade="false" table="reserva"/>
+            <child catalog="voce_aluga" column="grupo_carro_id" foreignKey="fk_solicitacao_carro_grupo" implied="false" onDeleteCascade="false" table="solicitacao_carro"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="codigo" nullable="false" remarks="Código do grupo, inclusive A como padrão" size="12" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="ordem_upgrade" nullable="false" remarks="Ordem da categoria para sugerir upgrades" size="5" type="SMALLINT UNSIGNED" typeCode="5"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="descricao" nullable="true" remarks="Descrição comercial" size="150" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="4" name="tarifa_diaria" nullable="false" remarks="Valor da diária do grupo [AJUSTE]" size="10" type="DECIMAL" typeCode="3"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="5" name="tarifa_hora" nullable="false" remarks="Valor da hora usado em atrasos de até 6 horas [AJUSTE]" size="10" type="DECIMAL" typeCode="3"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="uk_grupo_carro_codigo" unique="true">
+            <column ascending="true" name="codigo"/>
+         </index>
+         <index name="uk_grupo_carro_ordem" unique="true">
+            <column ascending="true" name="ordem_upgrade"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="habilitacao" numRows="12" remarks="Documento de direção de um cliente" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="cliente_id" nullable="false" remarks="Titular da habilitação" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_habilitacao_cliente" implied="false" onDeleteCascade="false" table="cliente"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="numero" nullable="false" remarks="Número do documento" size="40" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="categoria" nullable="true" remarks="Categoria de habilitação" size="15" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="data_primeira_habilitacao" nullable="false" remarks="Data para aferir um ano de licença" size="10" type="DATE" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="data_validade" nullable="false" remarks="Fim da validade" size="10" type="DATE" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="pais_emissor" nullable="false" remarks="País emissor" size="80" type="VARCHAR" typeCode="12"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_habilitacao_cliente" unique="false">
+            <column ascending="true" name="cliente_id"/>
+         </index>
+         <index name="uk_habilitacao_pais_numero" unique="true">
+            <column ascending="true" name="pais_emissor"/>
+            <column ascending="true" name="numero"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="lista_negra" numRows="1" remarks="Registro histórico de impedimento de um cliente" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="cliente_id" nullable="false" remarks="Cliente impedido" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_lista_negra_cliente" implied="false" onDeleteCascade="false" table="cliente"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="motivo" nullable="false" remarks="Justificativa do impedimento" size="500" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="data_inclusao" nullable="false" remarks="Início da restrição" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="data_remocao" nullable="true" remarks="Término, quando removida" size="19" type="DATETIME" typeCode="93"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_lista_negra_cliente" unique="false">
+            <column ascending="true" name="cliente_id"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="locacao" numRows="6" remarks="Uso efetivo de um carro, com ou sem reserva prévia" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <child catalog="voce_aluga" column="locacao_id" foreignKey="fk_assinatura_locacao" implied="false" onDeleteCascade="false" table="assinatura_autorizacao_locacao"/>
+            <child catalog="voce_aluga" column="locacao_id" foreignKey="fk_contrato_locacao" implied="false" onDeleteCascade="false" table="contrato"/>
+            <child catalog="voce_aluga" column="locacao_id" foreignKey="fk_locacao_concorrente_locacao" implied="false" onDeleteCascade="false" table="locacao_carro_concorrente"/>
+            <child catalog="voce_aluga" column="locacao_id" foreignKey="fk_movimento_locacao" implied="false" onDeleteCascade="false" table="movimento_pontos"/>
+            <child catalog="voce_aluga" column="locacao_id" foreignKey="fk_nota_fiscal_locacao" implied="false" onDeleteCascade="false" table="nota_fiscal"/>
+            <child catalog="voce_aluga" column="locacao_id" foreignKey="fk_ocorrencia_locacao" implied="false" onDeleteCascade="false" table="ocorrencia_cliente"/>
+            <child catalog="voce_aluga" column="locacao_id" foreignKey="fk_extensao_locacao" implied="false" onDeleteCascade="false" table="solicitacao_extensao_locacao"/>
+            <child catalog="voce_aluga" column="locacao_id" foreignKey="fk_vistoria_locacao" implied="false" onDeleteCascade="false" table="vistoria_carro"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="reserva_id" nullable="true" remarks="Reserva de origem; nulo para aluguel imediato" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_locacao_reserva" implied="false" onDeleteCascade="false" table="reserva"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="carro_id" nullable="false" remarks="Veículo entregue" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_locacao_carro" implied="false" onDeleteCascade="false" table="carro"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="filial_retirada_id" nullable="false" remarks="Filial da entrega" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_locacao_filial_retirada" implied="false" onDeleteCascade="false" table="filial"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="filial_devolucao_prevista_id" nullable="false" remarks="Local combinado de retorno" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_locacao_filial_devolucao_prevista" implied="false" onDeleteCascade="false" table="filial"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="filial_devolucao_real_id" nullable="true" remarks="Local efetivo de retorno" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_locacao_filial_devolucao_real" implied="false" onDeleteCascade="false" table="filial"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="retirada_prevista" nullable="false" remarks="Início previsto" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="retirada_real" nullable="true" remarks="Entrega efetiva" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="devolucao_prevista" nullable="false" remarks="Fim previsto, atualizado após extensão aceita" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="devolucao_real" nullable="true" remarks="Retorno efetivo" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="km_saida" nullable="true" remarks="Leitura na entrega" size="10" type="INT UNSIGNED" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="11" name="km_retorno" nullable="true" remarks="Leitura na devolução" size="10" type="INT UNSIGNED" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="PROGRAMADA" digits="0" id="12" name="status" nullable="false" remarks="Estado operacional" size="12" type="enum('PROGRAMADA', 'EM_ANDAMENTO', 'ENCERRADA', 'CANCELADA')" typeCode="1"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_locacao_carro" unique="false">
+            <column ascending="true" name="carro_id"/>
+         </index>
+         <index name="fk_locacao_filial_devolucao_prevista" unique="false">
+            <column ascending="true" name="filial_devolucao_prevista_id"/>
+         </index>
+         <index name="fk_locacao_filial_devolucao_real" unique="false">
+            <column ascending="true" name="filial_devolucao_real_id"/>
+         </index>
+         <index name="fk_locacao_filial_retirada" unique="false">
+            <column ascending="true" name="filial_retirada_id"/>
+         </index>
+         <index name="uk_locacao_reserva" unique="true">
+            <column ascending="true" name="reserva_id"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="locacao_carro_concorrente" numRows="0" remarks="Contratação excepcional de um carro de locadora externa" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="locacao_id" nullable="false" remarks="Locação atendida pelo carro externo" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_locacao_concorrente_locacao" implied="false" onDeleteCascade="false" table="locacao"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="carro_id" nullable="false" remarks="Veículo do concorrente cadastrado em carro" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_locacao_concorrente_carro" implied="false" onDeleteCascade="false" table="carro"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="locadora_externa_id" nullable="false" remarks="Empresa fornecedora" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_locacao_concorrente_locadora" implied="false" onDeleteCascade="false" table="locadora_externa"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="gerente_id" nullable="false" remarks="Gerente que autorizou" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_locacao_concorrente_gerente" implied="false" onDeleteCascade="false" table="funcionario"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="contratada_em" nullable="false" remarks="Momento do acordo" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="6" name="valor" nullable="true" remarks="Custo contratado" size="12" type="DECIMAL" typeCode="3"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_locacao_concorrente_carro" unique="false">
+            <column ascending="true" name="carro_id"/>
+         </index>
+         <index name="fk_locacao_concorrente_gerente" unique="false">
+            <column ascending="true" name="gerente_id"/>
+         </index>
+         <index name="fk_locacao_concorrente_locadora" unique="false">
+            <column ascending="true" name="locadora_externa_id"/>
+         </index>
+         <index name="uk_locacao_concorrente_locacao" unique="true">
+            <column ascending="true" name="locacao_id"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="locadora_externa" numRows="2" remarks="Empresa concorrente da qual se pode obter um veículo excepcionalmente" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <child catalog="voce_aluga" column="locadora_externa_id" foreignKey="fk_locacao_concorrente_locadora" implied="false" onDeleteCascade="false" table="locacao_carro_concorrente"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="nome" nullable="false" remarks="Razão ou nome comercial" size="150" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="cnpj" nullable="true" remarks="Documento, quando aplicável" size="14" type="CHAR" typeCode="1"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="uk_locadora_externa_cnpj" unique="true">
+            <column ascending="true" name="cnpj"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="manutencao" numRows="28" remarks="Serviço programado ou realizado em um carro, inclusive revisão periódica" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="carro_id" nullable="false" remarks="Carro em manutenção" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_manutencao_carro" implied="false" onDeleteCascade="false" table="carro"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="estacao_servico_id" nullable="false" remarks="Unidade executora" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_manutencao_estacao" implied="false" onDeleteCascade="false" table="estacao_servico"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="tipo" nullable="false" remarks="Natureza do serviço" size="8" type="enum('REVISAO', 'CONSERTO')" typeCode="1"/>
+         <column autoUpdated="false" defaultValue="AGENDADA" digits="0" id="4" name="status" nullable="false" remarks="Andamento" size="12" type="enum('AGENDADA', 'EM_ANDAMENTO', 'CONCLUIDA', 'CANCELADA')" typeCode="1"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="inicio_previsto" nullable="false" remarks="Data e hora agendadas" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="fim_previsto" nullable="false" remarks="Término estimado" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="inicio_real" nullable="true" remarks="Início efetivo" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="8" name="fim_real" nullable="true" remarks="Término efetivo" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="9" name="km_programado" nullable="true" remarks="Quilometragem alvo da revisão" size="10" type="INT UNSIGNED" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="km_execucao" nullable="true" remarks="Leitura ao concluir" size="10" type="INT UNSIGNED" typeCode="4"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_manutencao_carro" unique="false">
+            <column ascending="true" name="carro_id"/>
+         </index>
+         <index name="fk_manutencao_estacao" unique="false">
+            <column ascending="true" name="estacao_servico_id"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="modelo_carro" numRows="11" remarks="Modelo de veículo pertencente a exatamente um grupo" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <child catalog="voce_aluga" column="modelo_carro_id" foreignKey="fk_carro_modelo" implied="false" onDeleteCascade="false" table="carro"/>
+            <child catalog="voce_aluga" column="modelo_carro_id" foreignKey="fk_reserva_modelo" implied="false" onDeleteCascade="false" table="reserva"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="grupo_carro_id" nullable="false" remarks="Grupo do modelo" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_modelo_carro_grupo" implied="false" onDeleteCascade="false" table="grupo_carro"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="nome" nullable="false" remarks="Marca e modelo" size="120" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="0" digits="0" id="3" name="compra_autorizada" nullable="false" remarks="Indica se o modelo consta da lista autorizada para compra" size="1" type="BIT" typeCode="-7"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="uk_modelo_carro_grupo_nome" unique="true">
+            <column ascending="true" name="grupo_carro_id"/>
+            <column ascending="true" name="nome"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="movimento_pontos" numRows="4" remarks="Livro razão de pontos ganhos, usados, expirados ou ajustados" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="cliente_fidelidade_id" nullable="false" remarks="Conta de pontos" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_movimento_cliente_fidelidade" implied="false" onDeleteCascade="false" table="cliente_fidelidade"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="locacao_id" nullable="true" remarks="Locação de origem ou de resgate" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_movimento_locacao" implied="false" onDeleteCascade="false" table="locacao"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="reserva_id" nullable="true" remarks="Reserva da locação grátis, quando houver" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_movimento_reserva" implied="false" onDeleteCascade="false" table="reserva"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="tipo" nullable="false" remarks="Natureza da movimentação" size="9" type="enum('GANHO', 'RESGATE', 'EXPIRACAO', 'AJUSTE')" typeCode="1"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="pontos" nullable="false" remarks="Crédito positivo ou débito negativo" size="10" type="INT" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="ocorrido_em" nullable="false" remarks="Hora do evento" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="validade_em" nullable="true" remarks="Validade de um lote ganho" size="19" type="DATETIME" typeCode="93"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_movimento_cliente_fidelidade" unique="false">
+            <column ascending="true" name="cliente_fidelidade_id"/>
+         </index>
+         <index name="fk_movimento_locacao" unique="false">
+            <column ascending="true" name="locacao_id"/>
+         </index>
+         <index name="fk_movimento_reserva" unique="false">
+            <column ascending="true" name="reserva_id"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="nota_fiscal" numRows="4" remarks="Documento de cobrança consolidado para uma locação" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <child catalog="voce_aluga" column="nota_fiscal_id" foreignKey="fk_nota_fiscal_item_nota" implied="false" onDeleteCascade="false" table="nota_fiscal_item"/>
+            <child catalog="voce_aluga" column="nota_fiscal_id" foreignKey="fk_pagamento_nota" implied="false" onDeleteCascade="false" table="pagamento"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="locacao_id" nullable="false" remarks="Locação faturada" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_nota_fiscal_locacao" implied="false" onDeleteCascade="false" table="locacao"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="numero" nullable="true" remarks="Identificação da nota" size="60" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="emitida_em" nullable="true" remarks="Momento da emissão" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="4" name="valor_total" nullable="false" remarks="Soma dos itens da nota" size="12" type="DECIMAL" typeCode="3"/>
+         <column autoUpdated="false" defaultValue="RASCUNHO" digits="0" id="5" name="status" nullable="false" remarks="Situação do documento" size="9" type="enum('RASCUNHO', 'EMITIDA', 'CANCELADA')" typeCode="1"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="uk_nota_fiscal_locacao" unique="true">
+            <column ascending="true" name="locacao_id"/>
+         </index>
+         <index name="uk_nota_fiscal_numero" unique="true">
+            <column ascending="true" name="numero"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="nota_fiscal_item" numRows="8" remarks="Parcela discriminada da cobrança de uma nota fiscal" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="nota_fiscal_id" nullable="false" remarks="Nota que contém o item" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_nota_fiscal_item_nota" implied="false" onDeleteCascade="false" table="nota_fiscal"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="tipo" nullable="false" remarks="Classificação de cobrança" size="18" type="enum('DIARIA', 'ATRASO', 'RETORNO_FORA_PONTO', 'COMBUSTIVEL', 'DANO', 'SEGURO', 'IMPOSTO', 'OUTRO')" typeCode="1"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="descricao" nullable="false" remarks="Descrição legível" size="250" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="4" name="valor" nullable="false" remarks="Valor cobrado" size="12" type="DECIMAL" typeCode="3"/>
+         <column autoUpdated="false" defaultValue="0" digits="0" id="5" name="elegivel_pontos" nullable="false" remarks="Somente custo básico pode ser pago com pontos" size="1" type="BIT" typeCode="-7"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_nota_fiscal_item_nota" unique="false">
+            <column ascending="true" name="nota_fiscal_id"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="ocorrencia_cliente" numRows="2" remarks="Histórico de acidentes, problemas financeiros e outros incidentes" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="cliente_id" nullable="false" remarks="Cliente envolvido" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_ocorrencia_cliente" implied="false" onDeleteCascade="false" table="cliente"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="locacao_id" nullable="true" remarks="Locação associada, quando houver" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_ocorrencia_locacao" implied="false" onDeleteCascade="false" table="locacao"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="tipo" nullable="false" remarks="Classe da ocorrência [AJUSTE: novos tipos]" size="30" type="enum('ACIDENTE', 'PAGAMENTO', 'OUTRA', 'NAO_COMPARECIMENTO', 'NOTIFICACAO_ATRASO', 'ACIONAMENTO_SEGURADORA_POLICIA')" typeCode="1"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="descricao" nullable="false" remarks="Descrição do fato" size="1000" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="data_hora" nullable="false" remarks="Momento da ocorrência" size="19" type="DATETIME" typeCode="93"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_ocorrencia_cliente" unique="false">
+            <column ascending="true" name="cliente_id"/>
+         </index>
+         <index name="fk_ocorrencia_locacao" unique="false">
+            <column ascending="true" name="locacao_id"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="pagamento" numRows="4" remarks="Operação financeira que aponta diretamente para a nota fiscal" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="nota_fiscal_id" nullable="false" remarks="Nota quitada" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_pagamento_nota" implied="false" onDeleteCascade="false" table="nota_fiscal"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="cliente_id" nullable="false" remarks="Pagador" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_pagamento_cliente" implied="false" onDeleteCascade="false" table="cliente"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="cartao_credito_id" nullable="true" remarks="Cartão usado, se pagamento por cartão" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_pagamento_cartao" implied="false" onDeleteCascade="false" table="cartao_credito"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="forma" nullable="false" remarks="Meio de pagamento" size="14" type="enum('DINHEIRO', 'CARTAO_CREDITO')" typeCode="1"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="5" name="valor" nullable="false" remarks="Valor pago" size="12" type="DECIMAL" typeCode="3"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="pago_em" nullable="false" remarks="Data e hora do pagamento" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="status" nullable="false" remarks="Resultado financeiro" size="10" type="enum('PENDENTE', 'CONFIRMADO', 'ESTORNADO')" typeCode="1"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_pagamento_cartao" unique="false">
+            <column ascending="true" name="cartao_credito_id"/>
+         </index>
+         <index name="fk_pagamento_cliente" unique="false">
+            <column ascending="true" name="cliente_id"/>
+         </index>
+         <index name="fk_pagamento_nota" unique="false">
+            <column ascending="true" name="nota_fiscal_id"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="parametro_sistema" numRows="18" remarks="Valores de regra de negócio configuráveis [AJUSTE]" type="TABLE">
+         <column autoUpdated="false" defaultValue="null" digits="0" id="0" name="chave" nullable="false" remarks="Nome do parâmetro" size="60" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="valor" nullable="false" remarks="Valor configurado" size="100" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="descricao" nullable="false" remarks="Finalidade do parâmetro" size="250" type="VARCHAR" typeCode="12"/>
+         <primaryKey column="chave" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="chave"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="pre_autorizacao_credito" numRows="6" remarks="Reserva de crédito efetuada antes de liberar o carro" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="contrato_id" nullable="false" remarks="Contrato garantido" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_pre_autorizacao_contrato" implied="false" onDeleteCascade="false" table="contrato"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="cartao_credito_id" nullable="false" remarks="Cartão utilizado na autorização" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_pre_autorizacao_cartao" implied="false" onDeleteCascade="false" table="cartao_credito"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="3" name="valor" nullable="false" remarks="Valor reservado" size="12" type="DECIMAL" typeCode="3"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="status" nullable="false" remarks="Resultado da operação" size="10" type="enum('SOLICITADA', 'AUTORIZADA', 'NEGADA', 'CANCELADA', 'CAPTURADA')" typeCode="1"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="solicitada_em" nullable="false" remarks="Momento do pedido" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="codigo_referencia" nullable="true" remarks="Identificação no provedor" size="100" type="VARCHAR" typeCode="12"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_pre_autorizacao_cartao" unique="false">
+            <column ascending="true" name="cartao_credito_id"/>
+         </index>
+         <index name="fk_pre_autorizacao_contrato" unique="false">
+            <column ascending="true" name="contrato_id"/>
+         </index>
+         <index name="uk_pre_autorizacao_codigo" unique="true">
+            <column ascending="true" name="codigo_referencia"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="programa_fidelidade" numRows="1" remarks="Definição do programa gratuito de pontos" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <child catalog="voce_aluga" column="programa_fidelidade_id" foreignKey="fk_cliente_fidelidade_programa" implied="false" onDeleteCascade="false" table="cliente_fidelidade"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="nome" nullable="false" remarks="Nome do programa" size="100" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="locacoes_qualificacao" nullable="false" remarks="Locações exigidas em um ano" size="5" type="SMALLINT UNSIGNED" typeCode="5"/>
+         <column autoUpdated="false" defaultValue="null" digits="4" id="3" name="pontos_por_real" nullable="false" remarks="Taxa configurável de acúmulo" size="10" type="DECIMAL" typeCode="3"/>
+         <column autoUpdated="false" defaultValue="1" digits="0" id="4" name="ativo" nullable="false" remarks="Programa vigente" size="1" type="BIT" typeCode="-7"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="uk_programa_fidelidade_nome" unique="true">
+            <column ascending="true" name="nome"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="reserva" numRows="8" remarks="Pedido antecipado por grupo e modelo opcional, sem carro fixo" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <child catalog="voce_aluga" column="reserva_id" foreignKey="fk_alocacao_reserva" implied="false" onDeleteCascade="false" table="alocacao_reserva"/>
+            <child catalog="voce_aluga" column="reserva_id" foreignKey="fk_locacao_reserva" implied="false" onDeleteCascade="false" table="locacao"/>
+            <child catalog="voce_aluga" column="reserva_id" foreignKey="fk_movimento_reserva" implied="false" onDeleteCascade="false" table="movimento_pontos"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="cliente_id" nullable="false" remarks="Cliente solicitante" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_reserva_cliente" implied="false" onDeleteCascade="false" table="cliente"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="filial_retirada_id" nullable="false" remarks="Filial prevista para retirada" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_reserva_filial_retirada" implied="false" onDeleteCascade="false" table="filial"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="filial_devolucao_prevista_id" nullable="false" remarks="Filial prevista para devolução" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_reserva_filial_devolucao" implied="false" onDeleteCascade="false" table="filial"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="grupo_carro_id" nullable="false" remarks="Grupo solicitado; A quando omitido" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_reserva_grupo" implied="false" onDeleteCascade="false" table="grupo_carro"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="modelo_carro_id" nullable="true" remarks="Preferência opcional de modelo" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_reserva_modelo" implied="false" onDeleteCascade="false" table="modelo_carro"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="retirada_prevista" nullable="false" remarks="Horário combinado de coleta" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="devolucao_prevista" nullable="false" remarks="Horário previsto de retorno" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="0" digits="0" id="8" name="garantida_cartao" nullable="false" remarks="Indica reserva garantida por cartão" size="1" type="BIT" typeCode="-7"/>
+         <column autoUpdated="false" defaultValue="PENDENTE" digits="0" id="9" name="status" nullable="false" remarks="Estado da reserva" size="14" type="enum('PENDENTE', 'CONFIRMADA', 'ALOCADA', 'ATENDIDA', 'CANCELADA', 'NAO_COMPARECEU')" typeCode="1"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="10" name="criada_em" nullable="false" remarks="Registro do pedido" size="19" type="DATETIME" typeCode="93"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_reserva_cliente" unique="false">
+            <column ascending="true" name="cliente_id"/>
+         </index>
+         <index name="fk_reserva_filial_devolucao" unique="false">
+            <column ascending="true" name="filial_devolucao_prevista_id"/>
+         </index>
+         <index name="fk_reserva_filial_retirada" unique="false">
+            <column ascending="true" name="filial_retirada_id"/>
+         </index>
+         <index name="fk_reserva_grupo" unique="false">
+            <column ascending="true" name="grupo_carro_id"/>
+         </index>
+         <index name="fk_reserva_modelo" unique="false">
+            <column ascending="true" name="modelo_carro_id"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="seguro_motorista" numRows="12" remarks="Apólice de seguro do motorista autorizado [AJUSTE]" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="cliente_id" nullable="false" remarks="Motorista segurado" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_seguro_motorista_cliente" implied="false" onDeleteCascade="false" table="cliente"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="seguradora" nullable="false" remarks="Companhia de seguros" size="120" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="numero_apolice" nullable="false" remarks="Número da apólice" size="60" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="paises_cobertos" nullable="false" remarks="Países cobertos, separados por vírgula" size="250" type="VARCHAR" typeCode="12"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="data_validade" nullable="false" remarks="Fim da vigência" size="10" type="DATE" typeCode="91"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_seguro_motorista_cliente" unique="false">
+            <column ascending="true" name="cliente_id"/>
+         </index>
+         <index name="uk_seguro_motorista_apolice" unique="true">
+            <column ascending="true" name="seguradora"/>
+            <column ascending="true" name="numero_apolice"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="solicitacao_carro" numRows="0" remarks="Demanda de uma filial por carros de um grupo" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <child catalog="voce_aluga" column="solicitacao_carro_id" foreignKey="fk_atendimento_solicitacao" implied="false" onDeleteCascade="false" table="atendimento_solicitacao_carro"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="filial_solicitante_id" nullable="false" remarks="Unidade que necessita dos carros" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_solicitacao_carro_filial" implied="false" onDeleteCascade="false" table="filial"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="grupo_carro_id" nullable="false" remarks="Grupo solicitado" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_solicitacao_carro_grupo" implied="false" onDeleteCascade="false" table="grupo_carro"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="gerente_id" nullable="false" remarks="Gerente responsável" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_solicitacao_carro_gerente" implied="false" onDeleteCascade="false" table="funcionario"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="quantidade" nullable="false" remarks="Número solicitado" size="10" type="INT UNSIGNED" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="solicitada_em" nullable="false" remarks="Momento do pedido" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="ABERTA" digits="0" id="6" name="status" nullable="false" remarks="Andamento" size="9" type="enum('ABERTA', 'PARCIAL', 'ATENDIDA', 'CANCELADA')" typeCode="1"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="justificativa" nullable="true" remarks="Motivo da necessidade" size="500" type="VARCHAR" typeCode="12"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_solicitacao_carro_filial" unique="false">
+            <column ascending="true" name="filial_solicitante_id"/>
+         </index>
+         <index name="fk_solicitacao_carro_gerente" unique="false">
+            <column ascending="true" name="gerente_id"/>
+         </index>
+         <index name="fk_solicitacao_carro_grupo" unique="false">
+            <column ascending="true" name="grupo_carro_id"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="solicitacao_extensao_locacao" numRows="0" remarks="Pedido de ampliação do prazo da locação e sua decisão" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="locacao_id" nullable="false" remarks="Locação afetada" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_extensao_locacao" implied="false" onDeleteCascade="false" table="locacao"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="devolucao_anterior" nullable="false" remarks="Prazo vigente antes da decisão" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="devolucao_solicitada" nullable="false" remarks="Novo prazo pedido" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="solicitada_em" nullable="false" remarks="Hora do contato" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="decidida_em" nullable="true" remarks="Hora da decisão" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="PENDENTE" digits="0" id="6" name="status" nullable="false" remarks="Resultado" size="8" type="enum('PENDENTE', 'APROVADA', 'RECUSADA')" typeCode="1"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="motivo_recusa" nullable="true" remarks="Justificativa se recusada" size="500" type="VARCHAR" typeCode="12"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_extensao_locacao" unique="false">
+            <column ascending="true" name="locacao_id"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="transferencia_carro" numRows="28" remarks="Evento de entrada ou mudança de propriedade entre filiais" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <child catalog="voce_aluga" column="transferencia_carro_id" foreignKey="fk_atendimento_transferencia" implied="false" onDeleteCascade="false" table="atendimento_solicitacao_carro"/>
+            <child catalog="voce_aluga" column="transferencia_carro_id" foreignKey="fk_compra_carro_transferencia" implied="false" onDeleteCascade="false" table="compra_carro"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="carro_id" nullable="false" remarks="Veículo movimentado" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_transferencia_carro" implied="false" onDeleteCascade="false" table="carro"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="filial_origem_id" nullable="true" remarks="Origem; nula em compra" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_transferencia_origem" implied="false" onDeleteCascade="false" table="filial"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="filial_destino_id" nullable="false" remarks="Filial proprietária após o evento" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_transferencia_destino" implied="false" onDeleteCascade="false" table="filial"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="tipo" nullable="false" remarks="Razão da mudança de propriedade" size="22" type="enum('ENTRE_FILIAIS', 'DEVOLUCAO_OUTRA_FILIAL', 'COMPRA')" typeCode="1"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="ocorrida_em" nullable="false" remarks="Instante de transferência de propriedade" size="19" type="DATETIME" typeCode="93"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_transferencia_carro" unique="false">
+            <column ascending="true" name="carro_id"/>
+         </index>
+         <index name="fk_transferencia_destino" unique="false">
+            <column ascending="true" name="filial_destino_id"/>
+         </index>
+         <index name="fk_transferencia_origem" unique="false">
+            <column ascending="true" name="filial_origem_id"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="venda_carro" numRows="0" remarks="Registro comercial da saída definitiva de um carro próprio" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="carro_id" nullable="false" remarks="Carro vendido" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_venda_carro_carro" implied="false" onDeleteCascade="false" table="carro"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="filial_id" nullable="false" remarks="Filial proprietária na venda" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_venda_carro_filial" implied="false" onDeleteCascade="false" table="filial"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="vendido_em" nullable="false" remarks="Data da venda" size="10" type="DATE" typeCode="91"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="quilometragem" nullable="false" remarks="Leitura no ato da venda" size="10" type="INT UNSIGNED" typeCode="4"/>
+         <column autoUpdated="false" defaultValue="null" digits="2" id="5" name="valor" nullable="false" remarks="Valor obtido" size="12" type="DECIMAL" typeCode="3"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_venda_carro_filial" unique="false">
+            <column ascending="true" name="filial_id"/>
+         </index>
+         <index name="uk_venda_carro_carro" unique="true">
+            <column ascending="true" name="carro_id"/>
+         </index>
+      </table>
+      <table catalog="voce_aluga" name="vistoria_carro" numRows="10" remarks="Inspeção do carro na entrega ou devolução, com registro de condição e danos" type="TABLE">
+         <column autoUpdated="true" defaultValue="null" digits="0" id="0" name="id" nullable="false" remarks="Identificador da linha" size="20" type="BIGINT UNSIGNED" typeCode="-5"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="1" name="locacao_id" nullable="false" remarks="Locação vistoriada" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_vistoria_locacao" implied="false" onDeleteCascade="false" table="locacao"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="2" name="carro_id" nullable="false" remarks="Veículo inspecionado" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_vistoria_carro" implied="false" onDeleteCascade="false" table="carro"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="3" name="funcionario_id" nullable="false" remarks="Agente responsável" size="20" type="BIGINT UNSIGNED" typeCode="-5">
+            <parent catalog="voce_aluga" column="id" foreignKey="fk_vistoria_funcionario" implied="false" onDeleteCascade="false" table="funcionario"/>
+         </column>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="4" name="tipo" nullable="false" remarks="Momento da inspeção" size="11" type="enum('PRE_ENTREGA', 'DEVOLUCAO')" typeCode="1"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="5" name="realizada_em" nullable="false" remarks="Data e hora da inspeção" size="19" type="DATETIME" typeCode="93"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="6" name="condicoes" nullable="false" remarks="Pneus, freios, luzes, limpeza, combustível e danos" size="65535" type="TEXT" typeCode="-1"/>
+         <column autoUpdated="false" defaultValue="null" digits="0" id="7" name="aprovada" nullable="false" remarks="Resultado da vistoria" size="1" type="BIT" typeCode="-7"/>
+         <primaryKey column="id" sequenceNumberInPK="1"/>
+         <index name="PRIMARY" unique="true">
+            <column ascending="true" name="id"/>
+         </index>
+         <index name="fk_vistoria_carro" unique="false">
+            <column ascending="true" name="carro_id"/>
+         </index>
+         <index name="fk_vistoria_funcionario" unique="false">
+            <column ascending="true" name="funcionario_id"/>
+         </index>
+         <index name="fk_vistoria_locacao" unique="false">
+            <column ascending="true" name="locacao_id"/>
+         </index>
+      </table>
+   </tables>
+</database>

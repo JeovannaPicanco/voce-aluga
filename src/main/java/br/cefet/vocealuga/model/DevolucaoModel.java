@@ -214,10 +214,11 @@ public class DevolucaoModel extends ModeloBase {
     /**
      * Calcula as parcelas da cobrança final.
      * <p>
-     * Devolução antecipada recalcula as diárias pelo período efetivo;
-     * devolução atrasada cobra as diárias previstas e a multa de atraso.
-     * Somam-se a taxa de retorno fora de ponto, o dano de responsabilidade
-     * do cliente, o combustível e, por fim, o imposto.
+     * Devolução antecipada recalcula as diárias pelo período efetivo (RN37);
+     * devolução atrasada cobra as diárias previstas e a multa de atraso (RN12).
+     * Somam-se a taxa de retorno fora de ponto quando o carro volta a uma filial
+     * diferente da retirada (RN28), o dano de responsabilidade
+     * do cliente (RN36), o combustível e, por fim, o imposto.
      *
      * @param locacao locação devolvida
      * @param dados   dados do retorno
@@ -238,9 +239,9 @@ public class DevolucaoModel extends ModeloBase {
         if (multa.signum() > 0) {
             itens.add(new ItemCobranca(TipoItemNotaFiscal.ATRASO, "Atraso na devolução", multa, false));
         }
-        if (!Objects.equals(dados.filialRetornoId(), locacao.getFilialDevolucaoPrevistaId())) {
-            itens.add(new ItemCobranca(TipoItemNotaFiscal.RETORNO_FORA_PONTO, "Devolução fora da filial combinada",
-                    this.calculoTarifa.taxaRetornoForaDePonto(), false));
+        if (!Objects.equals(dados.filialRetornoId(), locacao.getFilialRetiradaId())) {
+            itens.add(new ItemCobranca(TipoItemNotaFiscal.RETORNO_FORA_PONTO, "Devolução em filial diferente da retirada",
+                    calculoTarifa.taxaRetornoForaDePonto(), false));
         }
         if (!dados.tanqueCheio()) {
             itens.add(new ItemCobranca(TipoItemNotaFiscal.COMBUSTIVEL, "Complemento de combustível",

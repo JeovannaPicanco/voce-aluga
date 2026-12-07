@@ -52,9 +52,6 @@ public class ReservaController extends ControladorTela implements Observador {
     @FXML private ComboBox<Cliente> campoCliente;
     /** Seletor "Filial de retirada". */
     @FXML private ComboBox<Filial> campoFilialRetirada;
-    /** Seletor "Filial de devolução". */
-    @FXML private ComboBox<Filial> campoFilialDevolucao;
-    /** Seletor "Grupo". */
     @FXML private ComboBox<GrupoCarro> campoGrupo;
     /** Seletor "Modelo". */
     @FXML private ComboBox<ModeloCarro> campoModelo;
@@ -165,18 +162,17 @@ public class ReservaController extends ControladorTela implements Observador {
      * Preenche as listas de clientes, filiais e grupos e os mapas de exibição.
      */
     private void carregarListas() {
-        this.executar(() -> {
-            List<Cliente> listaClientes = this.model.listarClientes();
-            List<Filial> filiais = this.model.listarFiliais();
-            List<GrupoCarro> grupos = this.model.listarGrupos();
-            listaClientes.forEach(c -> this.nomesClientes.put(c.getId(), c.getNome()));
-            filiais.forEach(f -> this.nomesFiliais.put(f.getId(), f.getNome()));
-            grupos.forEach(g -> this.codigosGrupos.put(g.getId(), g.getCodigo()));
-            this.campoCliente.setItems(FXCollections.observableArrayList(listaClientes));
-            this.campoFilialRetirada.setItems(FXCollections.observableArrayList(filiais));
-            this.campoFilialDevolucao.setItems(FXCollections.observableArrayList(filiais));
-            this.campoGrupo.setItems(FXCollections.observableArrayList(grupos));
-            this.carregarModelos(null);
+        executar(() -> {
+            List<Cliente> listaClientes = model.listarClientes();
+            List<Filial> filiais = model.listarFiliais();
+            List<GrupoCarro> grupos = model.listarGrupos();
+            listaClientes.forEach(c -> nomesClientes.put(c.getId(), c.getNome()));
+            filiais.forEach(f -> nomesFiliais.put(f.getId(), f.getNome()));
+            grupos.forEach(g -> codigosGrupos.put(g.getId(), g.getCodigo()));
+            campoCliente.setItems(FXCollections.observableArrayList(listaClientes));
+            campoFilialRetirada.setItems(FXCollections.observableArrayList(filiais));
+            campoGrupo.setItems(FXCollections.observableArrayList(grupos));
+            carregarModelos(null);
         });
     }
 
@@ -218,14 +214,13 @@ public class ReservaController extends ControladorTela implements Observador {
     @FXML
     private void registrar() {
         Reserva dados = new Reserva();
-        if (this.executar(() -> {
-            dados.setClienteId(this.campoCliente.getValue() == null ? null : this.campoCliente.getValue().getId());
-            dados.setFilialRetiradaId(this.campoFilialRetirada.getValue() == null ? null : this.campoFilialRetirada.getValue().getId());
-            dados.setFilialDevolucaoPrevistaId(this.campoFilialDevolucao.getValue() == null ? null : this.campoFilialDevolucao.getValue().getId());
-            dados.setGrupoCarroId(this.campoGrupo.getValue() == null ? null : this.campoGrupo.getValue().getId());
-            dados.setModeloCarroId(this.campoModelo.getValue() == null ? null : this.campoModelo.getValue().getId());
-            LocalDateTime retirada = this.lerDataHora(this.campoDataRetirada, this.campoHoraRetirada, "retirada");
-            LocalDateTime devolucao = this.lerDataHora(this.campoDataDevolucao, this.campoHoraDevolucao, "devolução");
+        if (executar(() -> {
+            dados.setClienteId(campoCliente.getValue() == null ? null : campoCliente.getValue().getId());
+            dados.setFilialRetiradaId(campoFilialRetirada.getValue() == null ? null : campoFilialRetirada.getValue().getId());
+            dados.setGrupoCarroId(campoGrupo.getValue() == null ? null : campoGrupo.getValue().getId());
+            dados.setModeloCarroId(campoModelo.getValue() == null ? null : campoModelo.getValue().getId());
+            LocalDateTime retirada = lerDataHora(campoDataRetirada, campoHoraRetirada, "retirada");
+            LocalDateTime devolucao = lerDataHora(campoDataDevolucao, campoHoraDevolucao, "devolução");
             dados.setRetiradaPrevista(retirada);
             dados.setDevolucaoPrevista(devolucao);
             dados.setGarantidaCartao(this.campoGarantida.isSelected());
@@ -241,17 +236,16 @@ public class ReservaController extends ControladorTela implements Observador {
      */
     @FXML
     private void limpar() {
-        this.campoCliente.setValue(null);
-        this.campoFilialRetirada.setValue(null);
-        this.campoFilialDevolucao.setValue(null);
-        this.campoGrupo.setValue(null);
-        this.campoModelo.setValue(null);
-        this.campoDataRetirada.setValue(null);
-        this.campoHoraRetirada.clear();
-        this.campoDataDevolucao.setValue(null);
-        this.campoHoraDevolucao.clear();
-        this.campoGarantida.setSelected(false);
-        this.rotuloCapacidade.setText("");
+        campoCliente.setValue(null);
+        campoFilialRetirada.setValue(null);
+        campoGrupo.setValue(null);
+        campoModelo.setValue(null);
+        campoDataRetirada.setValue(null);
+        campoHoraRetirada.clear();
+        campoDataDevolucao.setValue(null);
+        campoHoraDevolucao.clear();
+        campoGarantida.setSelected(false);
+        rotuloCapacidade.setText("");
     }
 
     /**

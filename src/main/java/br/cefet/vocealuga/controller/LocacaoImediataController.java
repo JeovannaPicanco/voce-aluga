@@ -6,7 +6,6 @@ import br.cefet.vocealuga.model.LocacaoModel;
 import br.cefet.vocealuga.model.Modelos;
 import br.cefet.vocealuga.model.entity.CartaoCredito;
 import br.cefet.vocealuga.model.entity.Cliente;
-import br.cefet.vocealuga.model.entity.Filial;
 import br.cefet.vocealuga.model.entity.GrupoCarro;
 import br.cefet.vocealuga.model.entity.Locacao;
 import br.cefet.vocealuga.model.observer.Observador;
@@ -39,9 +38,6 @@ public class LocacaoImediataController extends ControladorTela implements Observ
     @FXML private DatePicker campoDevolucaoData;
     /** Campo de texto da hora (HH:mm) de "Devolução prevista". */
     @FXML private TextField campoDevolucaoHora;
-    /** Seletor "Filial de devolução". */
-    @FXML private ComboBox<Filial> campoFilialDevolucao;
-    /** Seletor "Cartão garantidor". */
     @FXML private ComboBox<CartaoCredito> campoCartao;
     /** Tabela de carros livres do grupo. */
     @FXML private TableView<CarroDisponivel> tabelaCarros;
@@ -124,15 +120,14 @@ public class LocacaoImediataController extends ControladorTela implements Observ
     @FXML
     private void registrar() {
         Locacao[] registrada = new Locacao[1];
-        if (!this.executar(() -> {
-            Cliente cliente = this.campoCliente.getValue();
-            GrupoCarro grupo = this.campoGrupo.getValue();
-            Filial devolucao = this.campoFilialDevolucao.getValue();
-            CartaoCredito cartao = this.campoCartao.getValue();
-            registrada[0] = this.model.registrarLocacaoImediata(new DadosLocacaoImediata(
+        if (!executar(() -> {
+            Cliente cliente = campoCliente.getValue();
+            GrupoCarro grupo = campoGrupo.getValue();
+            CartaoCredito cartao = campoCartao.getValue();
+            registrada[0] = model.registrarLocacaoImediata(new DadosLocacaoImediata(
                     cliente == null ? null : cliente.getId(),
                     null,
-                    devolucao == null ? null : devolucao.getId(),
+                    null,
                     grupo == null ? null : grupo.getId(),
                     this.lerDataHora(this.campoDevolucaoData, this.campoDevolucaoHora, "devolução"),
                     cartao == null ? null : cartao.getId()));
@@ -149,18 +144,12 @@ public class LocacaoImediataController extends ControladorTela implements Observ
     }
 
     /**
-     * Carrega clientes, grupos e filiais nas listas de seleção.
+     * Carrega clientes e grupos nas listas de seleção.
      */
     private void carregarListas() {
-        this.executar(() -> {
-            this.campoCliente.setItems(FXCollections.observableArrayList(this.model.listarClientes()));
-            this.campoGrupo.setItems(FXCollections.observableArrayList(this.model.listarGrupos()));
-            this.campoFilialDevolucao.setItems(FXCollections.observableArrayList(this.model.listarFiliais()));
-            Long filialAgente = this.model.filialDaSessao();
-            this.campoFilialDevolucao.getItems().stream()
-                    .filter(f -> Objects.equals(f.getId(), filialAgente))
-                    .findFirst()
-                    .ifPresent(this.campoFilialDevolucao::setValue);
+        executar(() -> {
+            campoCliente.setItems(FXCollections.observableArrayList(model.listarClientes()));
+            campoGrupo.setItems(FXCollections.observableArrayList(model.listarGrupos()));
         });
     }
 

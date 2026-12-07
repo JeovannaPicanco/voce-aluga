@@ -36,10 +36,8 @@
                     <DatePicker fx:id="campoDevolucaoData" promptText="Data"/>
                     <TextField fx:id="campoDevolucaoHora" promptText="HH:mm" prefWidth="70"/>
                 </HBox>
-                <Label text="Filial de devolução *" GridPane.rowIndex="3"/>
-                <ComboBox fx:id="campoFilialDevolucao" maxWidth="Infinity" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
-                <Label text="Cartão garantidor *" GridPane.rowIndex="4"/>
-                <ComboBox fx:id="campoCartao" maxWidth="Infinity" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                <Label text="Cartão garantidor *" GridPane.rowIndex="3"/>
+                <ComboBox fx:id="campoCartao" maxWidth="Infinity" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
             </GridPane>
             <HBox spacing="8">
                 <Button text="Ver carros disponíveis" onAction="#verCarros"/>
@@ -50,6 +48,8 @@
         <VBox spacing="8" HBox.hgrow="ALWAYS" styleClass="painel">
             <Label text="Carros livres do grupo (o de menor quilometragem é escolhido)" styleClass="titulo-secao"/>
             <TableView fx:id="tabelaCarros" VBox.vgrow="ALWAYS">
+
+                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                 <columns>
                     <TableColumn fx:id="colunaPlaca" text="Placa" prefWidth="120"/>
                     <TableColumn fx:id="colunaModelo" text="Modelo" prefWidth="200"/>

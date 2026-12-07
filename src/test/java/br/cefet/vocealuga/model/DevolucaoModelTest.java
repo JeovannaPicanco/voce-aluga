@@ -494,4 +494,17 @@ class DevolucaoModelTest {
         assertTrue(lista.get(0).atrasada());
         assertEquals(5, lista.get(0).horasAtraso());
     }
+
+    /**
+     * A taxa fora de ponto compara a filial de retorno com a de retirada, pois o cliente só escolhe onde devolver na devolução (RN28).
+     */
+    @Test
+    @DisplayName("CT-DEV-19: devolução na própria filial de retirada não cobra taxa fora de ponto (RN28)")
+    void retornoNaFilialDeRetiradaSemTaxa() {
+        locacao.setFilialDevolucaoPrevistaId(2L);
+
+        ResumoDevolucao resumo = model.simularCobranca(dados(1L, AGORA, 1500));
+
+        assertNull(valorDo(resumo, TipoItemNotaFiscal.RETORNO_FORA_PONTO));
+    }
 }

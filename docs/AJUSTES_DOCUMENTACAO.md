@@ -44,6 +44,10 @@ Colunas e tabelas adicionadas no `database/schema.sql` que **não existem** no d
 Acrescentar na seção 2.2.1 (Regras de Negócio) ou como observação nas RNs citadas.
 
 ### Cobrança
+- [ ] **Filial de devolução (RN28, RN35):** o cliente escolhe onde devolver o carro somente na devolução; a reserva e a
+  locação imediata não pedem filial de devolução. A filial real é registrada no recebimento
+  (`locacao.filial_devolucao_real_id`). A coluna `filial_devolucao_prevista_id` recebe a filial de retirada, e a
+  taxa de retorno fora de ponto é cobrada quando o carro volta a uma filial **diferente da de retirada**.
 - [ ] **Diárias:** fração de dia conta como dia inteiro — `diarias = ceil(horas / 24)`, mínimo 1.
 - [ ] **Tarifa em downgrade (RN06):** cobra-se a tarifa do **grupo inferior** efetivamente entregue.
   (Upgrade mantém a tarifa do grupo reservado — RN05.) Carro de concorrente é cobrado pelo grupo reservado.
@@ -113,6 +117,8 @@ Acrescentar na seção 2.2.1 (Regras de Negócio) ou como observação nas RNs c
   5.1 Conceitual (Chen) · 5.2 Lógico (tabelas e relacionamentos) · 5.3 Físico (`database/schema.sql`).
 - [ ] **Estados da reserva:** RF12 fala em reserva "aprovada ou rejeitada", mas o enum de `reserva.status`
   é `PENDENTE, CONFIRMADA, ALOCADA, ATENDIDA, CANCELADA, NAO_COMPARECEU` (ver ciclo na seção 2).
+- [ ] **RN28 fala em "filial combinada na locação"**, mas o cliente não combina a filial de devolução antecipadamente
+  (ver seção 2): ajustar o texto da RN28, do RF45 e do caso de uso 3.6 para "filial diferente da retirada".
 - [ ] **Estados da locação:** RF18 diz "a locação passa ao estado **ativa**"; o enum usa `EM_ANDAMENTO`.
 - [ ] **Estados do carro:** RF02 diz "veículo passa para o estado **alugado**"; o enum usa `LOCADO`.
 - [ ] **Ator da alocação diária:** RF03 diz "Agente de alocação", o caso de uso 3.3 diz "Atores: Nenhum"

@@ -22,6 +22,8 @@
                 <CheckBox fx:id="campoSomenteAtrasadas" text="Somente atrasadas" onAction="#filtrar"/>
             </HBox>
             <TableView fx:id="tabelaLocacoes" VBox.vgrow="ALWAYS">
+
+                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                 <columns>
                     <TableColumn fx:id="colunaLocacao" text="Nº" prefWidth="50"/>
                     <TableColumn fx:id="colunaCliente" text="Cliente" prefWidth="160"/>
@@ -49,6 +51,8 @@
             </HBox>
             <Label text="Pedidos de extensão da locação" styleClass="titulo-secao"/>
             <TableView fx:id="tabelaSolicitacoes" VBox.vgrow="ALWAYS">
+
+                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                 <columns>
                     <TableColumn fx:id="colunaSolData" text="Pedido em" prefWidth="120"/>
                     <TableColumn fx:id="colunaSolAnterior" text="Prazo anterior" prefWidth="120"/>

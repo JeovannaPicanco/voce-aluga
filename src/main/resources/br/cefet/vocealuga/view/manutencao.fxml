@@ -25,6 +25,8 @@
                 <Button text="Todas" onAction="#limparFiltro"/>
             </HBox>
             <TableView fx:id="tabelaManutencoes" VBox.vgrow="ALWAYS">
+
+                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                 <columns>
                     <TableColumn fx:id="colunaNumero" text="Nº" prefWidth="45"/>
                     <TableColumn fx:id="colunaCarro" text="Carro" prefWidth="80"/>
@@ -78,6 +80,8 @@
     <VBox spacing="8" prefHeight="230" styleClass="painel">
         <Label text="Situação de revisão dos carros" styleClass="titulo-secao"/>
         <TableView fx:id="tabelaRevisao" VBox.vgrow="ALWAYS">
+
+            <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
             <columns>
                 <TableColumn fx:id="colunaRevCarro" text="Carro" prefWidth="90"/>
                 <TableColumn fx:id="colunaRevReferencia" text="Referência" prefWidth="110"/>

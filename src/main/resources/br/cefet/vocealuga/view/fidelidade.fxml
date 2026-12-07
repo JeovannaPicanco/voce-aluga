@@ -21,6 +21,8 @@
             <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
                 <Tab text="Participantes">
                     <TableView fx:id="tabelaParticipantes">
+
+                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                         <columns>
                             <TableColumn fx:id="colunaParticipante" text="Cliente" prefWidth="200"/>
                             <TableColumn fx:id="colunaSaldo" text="Saldo (pontos)" prefWidth="100"/>
@@ -36,6 +38,8 @@
                             <Button text="Pesquisar" onAction="#pesquisar"/>
                         </HBox>
                         <TableView fx:id="tabelaClientes" VBox.vgrow="ALWAYS">
+
+                            <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                             <columns>
                                 <TableColumn fx:id="colunaClienteNome" text="Nome" prefWidth="230"/>
                                 <TableColumn fx:id="colunaClienteCpf" text="CPF" prefWidth="120"/>
@@ -55,6 +59,8 @@
             <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
                 <Tab text="Extrato de pontos">
                     <TableView fx:id="tabelaExtrato">
+
+                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                         <columns>
                             <TableColumn fx:id="colunaData" text="Data" prefWidth="120"/>
                             <TableColumn fx:id="colunaTipo" text="Tipo" prefWidth="90"/>

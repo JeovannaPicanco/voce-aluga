@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
  *
  * @param clienteId          cliente que será o motorista principal
  * @param filialRetiradaId   filial da retirada; nulo usa a filial do agente
- * @param filialDevolucaoId  filial combinada para a devolução; nula usa a filial da retirada
+ * @param filialDevolucaoId  referência de devolução; nula usa a filial da retirada, pois o cliente escolhe onde devolver só na devolução
  * @param grupoCarroId       grupo requisitado
  * @param devolucaoPrevista  data e hora previstas para a devolução
  * @param cartaoGarantidorId cartão do cliente que garante a locação

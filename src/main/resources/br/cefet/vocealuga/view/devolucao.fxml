@@ -24,6 +24,8 @@
         <VBox spacing="8" prefWidth="520" styleClass="painel">
             <Label text="Locações em andamento" styleClass="titulo-secao"/>
             <TableView fx:id="tabelaLocacoes" VBox.vgrow="ALWAYS">
+
+                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                 <columns>
                     <TableColumn fx:id="colunaLocacao" text="Nº" prefWidth="50"/>
                     <TableColumn fx:id="colunaCliente" text="Cliente" prefWidth="150"/>
@@ -75,6 +77,8 @@
                 </HBox>
                 <Label text="Cobrança" styleClass="titulo-secao"/>
                 <TableView fx:id="tabelaItens" prefHeight="200">
+
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                     <columns>
                         <TableColumn fx:id="colunaItemTipo" text="Tipo" prefWidth="140"/>
                         <TableColumn fx:id="colunaItemDescricao" text="Descrição" prefWidth="300"/>

@@ -17,6 +17,8 @@
     <VBox spacing="8" styleClass="painel" VBox.vgrow="ALWAYS">
         <Label text="Notas de locações devolvidas aguardando pagamento" styleClass="titulo-secao"/>
         <TableView fx:id="tabelaNotas" VBox.vgrow="ALWAYS">
+
+            <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
             <columns>
                 <TableColumn fx:id="colunaLocacao" text="Locação" prefWidth="70"/>
                 <TableColumn fx:id="colunaNota" text="Nota" prefWidth="130"/>
@@ -33,6 +35,8 @@
             <Label fx:id="rotuloSelecionada" styleClass="titulo-secao"/>
             <Label text="Itens da nota"/>
             <TableView fx:id="tabelaItens" prefHeight="170">
+
+                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                 <columns>
                     <TableColumn fx:id="colunaItemTipo" text="Tipo" prefWidth="130"/>
                     <TableColumn fx:id="colunaItemDescricao" text="Descrição" prefWidth="260"/>
@@ -42,6 +46,8 @@
             </TableView>
             <Label text="Pagamentos"/>
             <TableView fx:id="tabelaPagamentos" prefHeight="130">
+
+                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
                 <columns>
                     <TableColumn fx:id="colunaPagData" text="Data" prefWidth="130"/>
                     <TableColumn fx:id="colunaPagForma" text="Forma" prefWidth="140"/>

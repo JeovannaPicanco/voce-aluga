@@ -56,12 +56,12 @@ regras de negócio (RN), requisitos funcionais (RF) e não funcionais (RNF) da d
 |---|---|---|---|---|
 | `ClienteModelTest` | `ClienteModel` | 01 | RF09, RF11, RF24, RF25, RF26, RF27; RN11, RN15; RNF12 | 15 |
 | `AutenticacaoModelTest` | `AutenticacaoModel` | — | RNF01, RNF02 | 6 |
-| `ReservaModelTest` | `ReservaModel` | 02 | RF01, RF10, RF12, RF38; RN01, RN15, RN16; RNF13 | 21 |
+| `ReservaModelTest` | `ReservaModel` | 02 | RF01, RF10, RF12, RF38; RN01, RN15, RN16; RNF13 | 23 |
 | `AlocacaoModelTest` | `AlocacaoModel` | 03 | RF03, RF13–RF17, RF29; RN02–RN09, RN13, RN30 | 20 |
 | `LocacaoModelTest` | `LocacaoModel` | 04 | RF02, RF30, RF31; RN02, RN15–RN17 | 14 |
 | `EntregaModelTest` | `EntregaModel` | 05 | RF18, RF31, RF43, RF44; RN16, RN17, RN25–RN27; RNF09–RNF11 | 17 |
 | `NaoComparecimentoModelTest` | `NaoComparecimentoModel` | 06 | RF19, RF39, RF40 | 12 |
-| `DevolucaoModelTest` | `DevolucaoModel` | 07 | RF05, RF06, RF20–RF22, RF25, RF32–RF36, RF45–RF47; RN12–RN14, RN28, RN35–RN37 | 18 |
+| `DevolucaoModelTest` | `DevolucaoModel` | 07 | RF05, RF06, RF20–RF22, RF25, RF32–RF36, RF45–RF47; RN12–RN14, RN28, RN35–RN37 | 19 |
 | `CalculoTarifaModelTest` | `CalculoTarifaModel` | 07 | RF22, RF33, RF47; RN05, RN06, RN12, RN28, RN37 | 9 |
 | `PagamentoModelTest` | `PagamentoModel` | 07 | RF23, RF24, RF34; RN20, RN34; RI03 | 14 |
 | `AtrasoExtensaoModelTest` | `AtrasoExtensaoModel` | 08 | RF48–RF50; RN38–RN40; RI04 | 14 |
@@ -69,7 +69,7 @@ regras de negócio (RN), requisitos funcionais (RF) e não funcionais (RNF) da d
 | `FrotaModelTest` | `FrotaModel` | 11–14 | RF04, RF16, RF37, RF52–RF54; RN13, RN31–RN33 | 20 |
 | `FidelidadeModelTest` | `FidelidadeModel` | 15, 16 | RF28, RF29, RF41, RF42; RN19–RN24; RNF14 | 20 |
 | `CadastrosModelTest` | `CadastrosModel` | — | RNF02, RNF04; RN31 (lista autorizada) | 15 |
-| **Total** | | | | **237** |
+| **Total** | | | | **240** |
 
 ## 7. Roteiro de integração (ponta a ponta)
 Executado contra o MySQL do `docker compose` com os dados de exemplo, autenticado como `gerente.centro`.
@@ -152,6 +152,8 @@ Executado contra o MySQL do `docker compose` com os dados de exemplo, autenticad
 | CT-RES-19 | cancelar reserva alocada cancela a alocação e devolve o carro a disponível |
 | CT-RES-20 | carro alocado também a outra reserva continua reservado após o cancelamento |
 | CT-RES-21 | não cancela reserva já atendida |
+| CT-RES-22 | a reserva guarda a filial de retirada como referência de devolução |
+| CT-RES-23 | cancelar reserva com entrega preparada cancela locação, contrato e pré-autorização |
 
 ### AlocacaoModel — `AlocacaoModelTest`
 
@@ -258,6 +260,7 @@ Executado contra o MySQL do `docker compose` com os dados de exemplo, autenticad
 | CT-DEV-16 | recusa retorno com data futura, anterior à retirada ou sem condições da vistoria |
 | CT-DEV-17 | recusa nova nota quando a locação já possui nota fiscal |
 | CT-DEV-18 | lista apenas locações em andamento sem devolução e indica as atrasadas |
+| CT-DEV-19 | devolução na própria filial de retirada não cobra taxa fora de ponto (RN28) |
 
 ### CalculoTarifaModel — `CalculoTarifaModelTest`
 

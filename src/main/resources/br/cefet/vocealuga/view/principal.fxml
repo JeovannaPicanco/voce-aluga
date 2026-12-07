@@ -34,7 +34,7 @@
                     <Button text="Lista negra" onAction="#abrirListaNegra" styleClass="item-menu"/>
                     <Button text="Frota" onAction="#abrirFrota" styleClass="item-menu"/>
                     <Button text="Rotinas" onAction="#abrirRotinas" styleClass="item-menu"/>
-                    <Button text="Cadastros" onAction="#abrirCadastros" styleClass="item-menu"/>
+                    <Button text="Cadastro" onAction="#abrirCadastros" styleClass="item-menu"/>
                 </VBox>
                 <Region VBox.vgrow="ALWAYS"/>
                 <Separator/>
